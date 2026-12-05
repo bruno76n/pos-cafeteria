@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import {
   categoriaPrueba,
   categoriasPrueba,
@@ -8,7 +8,7 @@ import {
 } from '@/dominio/datosPrueba';
 import { diaLocal, sumarDias } from '@/dominio/fechas';
 import type { FilaPull, Operacion, RespuestaPull, RespuestaPush } from '@/dominio/tipos';
-import { ErrorApi, type ClienteApi } from './api';
+import { api, ErrorApi, type ClienteApi } from './api';
 import { bd, guardarMeta, leerMeta } from './bd';
 import { crear } from './escrituras';
 import { describirError, reintentarErrorSync } from './erroresSync';
@@ -395,5 +395,61 @@ describe('errores de sincronización', () => {
     expect(describirError({ tabla: 'ventas', registroId: 'v', datos: { folio: 'A-000123' } })).toBe(
       'La venta A-000123',
     );
+  });
+});
+
+/**
+ * Fase 20.1: reproducción del "Sin conexión" falso. Usa el cliente HTTP real (`api`) con `fetch`
+ * simulado para que la clasificación de errores sea la de producción. `test.fails`: documentan el
+ * error actual y pasan a pruebas normales con el arreglo (20.2).
+ */
+describe('"Sin conexión" falso (reproducción)', () => {
+  let respuestaPull: () => Response;
+  let pushes: number;
+
+  beforeEach(() => {
+    pushes = 0;
+    respuestaPull = () => Response.json({ filas: [], rev: 0, hayMas: false });
+    vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
+      if (url.includes('/sync/push')) {
+        pushes += 1;
+        const { operaciones } = JSON.parse(String(init?.body)) as { operaciones: Operacion[] };
+        return Response.json({ resultados: operaciones.map((o) => ({ id: o.id, resultado: 'aplicada' })) });
+      }
+      if (url.includes('/sync/pull')) return respuestaPull();
+      throw new TypeError('Failed to fetch');
+    });
+    motor = new MotorSync(api, () => reloj);
+    useEstadoSync.setState({ enLinea: true, ultimoError: null });
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  test.fails('un 500 en el pull no es "Sin conexión" (la venta sí subió)', async () => {
+    await crearCategorias(1);
+    respuestaPull = () => Response.json({ error: 'Error del servidor.' }, { status: 500 });
+    await motor.sincronizar();
+    expect(await bd.outbox.count()).toBe(0);
+    expect(useEstadoSync.getState().enLinea).toBe(true);
+  });
+
+  test.fails('un pull fallido no retrasa la subida de la siguiente venta', async () => {
+    respuestaPull = () => Response.json({ error: 'Error del servidor.' }, { status: 500 });
+    await motor.sincronizar();
+    await crearCategorias(1);
+    reloj += 1_000;
+    await motor.sincronizar();
+    expect(pushes).toBe(1);
+    expect(await bd.outbox.count()).toBe(0);
+  });
+
+  test.fails('con la outbox vacía y el pull fallando, el aviso nunca vuelve a "En línea"', async () => {
+    useEstadoSync.setState({ enLinea: false });
+    respuestaPull = () => Response.json({ error: 'Error del servidor.' }, { status: 500 });
+    for (let i = 0; i < 5; i++) {
+      reloj += 60_000;
+      await motor.sincronizar();
+    }
+    // El servidor contesta (la red está bien): no debe decir "Sin conexión".
+    expect(useEstadoSync.getState().enLinea).toBe(true);
   });
 });
