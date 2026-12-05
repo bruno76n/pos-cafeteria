@@ -40,9 +40,9 @@
   --color-pantano-suave: #eef3ea;
   /* Ámbar: solo el punto de "por enviar" (no es color de texto). */
   --color-ambar: #f08c1a;
-  --color-aviso: #b25b00;
+  --color-aviso: #a65400;
   --color-aviso-fondo: #fff4de;
-  --color-error: #c8372d;
+  --color-error: #bb3229;
   --color-exito: #1b7d44;
 
   --text-etiqueta: 13px;

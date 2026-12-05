@@ -15,8 +15,8 @@ Fuentes: `direccion-b.html` (solo la B: lenguaje visual) y `pantallas-referencia
 | `tenue` | `#6b717b` | texto terciario; B usa `#8b919b` (3.2:1), se oscurece para cumplir 4.5:1 |
 | `pantano` / `pantano-oscuro` / `pantano-suave` | `#3e5a33` / `#31482a` / `#eef3ea` | dinero; activo; sección activa del riel |
 | `ambar` | `#f08c1a` | solo el punto de "por enviar" (no texto) |
-| `aviso` / `aviso-fondo` | `#b25b00` / `#fff4de` | texto de advertencia (notas, minutos, por enviar) |
-| `error` | `#c8372d` | errores, faltante, cancelar |
+| `aviso` / `aviso-fondo` | `#a65400` / `#fff4de` | texto de advertencia (notas, minutos, por enviar); B usa `#b25b00` (4.4:1 sobre su fondo) |
+| `error` | `#bb3229` | errores, faltante, cancelar; B usa `#c8372d` (4.5:1 justo en la insignia) |
 | `exito` | `#1b7d44` | estados correctos (enviada, abierta, conectada) |
 
 Paleta por grupo (fondo / texto, todos ≥ 8:1): Favoritos `#e8eaf6`/`#2e3a7d`, Crepas `#ffe1ad`/`#5b3500`, Bebidas frías `#d3f0bf`/`#1f4612`, Cafés `#f1d6c2`/`#5c2b0c`, Postres `#ffd0dc`/`#6a1328`; para más grupos se agregan en la misma luminosidad: Hielo `#d4e8f7`/`#123d5c`, Lavanda `#e6dcf5`/`#3f2466`, Menta `#c9efe6`/`#0d4a3e`, Limón `#f5ecb0`/`#4d4100`, Pizarra `#e3e6ea`/`#2b333d`.

@@ -22,8 +22,8 @@ Como los POS de restaurante: categorías y productos en **bloques de color compl
 | `pantano` | `#3E5A33` (presionado `#31482A`) | **Solo cobrar y confirmar pagos**: Cobrar, Exacto, Confirmar cobro, Pago aprobado, Marcar como pagada |
 | `pantano-suave` | `#EEF3EA` | Sección activa del riel |
 | `ambar` | `#F08C1A` | Solo el punto de "por enviar" (no es color de texto) |
-| `aviso` | `#B25B00` sobre `#FFF4DE` | Notas, minutos altos, sin conexión, por subir |
-| `error` | `#C8372D` | Errores, cancelar, faltante |
+| `aviso` | `#A65400` sobre `#FFF4DE` | Notas, minutos altos, sin conexión, por subir |
+| `error` | `#BB3229` | Errores, cancelar, faltante |
 | `exito` | `#1B7D44` | Estados correctos (enviada, abierta, conectada) |
 
 **Colores por grupo del menú** (`src/estilos/paleta.ts`, fondo / texto, todos ≥ 8:1): Índigo `#E8EAF6`/`#2E3A7D` (Favoritos), Durazno `#FFE1AD`/`#5B3500` (Crepas), Verde `#D3F0BF`/`#1F4612` (Bebidas frías), Café `#F1D6C2`/`#5C2B0C` (Cafés), Rosa `#FFD0DC`/`#6A1328` (Postres), y para más grupos Hielo, Lavanda, Menta, Limón y Pizarra. El grupo guarda su `fondo` en `categoria.color` y **cada producto toma el color de su grupo**, también dentro de Favoritos. Los colores de la paleta anterior que sigan guardados se convierten con `colorDeGrupo`.
