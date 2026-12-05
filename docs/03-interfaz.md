@@ -4,76 +4,77 @@
 
 Un cajero detrás de la barra, con prisa, a veces con las manos húmedas, con fila enfrente y la máquina de espresso sonando. La interfaz es una herramienta de trabajo: se lee de un vistazo, se toca sin apuntar y nunca hace dudar sobre cuánto cobrar o cuánto cambio dar.
 
-## 2. Dirección visual: "barra de acero"
+## 2. Dirección visual: B, "Mosaicos de color"
 
-La referencia es el mostrador de una cafetería de especialidad: el acero de la máquina, el papel del ticket y el verde de la planta de café. Evitamos a propósito crema + terracota: es lo primero que se le ocurre a cualquiera para una cafetería y también el aspecto típico de las interfaces genéricas.
-
-**Lo memorable es una sola cosa:** la barra verde de **Cobrar** con el total en números grandes. Todo lo demás es callado: blanco, gris acero, grafito, sin sombras decorativas.
+Como los POS de restaurante: categorías y productos en **bloques de color completo** para encontrar todo de un vistazo, las **cuentas abiertas como pestañas** arriba y la cuenta en un **panel blanco flotante**. Blanco frío, sin beige; el **verde pantano** de la marca solo en el dinero. Referencias: `docs/diseno/direccion-b.html` (solo la B) y `docs/diseno/analisis-b.md`; el muestrario vivo está en `/componentes` (solo en desarrollo).
 
 ### Paleta
 
-| Nombre | Hex | Uso |
+| Token | Hex | Uso |
 |---|---|---|
-| Acero | `#F2F4F3` | Fondo de la app |
-| Papel | `#FFFFFF` | Superficies: botones de producto, carrito, formularios |
-| Grafito | `#1E2528` | Texto principal, opción seleccionada, íconos |
-| Grafito suave | `#5B676C` | Texto secundario, etiquetas |
-| Línea | `#D5DCDA` | Bordes y divisores |
-| Cafeto | `#1F6F4A` | Solo acciones de dinero y confirmación: Cobrar, Confirmar cobro, Agregar $… (presionado `#175A3B`) |
-| Faltante | `#B3372F` | Errores, cancelar, diferencia negativa |
-| Ámbar | `#8A5A12` sobre `#FFF4DE` | Sin conexión, por subir, avisos |
+| `fondo` | `#F4F5F7` | Fondo de la app, detrás de los paneles |
+| `superficie` | `#FFFFFF` | Paneles, barra superior, riel, tablas, formularios |
+| `borde` / `divisor` | `#E6E8EC` / `#EEF0F2` | Bordes de 1 px / divisores de filas |
+| `pista` | `#EEF0F3` | Pista del Switch, fondos neutros |
+| `tinta` | `#14161A` | Texto principal, botón primario, pestaña activa, interruptor encendido |
+| `secundario` | `#5A606A` | Texto secundario (6.3:1) |
+| `tenue` | `#6B717B` | Encabezados de tabla, metadatos (B usa `#8B919B`; se oscurece para 4.5:1) |
+| `pantano` | `#3E5A33` (presionado `#31482A`) | **Solo cobrar y confirmar pagos**: Cobrar, Exacto, Confirmar cobro, Pago aprobado, Marcar como pagada |
+| `pantano-suave` | `#EEF3EA` | Sección activa del riel |
+| `ambar` | `#F08C1A` | Solo el punto de "por enviar" (no es color de texto) |
+| `aviso` | `#B25B00` sobre `#FFF4DE` | Notas, minutos altos, sin conexión, por subir |
+| `error` | `#C8372D` | Errores, cancelar, faltante |
+| `exito` | `#1B7D44` | Estados correctos (enviada, abierta, conectada) |
 
-El verde se reserva para el dinero. Si todo es verde, nada lo es.
-
-**Colores de categoría** (franja de 6 px en el borde izquierdo de cada botón de producto; nunca como fondo de texto): `#6B4226` tostado, `#2F7CA6` hielo, `#B8862B` mostaza, `#A83E5B` frambuesa, `#5E6B73` pizarra, `#4B7F52` hoja, `#7A5AA6` lavanda, `#C2553A` canela.
+**Colores por grupo del menú** (`src/estilos/paleta.ts`, fondo / texto, todos ≥ 8:1): Índigo `#E8EAF6`/`#2E3A7D` (Favoritos), Durazno `#FFE1AD`/`#5B3500` (Crepas), Verde `#D3F0BF`/`#1F4612` (Bebidas frías), Café `#F1D6C2`/`#5C2B0C` (Cafés), Rosa `#FFD0DC`/`#6A1328` (Postres), y para más grupos Hielo, Lavanda, Menta, Limón y Pizarra. El grupo guarda su `fondo` en `categoria.color` y **cada producto toma el color de su grupo**, también dentro de Favoritos. Los colores de la paleta anterior que sigan guardados se convierten con `colorDeGrupo`.
 
 ### Tipografía
 
-Una sola familia: **Atkinson Hyperlegible Next** (diseñada para máxima legibilidad; ideal para leer precios de reojo). Autoalojada, porque la app debe funcionar sin internet: paquete de Fontsource si existe; si no, archivos `woff2` en `public/fuentes/`. Respaldo: `system-ui, sans-serif`. Si no se puede instalar, usa el respaldo y anótalo en la bitácora.
+**Plus Jakarta Sans** variable (400–800), autoalojada en `src/estilos/fuentes/` (latín y latín extendido, licencia OFL). Cifras tabulares en toda la app.
 
 | Uso | Tamaño | Peso |
 |---|---|---|
-| Etiquetas y metadatos | 14 px | 400 |
-| Texto normal | 16 px | 400 |
-| Nombre en botón de producto | 18 px | 600 |
-| Títulos de sección | 22 px | 600 |
-| Títulos de pantalla | 28 px | 700 |
-| Total en la barra de Cobrar | 40 px | 800 |
-| Cambio después de cobrar | 64 px | 800 |
+| Etiquetas, metadatos, encabezados de tabla | 13 px | 600–700 |
+| Texto normal | 15 px | 400–600 |
+| Nombre en bloque de producto | 16 px | 800 |
+| Títulos (barra, paneles de cuenta) | 22 px | 800 |
+| Total de la cuenta | 28 px | 800 |
+| Cambio después de cobrar | 64 px o más | 800 |
 
-Números siempre con `font-variant-numeric: tabular-nums` y alineados a la derecha en tablas y totales. Mayúsculas y minúsculas normales (sentence case): nada de etiquetas en MAYÚSCULAS.
+### Medidas y reglas
 
-### Medidas
+- Radios: 12 px botones, pestañas y campos; 16 px bloques de color; 18 px paneles. Sombra solo como anillo de 1 px (`shadow-anillo`) y la de la opción elegida del Switch.
+- Toques ≥ 44 px; acciones principales ≥ 52 px (Cobrar 58 px). Contraste ≥ 4.5:1.
+- **Bloques de color solo para elegir** (categorías, productos, opciones de producto, métodos y pago rápido). Tablas, listas y formularios van en blanco con divisores.
+- Sin degradados, emojis ni bordes de color a la izquierda.
+- Estados: presionado (escala 0.98), deshabilitado (40 %), elegido en bloques (anillo interior negro de 3 px), foco visible (anillo de 3 px en tinta). Movimiento solo como respuesta; respeta `prefers-reduced-motion`.
 
-- Base de espaciado 4 px. Márgenes de pantalla 16 px, separación entre botones de producto 12 px.
-- Radios: 10 px en botones y productos, 16 px en hojas y modales.
-- Tamaño táctil mínimo 48 px; acciones principales 64–72 px de alto.
-- Estados: presionado (fondo un tono más oscuro y escala 0.98), deshabilitado (40 % de opacidad), foco visible (anillo de 3 px Cafeto).
-- Movimiento solo como respuesta a una acción: la hoja sube en 150 ms; la línea recién agregada al carrito se resalta 200 ms. Respeta `prefers-reduced-motion`.
+### Componentes compartidos (`src/componentes/`)
 
-Los tokens van como variables CSS en `src/estilos/global.css` (bloque `@theme` de Tailwind v4) y los mismos colores en el manifest (`theme_color` Grafito, `background_color` Acero).
+Shell + `EncabezadoPantalla` · PestanaCuenta / PestanaNuevaCuenta · BloqueColor (categoría, producto, opción; color de grupo, `neutro` o `dinero`) · Panel · Boton (primario, dinero, secundario, fantasma, peligro) · Switch / SwitchRutas · Tabla · Fila · TablaCifras · Interruptor · Insignia (neutro, exito, aviso, error) · TecladoNumerico · TecladoPin · Campo / CampoDinero · VistaTicket · CuentaPanel · Hoja / Confirmar. Todos reciben datos por props y no importan `src/datos/`.
 
 ## 3. Estructura general
 
-Tablet horizontal (1280×800 y 1180×820 como referencia; mínimo 1024×768).
+Tablet horizontal (1280×800 y 1180×820 como referencia; mínimo 1024×768). `src/Marco.tsx` conecta el Shell con los datos.
 
-- **Barra superior (56 px):** a la izquierda, nombre del negocio y del dispositivo; a la derecha, indicador de conexión ("En línea" en blanco tenue; "Sin conexión" en ámbar; "Error de sincronización" en rojo sobre papel) y el usuario activo (al tocarlo: "Cambiar usuario" y "Bloquear").
-- **Riel lateral (80 px):** íconos con etiqueta debajo: Inicio, Venta, Cuentas (con la cantidad de cuentas abiertas en una insignia), Ventas, Menú, Caja, Reportes, Usuarios, Configuración. Solo se muestran las secciones permitidas al usuario activo.
-- **Subsecciones como pestañas** arriba del contenido (por ejemplo, en Menú: Productos, Categorías, Ingredientes y Modificadores). Así respetamos el menú final sin menús anidados:
+- **Barra superior blanca (64 px):** logo (cuadro negro de 40 px), luego lo que pone la pantalla con `EncabezadoPantalla` y a la derecha el dispositivo, el indicador de conexión y el usuario (al tocarlo: "Cambiar usuario" y "Bloquear"). En Orden, Opciones y Cobro la pantalla pone las **cuentas abiertas como pestañas** (punto ámbar si tienen algo por enviar, "7 · Luis", minutos y total; la activa en negro; "+ Nueva cuenta" con borde punteado). En las demás, el título y sus acciones.
+- **Riel blanco (84 px):** Resumen, Orden, Cuentas (insignia con las abiertas), Ventas, Menú, Caja, Reportes, Usuarios y Ajustes; la activa en verde suave. Solo las secciones permitidas al usuario.
+- **Subsecciones** como Switch de rutas arriba del contenido:
 
 ```
-INICIO
-NUEVA VENTA
+RESUMEN
+ORDEN
 CUENTAS        → lista de cuentas abiertas
 VENTAS         → Historial | Devoluciones
-MENÚ           → Productos | Categorías | Ingredientes | Modificadores
+MENÚ           → Productos | Grupos | Ingredientes | Modificadores
 CAJA           → Caja actual | Movimientos | Cortes de caja
 REPORTES
 USUARIOS       → Usuarios | Roles y permisos
-CONFIGURACIÓN  → Negocio | Impuestos | Pagos | Ticket | Dispositivo
+AJUSTES        → Negocio | Impuestos | Pagos | Ticket | Impresora | Dispositivo
 ```
 
-- **Vertical y celular:** el riel pasa a barra inferior con 5 accesos (Inicio, Venta, Cuentas, Ventas, Caja) y "Más". En Nueva venta, el carrito se vuelve una barra inferior con "Ver venta (3)" a la izquierda y "Cobrar $193.50" a la derecha, que abre una hoja. Inicio y Reportes deben verse bien en el celular del dueño.
+- **Contenido** sobre `fondo` con 16 px de margen, en paneles blancos; tabla a la izquierda y panel de detalle a la derecha cuando hay selección.
+- **Vertical y celular:** el riel pasa a barra inferior con 5 accesos (Resumen, Orden, Cuentas, Ventas, Caja) y "Más".
 
 ## 4. Pantallas
 
