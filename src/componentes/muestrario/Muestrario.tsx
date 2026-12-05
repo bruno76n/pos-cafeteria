@@ -4,18 +4,25 @@ import { construirComanda, datosDePedido } from '@/impresion/comanda';
 import { construirTicketVenta } from '@/impresion/ticket';
 import { COLOR_FAVORITOS, PALETA_GRUPOS, colorDeGrupo } from '@/estilos/paleta';
 import { configPrueba, cuentaPrueba, pedidoPrueba, ventaPrueba } from '@/pruebas/datosPrueba';
+import { Aviso } from '../Aviso';
+import { Barras } from '../Barras';
 import { BloqueColor } from '../BloqueColor';
+import { CampoBusqueda } from '../CampoBusqueda';
 import { Boton } from '../Boton';
 import { Campo } from '../Campo';
 import { CuentaPanel, type TipoOrden } from '../CuentaPanel';
 import { Fila } from '../Fila';
 import { Insignia } from '../Insignia';
 import { Interruptor } from '../Interruptor';
+import { Marca } from '../Marca';
+import { MenuAcciones } from '../MenuAcciones';
 import { Panel } from '../Panel';
+import { CamposRango, rangoInicial, SwitchRango, type EleccionRango } from '../RangoFechas';
 import { PestanaCuenta, PestanaNuevaCuenta } from '../PestanaCuenta';
 import { EncabezadoPantalla, Shell } from '../Shell';
 import { Switch } from '../Switch';
 import { Tabla } from '../Tabla';
+import { Vacio } from '../Vacio';
 import { aplicarTecla, TecladoNumerico } from '../TecladoNumerico';
 import { VistaTicket } from '../VistaTicket';
 
@@ -58,6 +65,8 @@ export function Muestrario() {
   const [elegida, setElegida] = useState<string | null>('1');
   const [linea, setLinea] = useState<string | null>(null);
   const [cuenta, setCuenta] = useState(7);
+  const [rango, setRango] = useState<EleccionRango>(rangoInicial);
+  const [busqueda, setBusqueda] = useState('');
   const ticket = construirTicketVenta(ventaPrueba(), configPrueba);
   const comanda = construirComanda(datosDePedido(cuentaPrueba(), pedidoPrueba()), configPrueba);
 
@@ -245,6 +254,62 @@ export function Muestrario() {
               {comanda && (
                 <VistaTicket doc={comanda} etiqueta="Vista previa de la comanda" className="w-72" />
               )}
+            </div>
+          </Seccion>
+
+          <Seccion titulo="Aviso, Vacio, Marca y MenuAcciones">
+            <div className="flex flex-col gap-3">
+              <Aviso ayuda="Ciérrala o cóbrala antes de cerrar la caja.">Hay 1 cuenta abierta.</Aviso>
+              <Aviso tono="error" rol="alert">
+                No se pudo imprimir el corte.
+              </Aviso>
+              <Panel>
+                <Vacio titulo="No hay ventas en estas fechas." acciones={<Boton>Nueva orden</Boton>}>
+                  Prueba con otro rango o con otro folio.
+                </Vacio>
+              </Panel>
+              <div className="flex items-center gap-3">
+                <Marca nombre="Crepas Shop" tamano="barra" />
+                <Marca nombre="Crepas Shop" />
+                <Marca nombre="La Cafetería de la Esquina" tamano="grande" />
+                <Marca tamano="grande" />
+                <span className="ml-auto">
+                  <MenuAcciones
+                    etiqueta="Acciones de la cuenta"
+                    acciones={[
+                      { texto: 'Vaciar', alTocar: () => {} },
+                      { texto: 'Cancelar cuenta', peligro: true, alTocar: () => {} },
+                    ]}
+                  />
+                </span>
+              </div>
+            </div>
+          </Seccion>
+
+          <Seccion titulo="RangoFechas, CampoBusqueda y Barras">
+            <div className="flex flex-col gap-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <SwitchRango valor={rango} alCambiar={setRango} />
+                <CampoBusqueda
+                  etiqueta="Buscar folio"
+                  className="flex w-56"
+                  valor={busqueda}
+                  alCambiar={setBusqueda}
+                />
+              </div>
+              {rango.tipo === 'personalizado' && <CamposRango valor={rango} alCambiar={setRango} />}
+              <Panel titulo="Ventas por hora">
+                <Barras
+                  etiqueta="Ventas por hora"
+                  barras={[8, 9, 10, 11, 12, 13, 14].map((h, i) => ({
+                    clave: String(h),
+                    etiqueta: `${h}:00`,
+                    importe: [42000, 86000, 125000, 98000, 143000, 61000, 37000][i]!,
+                    ventas: [4, 9, 12, 10, 14, 6, 3][i]!,
+                    resaltada: h === 12,
+                  }))}
+                />
+              </Panel>
             </div>
           </Seccion>
 

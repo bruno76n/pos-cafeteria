@@ -1,6 +1,6 @@
 import { Panel } from '@/componentes/Panel';
 import { useConfig } from '@/datos/consultas';
-import { Marca } from './componentes/Marca';
+import { Marca } from '@/componentes/Marca';
 import { PantallaCentrada } from './componentes/PantallaCentrada';
 import { FormularioDispositivo } from './FormularioDispositivo';
 

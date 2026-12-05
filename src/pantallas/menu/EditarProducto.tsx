@@ -20,7 +20,7 @@ import { pedirAutorizacion } from '@/estado/autorizacion';
 import { useUsuarioActivo } from '@/estado/sesion';
 import { colorDeGrupo } from '@/estilos/paleta';
 import { ArmadoProducto } from './ArmadoProducto';
-import { Vacio } from './componentes/Vacio';
+import { Vacio } from '@/componentes/Vacio';
 import { EN_BARRA } from './estilos';
 import { OpcionesAdicionales } from './OpcionesAdicionales';
 import { TamanosProducto } from './TamanosProducto';
@@ -348,10 +348,15 @@ export function EditarProducto() {
     return (
       <Pantalla titulo="Producto">
         <Panel>
-          <Vacio titulo="Este producto ya no existe." texto="Puede que lo hayan eliminado desde otra tablet.">
-            <Link to="/menu/productos" className={clasesBoton('primario', 'grande')}>
-              Ver productos
-            </Link>
+          <Vacio
+            titulo="Este producto ya no existe."
+            acciones={
+              <Link to="/menu/productos" className={clasesBoton('primario', 'grande')}>
+                Ver productos
+              </Link>
+            }
+          >
+            Puede que lo hayan eliminado desde otra tablet.
           </Vacio>
         </Panel>
       </Pantalla>

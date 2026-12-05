@@ -3,7 +3,7 @@ import { TecladoPin } from '@/componentes/TecladoPin';
 import { useConfig, useDispositivoActual, useUsuarios } from '@/datos/consultas';
 import { buscarUsuarioPorPin } from '@/dominio/pin';
 import { useSesion } from '@/estado/sesion';
-import { Marca } from './componentes/Marca';
+import { Marca } from '@/componentes/Marca';
 import { PantallaCentrada } from './componentes/PantallaCentrada';
 
 /** "viernes 4 de diciembre" en la zona del negocio. */

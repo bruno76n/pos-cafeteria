@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { contar, enumerar, etiquetaDia, etiquetaHora, fechaLarga, pesosCortos, textoRango } from './textos';
+import {
+  contar,
+  enumerar,
+  etiquetaDia,
+  etiquetaHora,
+  fechaLarga,
+  pesosCortos,
+  textoRango,
+} from './textos.js';
 
 describe('textos de lectura', () => {
   it('fecha larga con el día de la semana y el año solo si es otro', () => {

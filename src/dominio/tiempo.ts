@@ -1,5 +1,4 @@
-// Cálculos puros de la lista de cuentas abiertas: cuánto lleva abierta cada una y cómo se dice.
-// Candidatos a src/dominio/ (fechas y cuentas) cuando el orquestador lo decida.
+// Cuánto lleva abierta una cuenta y cómo se dice (Cuentas, pestañas y panel de la cuenta en Orden).
 
 /** Minutos completos desde `fecha` (ISO) hasta `ahora` (ms). Nunca negativo: los relojes de dos tablets pueden ir desfasados. */
 export function minutosDesde(fecha: string, ahora: number): number {
@@ -25,6 +24,3 @@ export type TonoTiempo = 'normal' | 'aviso' | 'alto';
 /** Una cuenta abierta desde hace 10 minutos o más avisa; desde hace 15 o más, en rojo. */
 export const tonoTiempo = (minutos: number): TonoTiempo =>
   minutos >= 15 ? 'alto' : minutos >= 10 ? 'aviso' : 'normal';
-
-/** "1 comanda", "0 comandas", "3 comandas". */
-export const textoComandas = (n: number) => (n === 1 ? '1 comanda' : `${n} comandas`);

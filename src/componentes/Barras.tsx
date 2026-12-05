@@ -1,5 +1,5 @@
 import { formatearDinero, type Centavos } from '@/dominio/dinero';
-import { contar, pesosCortos } from './textos';
+import { contar, pesosCortos } from '@/dominio/textos';
 
 export interface BarraVista {
   clave: string;

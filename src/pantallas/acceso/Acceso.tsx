@@ -5,7 +5,7 @@ import { Panel } from '@/componentes/Panel';
 import { useConfig, useMeta } from '@/datos/consultas';
 import { iniciarSesion } from '@/datos/sesion';
 import { MENSAJE_SESION_EXPIRADA } from '@/datos/sync';
-import { Marca } from './componentes/Marca';
+import { Marca } from '@/componentes/Marca';
 import { PantallaCentrada } from './componentes/PantallaCentrada';
 
 /** Inicio de sesión de la cuenta (una vez por dispositivo). */

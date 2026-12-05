@@ -10,9 +10,10 @@ import { formatearDinero } from '@/dominio/dinero';
 import { formatearFechaHora } from '@/dominio/fechas';
 import { construirTicketCorte } from '@/impresion/ticket';
 import { useImpresora } from '@/impresion/usarImpresora';
-import { Aviso } from './componentes/Aviso';
-import { Vacio } from './componentes/Vacio';
-import { claseTono, textoDiferencia } from './diferencia';
+import { Aviso } from '@/componentes/Aviso';
+import { Vacio } from '@/componentes/Vacio';
+import { textoDiferencia } from '@/dominio/caja';
+import { claseTono } from './diferencia';
 import { filasEfectivo, filasVentas } from './filasResumen';
 
 const volver = (

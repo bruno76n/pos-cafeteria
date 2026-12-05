@@ -14,7 +14,7 @@ import {
 import { formatearDinero } from '@/dominio/dinero';
 import type { ConfigGeneral, MetodoPago, Pago } from '@/dominio/tipos';
 import { AvisoCobro } from './componentes/CuerpoMetodo';
-import { SwitchPestanas } from './componentes/SwitchPestanas';
+import { SwitchPestanas } from '@/componentes/Switch';
 import { PanelEfectivo } from './PanelEfectivo';
 import { PanelTarjeta } from './PanelTarjeta';
 import { PanelTransferencia } from './PanelTransferencia';

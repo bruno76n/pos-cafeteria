@@ -6,7 +6,7 @@ import { Panel } from '@/componentes/Panel';
 import { inicializarNegocio } from '@/datos/escrituras';
 import { esPinValido } from '@/dominio/pin';
 import { useSesion } from '@/estado/sesion';
-import { Marca } from './componentes/Marca';
+import { Marca } from '@/componentes/Marca';
 import { PantallaCentrada } from './componentes/PantallaCentrada';
 
 const soloNumeros = (v: string) => v.replace(/\D/g, '').slice(0, 6);

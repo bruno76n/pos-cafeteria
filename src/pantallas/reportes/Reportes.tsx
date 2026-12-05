@@ -3,16 +3,15 @@ import { useState } from 'react';
 import { Boton } from '@/componentes/Boton';
 import { Panel } from '@/componentes/Panel';
 import { Pantalla } from '@/componentes/Pantalla';
-import { rangoInicial, type EleccionRango } from '@/componentes/SelectorRango';
 import { Switch } from '@/componentes/Switch';
 import { TablaCifras } from '@/componentes/TablaCifras';
 import { useDatosReporte } from '@/datos/reportes';
 import { formatearDinero } from '@/dominio/dinero';
 import { diaLocal, horaLocal, type RangoDias } from '@/dominio/fechas';
 import { calcularReporte, type Reporte } from '@/dominio/reportes';
-import { Barras, type BarraVista } from './componentes/Barras';
-import { CamposRango, SwitchRango } from './componentes/RangoFechas';
-import { contar, enumerar, etiquetaDia, etiquetaHora, fechaLarga, textoRango } from './componentes/textos';
+import { Barras, type BarraVista } from '@/componentes/Barras';
+import { CamposRango, rangoInicial, SwitchRango, type EleccionRango } from '@/componentes/RangoFechas';
+import { contar, enumerar, etiquetaDia, etiquetaHora, fechaLarga, textoRango } from '@/dominio/textos';
 import { armarTabla, csvResumen, filasResumen, TABLAS, type IdTabla, type Orden } from './tablas';
 
 function descargarCSV(nombre: string, contenido: string) {

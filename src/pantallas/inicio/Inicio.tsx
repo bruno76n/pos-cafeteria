@@ -23,8 +23,8 @@ import { diaLocal, formatearFecha, formatearHora, horaLocal } from '@/dominio/fe
 import { calcularReporte, type Reporte } from '@/dominio/reportes';
 import type { MetodoPago, Turno } from '@/dominio/tipos';
 import { useUsuarioActivo } from '@/estado/sesion';
-import { Barras } from '@/pantallas/reportes/componentes/Barras';
-import { contar, enumerar, etiquetaHora, fechaLarga } from '@/pantallas/reportes/componentes/textos';
+import { Barras } from '@/componentes/Barras';
+import { contar, enumerar, etiquetaHora, fechaLarga } from '@/dominio/textos';
 
 const METODOS: MetodoPago[] = ['efectivo', 'tarjeta', 'transferencia'];
 const NEGRITA = 'font-bold text-tinta';

@@ -7,12 +7,11 @@ import { NOMBRE_METODO } from '@/dominio/cobro';
 import { formatearDinero } from '@/dominio/dinero';
 import { formatearFechaHora, formatearHora } from '@/dominio/fechas';
 import type { Devolucion } from '@/dominio/tipos';
-import { rangoAlDia, SwitchRango } from './componentes/SwitchRango';
+import { CamposRango, rangoAlDia, SwitchRango } from '@/componentes/RangoFechas';
+import { contar } from '@/dominio/textos';
 import { TextoCortado } from './componentes/TextoCortado';
-import { Vacio } from './componentes/Vacio';
+import { Vacio } from '@/componentes/Vacio';
 import { useFiltrosVentas } from './filtros';
-
-const plural = (n: number, una: string, varias: string) => `${n} ${n === 1 ? una : varias}`;
 
 /** Devoluciones por fecha; cada una lleva a su venta original. */
 export function Devoluciones() {
@@ -79,7 +78,7 @@ export function Devoluciones() {
         detalle={
           datos && (
             <span className="max-sm:hidden">
-              {plural(devoluciones.length, 'devolución', 'devoluciones')} · {formatearDinero(total)}
+              {contar(devoluciones.length, 'devolución', 'devoluciones')} · {formatearDinero(total)}
             </span>
           )
         }
@@ -87,7 +86,10 @@ export function Devoluciones() {
       <Panel etiqueta="Lista de devoluciones" sinRelleno className="min-h-0 flex-1">
         <div className="flex h-full flex-col">
           <div className="flex flex-wrap items-center gap-2 border-b border-borde p-3">
-            <SwitchRango valor={rango} alCambiar={cambiarRangoDevoluciones} maximoDias={35} />
+            <SwitchRango valor={rango} alCambiar={cambiarRangoDevoluciones} />
+            {rango.tipo === 'personalizado' && (
+              <CamposRango valor={rango} alCambiar={cambiarRangoDevoluciones} maximoDias={35} compacto />
+            )}
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto">
             {datos &&

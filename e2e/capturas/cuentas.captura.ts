@@ -32,9 +32,7 @@ async function pedir(
   for (const p of productos) await page.getByRole('button', { name: new RegExp(`^${p}`) }).click();
   if (nombre) await panelVenta(page).getByPlaceholder('Nombre del cliente').fill(nombre);
   if (!enviar) return;
-  const enviadas = panelVenta(page)
-    .getByRole('list', { name: 'Enviado a cocina' })
-    .getByText(/^Comanda/);
+  const enviadas = panelVenta(page).getByRole('region', { name: /^Comanda \d+ · / });
   const antes = await enviadas.count();
   await panelVenta(page)
     .getByRole('button', { name: /^Enviar a cocina/ })

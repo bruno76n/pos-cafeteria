@@ -14,8 +14,8 @@ import type { Ingrediente } from '@/dominio/tipos';
 import { BotonesOrden } from './componentes/BotonesOrden';
 import { BotonIcono } from './componentes/BotonIcono';
 import { CUBRE_RENGLON, ListaTabla, type ColumnaLista } from './componentes/ListaTabla';
-import { Vacio } from './componentes/Vacio';
-import { contar } from './numeros';
+import { Vacio } from '@/componentes/Vacio';
+import { contar } from '@/dominio/textos';
 
 const ID_GRUPOS = 'grupos-de-ingredientes';
 const limpiarGrupo = (grupo: string) => grupo.trim() || null;
@@ -237,10 +237,9 @@ export function Ingredientes() {
               elegida={editando?.id}
               anchoMinimo={520}
               vacio={
-                <Vacio
-                  titulo="Aún no hay ingredientes."
-                  texto="Agrégalos aquí y después elige cuáles lleva cada producto que se arma (crepas, baguettes…)."
-                />
+                <Vacio titulo="Aún no hay ingredientes.">
+                  Agrégalos aquí y después elige cuáles lleva cada producto que se arma (crepas, baguettes…).
+                </Vacio>
               }
             />
           </Panel>

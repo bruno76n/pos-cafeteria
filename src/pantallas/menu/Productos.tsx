@@ -1,9 +1,9 @@
-import { ChevronRight, Plus, Search, Trash } from 'lucide-react';
+import { ChevronRight, Plus, Trash } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
+import { CampoBusqueda } from '@/componentes/CampoBusqueda';
 import { BloqueColor } from '@/componentes/BloqueColor';
 import { Boton, clasesBoton } from '@/componentes/Boton';
-import { clasesEntrada } from '@/componentes/Campo';
 import { Confirmar } from '@/componentes/Confirmar';
 import { Interruptor } from '@/componentes/Interruptor';
 import { Panel } from '@/componentes/Panel';
@@ -20,9 +20,9 @@ import { BotonesOrden } from './componentes/BotonesOrden';
 import { BotonIcono } from './componentes/BotonIcono';
 import { CUBRE_RENGLON, ListaTabla, type ColumnaLista } from './componentes/ListaTabla';
 import { MuestraColor } from './componentes/MuestraColor';
-import { Vacio } from './componentes/Vacio';
+import { Vacio } from '@/componentes/Vacio';
 import { EN_BARRA } from './estilos';
-import { contar } from './numeros';
+import { contar } from '@/dominio/textos';
 
 /** "2 tamaños · ingredientes · 1 extra · no va a cocina" (lo que se elige al venderlo). */
 function resumenOpciones(p: Producto, gruposExistentes: Set<string>): string {
@@ -177,22 +177,22 @@ export function Productos() {
         <Panel>
           <Vacio
             titulo="Aún no hay productos."
-            texto={
-              editaMenu
-                ? 'Agrega el primero o carga el menú de ejemplo para probar la venta.'
-                : 'Pide a quien administra el menú que los agregue.'
+            acciones={
+              editaMenu && (
+                <>
+                  <Link to="/menu/productos/nuevo" className={clasesBoton('primario', 'grande')}>
+                    Agregar producto
+                  </Link>
+                  <Boton tamano="grande" onClick={() => void cargarMenuDeEjemplo()}>
+                    Cargar menú de ejemplo
+                  </Boton>
+                </>
+              )
             }
           >
-            {editaMenu && (
-              <>
-                <Link to="/menu/productos/nuevo" className={clasesBoton('primario', 'grande')}>
-                  Agregar producto
-                </Link>
-                <Boton tamano="grande" onClick={() => void cargarMenuDeEjemplo()}>
-                  Cargar menú de ejemplo
-                </Boton>
-              </>
-            )}
+            {editaMenu
+              ? 'Agrega el primero o carga el menú de ejemplo para probar la venta.'
+              : 'Pide a quien administra el menú que los agregue.'}
           </Vacio>
         </Panel>
       ) : (
@@ -226,21 +226,12 @@ export function Productos() {
             titulo={filtro?.nombre ?? 'Todos los productos'}
             detalle={contar(visibles.length, 'producto', 'productos')}
             acciones={
-              <label className="relative block w-64">
-                <span className="sr-only">Buscar producto</span>
-                <Search
-                  aria-hidden
-                  size={18}
-                  className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-tenue"
-                />
-                <input
-                  type="search"
-                  placeholder="Buscar producto"
-                  className={`${clasesEntrada} pl-10`}
-                  value={busqueda}
-                  onChange={(e) => setBusqueda(e.target.value)}
-                />
-              </label>
+              <CampoBusqueda
+                etiqueta="Buscar producto"
+                className="flex w-64"
+                valor={busqueda}
+                alCambiar={setBusqueda}
+              />
             }
           >
             <ListaTabla
@@ -250,10 +241,9 @@ export function Productos() {
               clave={(p) => p.id}
               anchoMinimo={editaMenu ? 860 : 720}
               vacio={
-                <Vacio
-                  titulo="No hay productos con ese filtro."
-                  texto="Prueba con otro grupo o borra la búsqueda."
-                />
+                <Vacio titulo="No hay productos con ese filtro.">
+                  Prueba con otro grupo o borra la búsqueda.
+                </Vacio>
               }
             />
           </Panel>

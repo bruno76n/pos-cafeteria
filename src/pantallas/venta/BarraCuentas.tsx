@@ -2,7 +2,8 @@ import { PestanaCuenta, PestanaNuevaCuenta } from '@/componentes/PestanaCuenta';
 import { useConfig, useCuentasAbiertasConLineas } from '@/datos/consultas';
 import { calcularTotales, lineasParaVenta } from '@/dominio/carrito';
 import { useCarrito } from '@/estado/carrito';
-import { useMinuto } from './componentes/useMinuto';
+import { useAhora } from '@/componentes/useAhora';
+import { minutosDesde } from '@/dominio/tiempo';
 
 /**
  * Cuentas abiertas (de todas las cajas) como pestañas de la barra superior: "7 · Luis", minutos
@@ -15,7 +16,7 @@ export function BarraCuentas({ alCambiar }: { alCambiar?: () => void }) {
   const cuentas = useCuentasAbiertasConLineas();
   const cuentaActivaId = useCarrito((s) => s.cuentaActivaId);
   const borradores = useCarrito((s) => s.borradores);
-  const ahora = useMinuto();
+  const ahora = useAhora();
   if (!config || !cuentas) return null;
   const activar = (id: string | null) => {
     alCambiar?.();
@@ -41,7 +42,7 @@ export function BarraCuentas({ alCambiar }: { alCambiar?: () => void }) {
             key={cuenta.id}
             numero={cuenta.numero}
             nombre={cuenta.nombre}
-            minutos={Math.max(0, Math.floor((ahora - Date.parse(cuenta.fecha)) / 60_000))}
+            minutos={minutosDesde(cuenta.fecha, ahora)}
             total={total}
             porEnviar={porEnviar.length > 0}
             caja={variasCajas ? cuenta.dispositivoNombre : null}

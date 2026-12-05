@@ -19,22 +19,22 @@ import {
 } from '@/datos/consultas';
 import { cerrarTurno } from '@/datos/escrituras';
 import { useVentasPorSubir } from '@/datos/estadoSync';
-import { avisoCajaAbierta, resumirTurno, totalConteo } from '@/dominio/caja';
+import { avisoCajaAbierta, resumirTurno, textoDiferencia, totalConteo } from '@/dominio/caja';
 import { avisoCuentasAbiertas } from '@/dominio/cuentas';
 import { formatearDinero } from '@/dominio/dinero';
 import { diaLocal, formatearFechaHora, formatearHora } from '@/dominio/fechas';
 import type { Movimiento, ResumenTurno, Turno } from '@/dominio/tipos';
 import { useAutorizar } from '@/estado/autorizacion';
 import { refUsuario, useUsuarioActivo } from '@/estado/sesion';
-import { Aviso } from './componentes/Aviso';
+import { Aviso } from '@/componentes/Aviso';
 import { BotonesMovimiento } from './componentes/BotonesMovimiento';
 import { PasosCierre } from './componentes/PasosCierre';
 import { ordenarMovimientos, TablaMovimientos } from './componentes/TablaMovimientos';
-import { Vacio } from './componentes/Vacio';
+import { Vacio } from '@/componentes/Vacio';
 import { ConteoPorDenominaciones } from './ConteoEfectivo';
 import { CorteCerrado } from './CorteCerrado';
 import { DialogoMovimiento } from './DialogoMovimiento';
-import { claseTono, textoDiferencia } from './diferencia';
+import { claseTono } from './diferencia';
 import { filasEfectivo, textoTurno, ventasPorMetodo, type VentasDeMetodo } from './filasResumen';
 import { FormularioAbrirCaja } from './FormularioAbrirCaja';
 

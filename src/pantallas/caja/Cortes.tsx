@@ -6,8 +6,9 @@ import { useCortes } from '@/datos/consultas';
 import { formatearDinero } from '@/dominio/dinero';
 import { formatearFechaHora } from '@/dominio/fechas';
 import type { Turno } from '@/dominio/tipos';
-import { Vacio } from './componentes/Vacio';
-import { claseTono, textoDiferencia } from './diferencia';
+import { Vacio } from '@/componentes/Vacio';
+import { textoDiferencia } from '@/dominio/caja';
+import { claseTono } from './diferencia';
 
 /** Historial de cortes: cierre, caja, quién abrió y cerró, total vendido y diferencia. Toca uno para verlo. */
 export function Cortes() {

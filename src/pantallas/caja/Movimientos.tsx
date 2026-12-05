@@ -11,7 +11,7 @@ import type { Movimiento } from '@/dominio/tipos';
 import { useAutorizar } from '@/estado/autorizacion';
 import { BotonesMovimiento } from './componentes/BotonesMovimiento';
 import { NOMBRE_TIPO, ordenarMovimientos, TablaMovimientos } from './componentes/TablaMovimientos';
-import { Vacio } from './componentes/Vacio';
+import { Vacio } from '@/componentes/Vacio';
 import { DialogoMovimiento } from './DialogoMovimiento';
 import { conSigno, textoTurno } from './filasResumen';
 

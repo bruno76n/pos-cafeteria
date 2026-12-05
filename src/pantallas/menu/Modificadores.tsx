@@ -20,9 +20,10 @@ import type { GrupoModificadores, OpcionModificador } from '@/dominio/tipos';
 import { BotonesOrden } from './componentes/BotonesOrden';
 import { BotonIcono } from './componentes/BotonIcono';
 import { CUBRE_RENGLON, ListaTabla, type ColumnaLista } from './componentes/ListaTabla';
-import { Vacio } from './componentes/Vacio';
+import { Vacio } from '@/componentes/Vacio';
 import { EN_BARRA, EN_FILA } from './estilos';
-import { contar, leerEntero } from './numeros';
+import { contar } from '@/dominio/textos';
+import { leerEntero } from './numeros';
 
 type Grupo = Omit<GrupoModificadores, 'actualizadoEn'>;
 
@@ -358,10 +359,9 @@ export function Modificadores() {
             elegida={editando?.id}
             anchoMinimo={640}
             vacio={
-              <Vacio
-                titulo="Aún no hay grupos de opciones."
-                texto="Leche, jarabes, toppings: se ofrecen al vender los productos que los tengan."
-              />
+              <Vacio titulo="Aún no hay grupos de opciones.">
+                Leche, jarabes, toppings: se ofrecen al vender los productos que los tengan.
+              </Vacio>
             }
           />
         </Panel>

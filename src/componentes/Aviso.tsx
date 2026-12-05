@@ -3,8 +3,8 @@ import type { ReactNode } from 'react';
 
 /**
  * Aviso de ancho completo: ámbar (advertencia que no impide seguir) o rojo (algo falló). El texto va
- * en tinta y el color en el ícono y el fondo: `aviso` sobre `aviso-fondo` queda en 4.46:1. El texto
- * completo va en el elemento con el rol, para que los lectores de pantalla lo lean de una vez.
+ * en tinta y el color en el ícono y el fondo. El texto completo va en el elemento con el rol, para
+ * que los lectores de pantalla lo lean de una vez.
  */
 export function Aviso({
   tono = 'aviso',

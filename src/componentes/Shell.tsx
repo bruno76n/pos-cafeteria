@@ -3,6 +3,7 @@ import { createContext, useContext, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { NavLink } from 'react-router';
 import { Hoja } from './Hoja';
+import { Marca } from './Marca';
 
 export interface EnlaceRiel {
   a: string;
@@ -17,34 +18,6 @@ export interface EnlaceRiel {
 }
 
 const HuecoBarra = createContext<HTMLElement | null>(null);
-
-/** Logo: cuadro negro de 40 px con el nombre del negocio en dos renglones (o sus iniciales). */
-function Marca({ nombre }: { nombre: string }) {
-  const palabras = nombre.trim().split(/\s+/).filter(Boolean);
-  const cabe = palabras.length > 0 && palabras.length <= 2 && palabras.every((p) => p.length <= 7);
-  const texto = cabe
-    ? palabras
-    : [
-        palabras
-          .map((p) => p[0])
-          .join('')
-          .slice(0, 3),
-      ];
-  return (
-    <span
-      aria-hidden
-      className={`mr-2 grid size-10 shrink-0 place-items-center rounded-boton bg-tinta text-center leading-[1.05] font-extrabold text-superficie uppercase ${cabe ? 'text-[8.5px]' : 'text-[13px]'}`}
-    >
-      <span>
-        {texto.map((p, i) => (
-          <span key={i} className="block">
-            {p}
-          </span>
-        ))}
-      </span>
-    </span>
-  );
-}
 
 const claseRiel = ({ isActive }: { isActive: boolean }) =>
   `relative flex h-[60px] w-[66px] shrink-0 flex-col items-center justify-center gap-[3px] rounded-[14px] text-[11px] leading-tight font-semibold ${
@@ -131,7 +104,7 @@ export function Shell({
     <HuecoBarra.Provider value={hueco}>
       <div className="flex h-full flex-col bg-fondo">
         <header className="relative flex h-16 shrink-0 items-center gap-3 border-b border-borde bg-superficie px-4">
-          <Marca nombre={negocio} />
+          <Marca nombre={negocio} tamano="barra" decorativa className="mr-2" />
           <span className="sr-only">{negocio}</span>
           <div ref={setHueco} className="flex h-full min-w-0 flex-1 items-center gap-2" />
           {derecha && <div className="flex shrink-0 items-center gap-2">{derecha}</div>}

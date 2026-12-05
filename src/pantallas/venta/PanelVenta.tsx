@@ -10,8 +10,9 @@ import { formatearHora } from '@/dominio/fechas';
 import { nombreLinea } from '@/dominio/personalizacion';
 import type { Cuenta, LineaVenta, Pedido } from '@/dominio/tipos';
 import { useCarrito } from '@/estado/carrito';
-import { MenuAcciones } from './componentes/MenuAcciones';
-import { useMinuto } from './componentes/useMinuto';
+import { MenuAcciones } from '@/componentes/MenuAcciones';
+import { useAhora } from '@/componentes/useAhora';
+import { minutosDesde, tonoTiempo } from '@/dominio/tiempo';
 import { aLineaCuenta, comandasEnviadas } from './PedidosEnviados';
 
 function DialogoNota({ linea, alCerrar }: { linea: LineaCarrito; alCerrar: () => void }) {
@@ -52,9 +53,8 @@ function DialogoNota({ linea, alCerrar }: { linea: LineaCarrito; alCerrar: () =>
 
 /** "Abierta 8:40 por Ana · 12 min" (los minutos en aviso desde 10 y en error desde 15). */
 function Abierta({ cuenta, zona }: { cuenta: Cuenta; zona: string }) {
-  const ahora = useMinuto();
-  const minutos = Math.max(0, Math.floor((ahora - Date.parse(cuenta.fecha)) / 60_000));
-  const tono = minutos >= 15 ? 'text-error' : minutos >= 10 ? 'text-aviso' : '';
+  const minutos = minutosDesde(cuenta.fecha, useAhora());
+  const tono = { alto: 'text-error', aviso: 'text-aviso', normal: '' }[tonoTiempo(minutos)];
   return (
     <>
       Abierta {formatearHora(cuenta.fecha, zona)} por {cuenta.abiertaPor.nombre} ·{' '}

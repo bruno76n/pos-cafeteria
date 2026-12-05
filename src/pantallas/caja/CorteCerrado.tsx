@@ -10,9 +10,10 @@ import { formatearHora } from '@/dominio/fechas';
 import type { Turno } from '@/dominio/tipos';
 import { construirTicketCorte } from '@/impresion/ticket';
 import { useImpresora } from '@/impresion/usarImpresora';
-import { Aviso } from './componentes/Aviso';
+import { Aviso } from '@/componentes/Aviso';
 import { PasosCierre } from './componentes/PasosCierre';
-import { claseTono, textoDiferencia } from './diferencia';
+import { textoDiferencia } from '@/dominio/caja';
+import { claseTono } from './diferencia';
 
 /** Último paso del cierre: "Caja cerrada. Diferencia: …", el corte en papel e "Imprimir corte". */
 export function CorteCerrado({ turno, alSalir }: { turno: Turno; alSalir: () => void }) {

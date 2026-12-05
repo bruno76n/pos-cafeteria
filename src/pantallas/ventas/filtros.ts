@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { rangoInicial, type EleccionRango } from '@/componentes/SelectorRango';
+import { rangoInicial, type EleccionRango } from '@/componentes/RangoFechas';
 import { SIN_FILTROS, type FiltrosVentas } from '@/dominio/historial';
 
 interface EstadoFiltros {

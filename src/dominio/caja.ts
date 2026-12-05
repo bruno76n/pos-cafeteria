@@ -1,4 +1,4 @@
-import type { Centavos } from './dinero.js';
+import { formatearDinero, type Centavos } from './dinero.js';
 import { formatearFecha, sumarDias } from './fechas.js';
 import type { Devolucion, MetodoPago, Movimiento, ResumenTurno, Turno, Venta } from './tipos.js';
 
@@ -174,4 +174,12 @@ export function avisoCajaAbierta(diaTurno: string, hoy: string): string | null {
   if (diaTurno >= hoy) return null;
   const desde = diaTurno === sumarDias(hoy, -1) ? 'ayer' : `el ${formatearFecha(diaTurno)}`;
   return `La caja está abierta desde ${desde}. Ciérrala para empezar el día con cuentas claras.`;
+}
+
+/** "Faltan $15.00" (tono error) / "Sobran $20.00" (tono exito) / "Cuadra exacto". */
+export function textoDiferencia(diferencia: number): { texto: string; tono?: 'error' | 'exito' } {
+  const tipo = tipoDiferencia(diferencia);
+  if (tipo === 'faltante') return { texto: `Faltan ${formatearDinero(-diferencia)}`, tono: 'error' };
+  if (tipo === 'sobrante') return { texto: `Sobran ${formatearDinero(diferencia)}`, tono: 'exito' };
+  return { texto: 'Cuadra exacto' };
 }

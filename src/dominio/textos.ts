@@ -1,5 +1,5 @@
-import type { Centavos } from '@/dominio/dinero';
-import type { RangoDias } from '@/dominio/fechas';
+import type { Centavos } from './dinero.js';
+import type { RangoDias } from './fechas.js';
 
 // Textos de lectura para Resumen y Reportes: fechas en palabras, etiquetas de barras y plurales.
 // Trabajan con días de negocio (YYYY-MM-DD), que ya vienen en la zona del negocio.

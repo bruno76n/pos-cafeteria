@@ -19,9 +19,9 @@ import { BotonesOrden } from './componentes/BotonesOrden';
 import { BotonIcono } from './componentes/BotonIcono';
 import { CUBRE_RENGLON, ListaTabla, type ColumnaLista } from './componentes/ListaTabla';
 import { MuestraColor } from './componentes/MuestraColor';
-import { Vacio } from './componentes/Vacio';
+import { Vacio } from '@/componentes/Vacio';
 import { EN_BARRA } from './estilos';
-import { contar } from './numeros';
+import { contar } from '@/dominio/textos';
 
 type SinFecha = Omit<Categoria, 'actualizadoEn'>;
 
@@ -253,10 +253,9 @@ export function Categorias() {
               elegida={editando?.id}
               anchoMinimo={520}
               vacio={
-                <Vacio
-                  titulo="Aún no hay grupos."
-                  texto="Los grupos ordenan los productos en Orden y les dan su color."
-                />
+                <Vacio titulo="Aún no hay grupos.">
+                  Los grupos ordenan los productos en Orden y les dan su color.
+                </Vacio>
               }
             />
           </Panel>

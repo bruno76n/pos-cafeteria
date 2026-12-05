@@ -18,16 +18,15 @@ import {
   type FiltrosVentas,
 } from '@/dominio/historial';
 import type { Venta } from '@/dominio/tipos';
-import { BuscarFolio } from './componentes/BuscarFolio';
+import { CampoBusqueda } from '@/componentes/CampoBusqueda';
 import { InsigniaEstado, InsigniaPorSubir } from './componentes/Insignias';
 import { Selector } from './componentes/Selector';
-import { rangoAlDia, SwitchRango } from './componentes/SwitchRango';
+import { CamposRango, rangoAlDia, SwitchRango } from '@/componentes/RangoFechas';
+import { contar } from '@/dominio/textos';
 import { TextoCortado } from './componentes/TextoCortado';
-import { Vacio } from './componentes/Vacio';
+import { Vacio } from '@/componentes/Vacio';
 import { useFiltrosVentas } from './filtros';
 import { PanelVenta } from './PanelVenta';
-
-const plural = (n: number, una: string, varias: string) => `${n} ${n === 1 ? una : varias}`;
 
 /** Al abrir una venta desde la lista se guarda en el historial: cerrar el detalle regresa ahí. */
 interface EstadoNavegacion {
@@ -149,10 +148,10 @@ export function Historial({ ventaId }: { ventaId?: string }) {
               ? `No hay ventas con el folio “${filtros.folio.trim()}”.`
               : 'No hay ventas con estos filtros.'
           }
-          accion={<Boton onClick={quitarFiltros}>Quitar filtros</Boton>}
+          acciones={<Boton onClick={quitarFiltros}>Quitar filtros</Boton>}
         >
           {datos?.ventas.length
-            ? `Hay ${plural(datos.ventas.length, 'venta', 'ventas')} en estas fechas.`
+            ? `Hay ${contar(datos.ventas.length, 'venta', 'ventas')} en estas fechas.`
             : 'Tampoco hay ventas en estas fechas.'}
         </Vacio>
       );
@@ -161,7 +160,7 @@ export function Historial({ ventaId }: { ventaId?: string }) {
       return (
         <Vacio
           titulo="Todavía no hay ventas hoy."
-          accion={
+          acciones={
             <Link to="/venta" className={clasesBoton('primario', 'grande')}>
               Nueva venta
             </Link>
@@ -182,14 +181,15 @@ export function Historial({ ventaId }: { ventaId?: string }) {
           datos && (
             // En el celular no cabe junto al título.
             <span className="max-sm:hidden">
-              {plural(vigentes.length, 'venta', 'ventas')} ·{' '}
+              {contar(vigentes.length, 'venta', 'ventas')} ·{' '}
               {formatearDinero(vigentes.reduce((s, v) => s + v.total, 0))}
-              {canceladas > 0 && ` · ${plural(canceladas, 'cancelada', 'canceladas')}`}
+              {canceladas > 0 && ` · ${contar(canceladas, 'cancelada', 'canceladas')}`}
             </span>
           )
         }
         acciones={
-          <BuscarFolio
+          <CampoBusqueda
+            etiqueta="Buscar folio"
             className="hidden w-56 md:flex"
             valor={filtros.folio}
             alCambiar={(folio) => cambiarFiltros({ folio })}
@@ -204,8 +204,12 @@ export function Historial({ ventaId }: { ventaId?: string }) {
         >
           <div className="flex h-full flex-col">
             <div className="flex flex-wrap items-center gap-2 border-b border-borde p-3">
-              <SwitchRango valor={rango} alCambiar={cambiarRango} maximoDias={35} />
-              <BuscarFolio
+              <SwitchRango valor={rango} alCambiar={cambiarRango} />
+              {rango.tipo === 'personalizado' && (
+                <CamposRango valor={rango} alCambiar={cambiarRango} maximoDias={35} compacto />
+              )}
+              <CampoBusqueda
+                etiqueta="Buscar folio"
                 className="flex w-full md:hidden"
                 valor={filtros.folio}
                 alCambiar={(folio) => cambiarFiltros({ folio })}

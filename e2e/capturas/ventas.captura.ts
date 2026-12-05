@@ -60,7 +60,9 @@ test('ventas, detalle, devoluciones y ticket público', async ({ page, browser, 
 
   // Sin ventas
   await irA(page, 'Ventas');
-  await expect(page.getByText('Todavía no hay ventas hoy.')).toBeVisible();
+  await expect(
+    page.getByRole('region', { name: 'Lista de ventas' }).getByText('Todavía no hay ventas hoy.'),
+  ).toBeVisible();
   await capturar(page, 'ventas', '01-sin-ventas');
   await page.getByRole('link', { name: 'Devoluciones', exact: true }).click();
   await expect(page.getByText('No hay devoluciones en estas fechas.')).toBeVisible();
@@ -145,7 +147,7 @@ test('ventas, detalle, devoluciones y ticket público', async ({ page, browser, 
   await expect(page.getByText('No hay ventas con el folio')).toBeVisible();
   await capturar(page, 'ventas', '11-busqueda-sin-resultados');
   await page.getByRole('button', { name: 'Quitar filtros' }).click();
-  await page.getByRole('button', { name: 'Fechas' }).click();
+  await page.getByRole('button', { name: 'Rango personalizado' }).click();
   await page.getByLabel('Estado').selectOption('cancelada');
   await capturar(page, 'ventas', '12-filtros-y-fechas');
   await page.getByLabel('Estado').selectOption('');

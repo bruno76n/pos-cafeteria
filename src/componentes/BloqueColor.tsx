@@ -53,11 +53,7 @@ export function BloqueColor({
     temporizador.current = null;
   };
   const tono =
-    color === 'neutro'
-      ? 'bg-superficie text-tinta'
-      : color === 'dinero'
-        ? 'bg-pantano text-white'
-        : '';
+    color === 'neutro' ? 'bg-superficie text-tinta' : color === 'dinero' ? 'bg-pantano text-white' : '';
   // Una sola sombra: el anillo negro de elegido reemplaza al anillo gris del bloque neutro.
   const sombra = elegido
     ? 'shadow-[inset_0_0_0_3px_var(--color-tinta)]'

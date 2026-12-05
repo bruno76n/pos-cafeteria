@@ -1,5 +1,5 @@
 import { CircleAlert, Clock, Plus } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Boton } from '@/componentes/Boton';
 import { Insignia } from '@/componentes/Insignia';
@@ -19,7 +19,9 @@ import type { Cuenta } from '@/dominio/tipos';
 import { useCarrito } from '@/estado/carrito';
 import { TablaTocable, type ColumnaTocable } from './componentes/TablaTocable';
 import { DialogoNuevaCuenta } from './DialogoNuevaCuenta';
-import { formatearMinutos, minutosDesde, textoComandas, tonoTiempo } from './tiempo';
+import { contar } from '@/dominio/textos';
+import { formatearMinutos, minutosDesde, tonoTiempo } from '@/dominio/tiempo';
+import { useAhora } from '@/componentes/useAhora';
 
 interface FilaCuenta {
   cuenta: Cuenta;
@@ -30,16 +32,6 @@ interface FilaCuenta {
   porEnviar: number;
   /** Lo ya enviado a cocina, en centavos. */
   total: number;
-}
-
-/** La hora del reloj, al minuto: el tiempo de cada cuenta avanza solo. */
-function useAhora() {
-  const [ahora, setAhora] = useState(() => Date.now());
-  useEffect(() => {
-    const reloj = setInterval(() => setAhora(Date.now()), 30_000);
-    return () => clearInterval(reloj);
-  }, []);
-  return ahora;
 }
 
 const TONO_TIEMPO = {
@@ -63,7 +55,7 @@ function Cocina({ comandas, porEnviar }: { comandas: number; porEnviar: number }
   return (
     <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
       <span className={`whitespace-nowrap ${comandas === 0 ? 'text-secundario' : ''}`}>
-        {textoComandas(comandas)}
+        {contar(comandas, 'comanda', 'comandas')}
       </span>
       {porEnviar > 0 ? (
         <Insignia tono="aviso">{porEnviar} por enviar</Insignia>

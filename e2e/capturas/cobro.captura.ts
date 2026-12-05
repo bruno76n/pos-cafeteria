@@ -102,7 +102,7 @@ test('cobro y cambio y ticket', async ({ page }) => {
   await page.getByRole('button', { name: /^Pay de queso/ }).click();
   await panelVenta(page).getByPlaceholder('Nombre del cliente').fill('Luis');
   await panelVenta(page).getByRole('button', { name: 'Enviar a cocina' }).click();
-  await expect(panelVenta(page).getByRole('list', { name: 'Enviado a cocina' })).toContainText('Comanda 1');
+  await expect(panelVenta(page).getByRole('region', { name: /^Comanda 1 · / })).toBeVisible();
 
   // Efectivo
   await panelVenta(page)

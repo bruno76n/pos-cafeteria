@@ -1,11 +1,14 @@
 import { Search } from 'lucide-react';
+import { clasesEntrada } from './Campo';
 
-/** Búsqueda por folio (parcial: "123" encuentra "A-000123"), con lupa. */
-export function BuscarFolio({
+/** Campo de búsqueda compacto (48 px) con lupa; `etiqueta` es su nombre y su texto de ayuda. */
+export function CampoBusqueda({
+  etiqueta,
   valor,
   alCambiar,
   className = '',
 }: {
+  etiqueta: string;
   valor: string;
   alCambiar: (valor: string) => void;
   className?: string;
@@ -15,10 +18,10 @@ export function BuscarFolio({
       <Search aria-hidden size={18} className="pointer-events-none absolute left-3.5 text-tenue" />
       <input
         type="search"
-        aria-label="Buscar folio"
-        placeholder="Buscar folio"
+        aria-label={etiqueta}
+        placeholder={etiqueta}
         autoComplete="off"
-        className="min-h-12 w-full rounded-boton border border-borde bg-superficie pr-3 pl-10 text-tinta placeholder:text-tenue focus:border-tinta focus:ring-2 focus:ring-tinta/15 focus:outline-none"
+        className={`${clasesEntrada} pl-10`}
         value={valor}
         onChange={(e) => alCambiar(e.target.value)}
       />

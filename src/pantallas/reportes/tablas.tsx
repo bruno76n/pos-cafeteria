@@ -6,7 +6,7 @@ import { aCSV, pesosCSV, type Celda } from '@/dominio/csv';
 import { formatearDinero } from '@/dominio/dinero';
 import { formatearFechaHora } from '@/dominio/fechas';
 import type { Reporte } from '@/dominio/reportes';
-import { textoDiferencia } from '@/pantallas/caja/diferencia';
+import { textoDiferencia } from '@/dominio/caja';
 
 export type IdTabla = 'productos' | 'grupos' | 'cajeros' | 'cortes';
 export type Orden = 'importe' | 'cantidad';

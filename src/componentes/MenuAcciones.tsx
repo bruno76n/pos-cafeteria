@@ -10,10 +10,24 @@ export interface AccionMenu {
 }
 
 /**
- * Botón "⋯" (44 px) con un menú de acciones poco frecuentes debajo, alineado a la derecha. Se
- * cierra al elegir, con Escape o tocando fuera.
+ * Botón con un menú de acciones debajo, alineado a la derecha. Al abrir, el foco va a la primera
+ * acción; se cierra al elegir, con Escape (el foco vuelve al botón) o tocando fuera.
  */
-export function MenuAcciones({ etiqueta, acciones }: { etiqueta: string; acciones: AccionMenu[] }) {
+export function MenuDesplegable({
+  etiqueta,
+  disparador,
+  claseDisparador,
+  encabezado,
+  acciones,
+}: {
+  /** Nombre del botón y del menú; sin él, el botón se nombra por su contenido. */
+  etiqueta?: string;
+  disparador: ReactNode;
+  claseDisparador: (abierto: boolean) => string;
+  /** Una línea gris arriba de las acciones (p. ej. "Ana · Cajero"). */
+  encabezado?: ReactNode;
+  acciones: AccionMenu[];
+}) {
   const [abierto, setAbierto] = useState(false);
   const boton = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
@@ -39,9 +53,9 @@ export function MenuAcciones({ etiqueta, acciones }: { etiqueta: string; accione
         aria-haspopup="menu"
         aria-expanded={abierto}
         onClick={() => setAbierto((a) => !a)}
-        className={`grid size-11 place-items-center rounded-boton text-tinta shadow-anillo active:bg-fondo ${abierto ? 'bg-pista' : 'bg-superficie'}`}
+        className={claseDisparador(abierto)}
       >
-        <Ellipsis aria-hidden size={20} strokeWidth={2.4} />
+        {disparador}
       </button>
       {abierto && (
         <>
@@ -52,6 +66,11 @@ export function MenuAcciones({ etiqueta, acciones }: { etiqueta: string; accione
             aria-label={etiqueta}
             className="absolute top-full right-0 z-40 mt-1.5 flex w-max min-w-56 flex-col overflow-hidden rounded-boton bg-superficie py-1 text-tinta shadow-[0_0_0_1px_var(--color-borde),0_12px_32px_#0000001f]"
           >
+            {encabezado && (
+              <p className="-mt-1 mb-1 border-b border-borde px-4 py-3 text-etiqueta text-secundario">
+                {encabezado}
+              </p>
+            )}
             {acciones.map((a) => (
               <button
                 key={a.texto}
@@ -72,5 +91,19 @@ export function MenuAcciones({ etiqueta, acciones }: { etiqueta: string; accione
         </>
       )}
     </div>
+  );
+}
+
+/** Botón "⋯" (44 px) con acciones poco frecuentes (p. ej. Vaciar y Cancelar cuenta en Orden). */
+export function MenuAcciones({ etiqueta, acciones }: { etiqueta: string; acciones: AccionMenu[] }) {
+  return (
+    <MenuDesplegable
+      etiqueta={etiqueta}
+      acciones={acciones}
+      disparador={<Ellipsis aria-hidden size={20} strokeWidth={2.4} />}
+      claseDisparador={(abierto) =>
+        `grid size-11 place-items-center rounded-boton text-tinta shadow-anillo active:bg-fondo ${abierto ? 'bg-pista' : 'bg-superficie'}`
+      }
+    />
   );
 }

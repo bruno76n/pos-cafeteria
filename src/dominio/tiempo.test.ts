@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import { formatearMinutos, minutosDesde, textoComandas, tonoTiempo } from './tiempo';
+import { contar } from './textos.js';
+import { formatearMinutos, minutosDesde, tonoTiempo } from './tiempo.js';
 
 describe('tiempo de las cuentas abiertas', () => {
   const abierta = '2026-12-04T14:40:00.000Z';
@@ -30,9 +31,9 @@ describe('tiempo de las cuentas abiertas', () => {
     expect(tonoTiempo(300)).toBe('alto');
   });
 
-  test('comandas en singular y plural', () => {
-    expect(textoComandas(0)).toBe('0 comandas');
-    expect(textoComandas(1)).toBe('1 comanda');
-    expect(textoComandas(3)).toBe('3 comandas');
+  test('comandas en singular y plural (como las cuenta la lista de cuentas)', () => {
+    expect(contar(0, 'comanda', 'comandas')).toBe('0 comandas');
+    expect(contar(1, 'comanda', 'comandas')).toBe('1 comanda');
+    expect(contar(3, 'comanda', 'comandas')).toBe('3 comandas');
   });
 });
