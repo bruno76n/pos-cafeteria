@@ -76,6 +76,18 @@ Los íconos de la PWA salen de `public/icono.svg`; si lo cambias, regenéralos c
 
 Cada push a la rama principal redepliega app y API. Si cambia el esquema: `npm run db:generar` en desarrollo, commit de la migración y `npm run db:migrar` contra Neon antes o junto con el despliegue. **Si se te olvida, la API responde 500 en `/api/sync/pull`** (la columna nueva no existe) y la app se queda en "Descargando datos del servidor… Error del servidor."; se arregla corriendo las migraciones.
 
+## Trabajar con Claude Code
+
+El proyecto se construyó con Claude Code siguiendo `CLAUDE.md` y `docs/04-plan.md` (tareas con casillas; avances y decisiones en `docs/bitacora.md`). El hook `.claude/hooks/seguir-si-hay-pendientes.sh` le pide que siga mientras queden casillas `- [ ]` (si en 4 intentos seguidos no avanza, lo deja parar). Para detenerlo: `touch .claude/DETENER` desde otra terminal, o Esc / Ctrl+C. Para retomar: `claude --continue` y "Sigue con docs/04-plan.md donde te quedaste."
+
+## Decisiones respecto al plan original
+
+- **Vite en lugar de Next.js:** aquí no hay SEO ni servidor, y una SPA con un solo `index.html` es lo más confiable para que la caja arranque sin internet.
+- **Neon en lugar de Firebase:** la tablet guarda todo en IndexedDB y una cola de salida lo sube a una API propia (Hono en Vercel Functions) que escribe en Neon. La API aplica las reglas del servidor: las ventas no se borran y solo cambian estado, cancelación y devuelto.
+- **Vercel sirve la app y la API:** un solo despliegue.
+- **PIN por usuario** sobre una cuenta por dispositivo (token de 1 año), **folios por dispositivo** (`A-000123`) y **corte ciego** (el cajero cuenta antes de ver el esperado).
+- **Permiso "Aplicar descuentos"** agregado a la lista, y "Cambio para caja" se registra como entrada, no como gasto.
+
 ## Limitaciones conocidas
 
 - **Permisos por rol solo en la app.** El token es del dispositivo, no de la persona: los permisos de Cajero y Encargado (y el PIN) se aplican en la tablet, no en la API.

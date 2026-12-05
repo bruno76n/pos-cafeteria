@@ -29,47 +29,56 @@ Para `@point-of-sale/*` y el adaptador de Hono para Vercel consulta la documenta
 
 ```
 /
-├── CLAUDE.md  LEEME.md  README.md
-├── docs/
-├── seed/menu-demo.json
+├── CLAUDE.md  README.md
+├── docs/                           # especificación, arquitectura, interfaz, plan y bitácora
+├── seed/menu-demo.json             # única fuente del menú de ejemplo (lo carga src/dominio/menuEjemplo.ts)
 ├── vercel.json                     # reescritura SPA (excepto /api) y caché del service worker
 ├── drizzle.config.ts
 ├── drizzle/                        # migraciones SQL generadas por drizzle-kit
 ├── api/index.ts                    # adaptador: expone servidor/app.ts como Vercel Function
 ├── servidor/                       # API (Node); puede importar de src/dominio/
-│   ├── app.ts                      # app Hono con todas las rutas
+│   ├── app.ts                      # app Hono con todas las rutas (y Cache-Control: no-store)
 │   ├── auth.ts                     # JWT, middleware, bcrypt
-│   ├── rutas/ acceso.ts  sync.ts  reportes.ts  salud.ts
-│   └── db/ esquema.ts  cliente.ts  migrar.ts
+│   ├── rutas/ acceso.ts  sync.ts  reportes.ts  salud.ts  tickets.ts
+│   └── db/ esquema.ts  cliente.ts  migrar.ts  registros.ts  errores.ts  basePrueba.ts
 ├── scripts/
 │   ├── dev-api.ts                  # API local con @hono/node-server + PGlite en ./.pglite
 │   ├── seed.ts                     # datos demo en la base local (idempotente)
-│   └── crear-cuenta.ts             # crea una cuenta en la base indicada por DATABASE_URL (lo usa Bruno)
-├── e2e/                            # Playwright
+│   ├── crear-cuenta.ts             # crea una cuenta en la base indicada por DATABASE_URL (lo usa Bruno)
+│   └── generar-iconos.ts           # íconos PWA desde public/icono.svg (se corre a mano)
+├── e2e/                            # Playwright (servidor.ts levanta la API con base nueva; ayudas.ts)
 ├── public/                         # íconos PWA, favicon
 └── src/
-    ├── main.tsx  App.tsx  rutas.tsx
-    ├── estilos/global.css          # Tailwind + tokens de diseño
+    ├── main.tsx  App.tsx  rutas.tsx  secciones.ts
+    ├── estilos/ global.css  tema.ts   # Tailwind + tokens; useTema aplica claro/oscuro
     ├── dominio/                    # lógica pura + pruebas (sin React, sin Dexie, sin red)
-    │   ├── dinero.ts  fechas.ts  tipos.ts  esquemas.ts
-    │   ├── modificadores.ts  personalizacion.ts  carrito.ts  cobro.ts  caja.ts
+    │   ├── esquemas.ts             # índice: reexporta esquemas/
+    │   ├── esquemas/ comunes  negocio  menu  caja  ventas  cuentas  sync
+    │   ├── dinero.ts  fechas.ts  tipos.ts  texto.ts  orden.ts  menuEjemplo.ts
+    │   ├── modificadores.ts  personalizacion.ts  carrito.ts  cobro.ts  caja.ts  historial.ts
     │   ├── devoluciones.ts  folios.ts  cuentas.ts  permisos.ts  pin.ts
     │   └── reportes.ts  csv.ts  reglasServidor.ts
     ├── datos/                      # único lugar que toca Dexie y la red
-    │   ├── bd.ts                   # esquema Dexie
+    │   ├── bd.ts                   # esquema Dexie y meta
     │   ├── api.ts                  # cliente HTTP con token
-    │   ├── escrituras.ts           # escribir registro + outbox en una transacción
+    │   ├── escrituras.ts           # puerta única de escritura (reexporta escrituras/)
+    │   ├── escrituras/ base  ventas  cuentas  caja  negocio   # registro + outbox en una transacción
     │   ├── sync.ts                 # motor push/pull
     │   ├── estadoSync.ts  erroresSync.ts
-    │   └── consultas.ts            # hooks con useLiveQuery
-    ├── estado/                     # Zustand: sesion.ts  carrito.ts  dispositivo.ts
+    │   ├── consultas.ts            # hooks con useLiveQuery (también useDispositivoActual, useBaseBloqueada)
+    │   ├── impresora.ts            # leer/guardar la impresora de la tablet (meta)
+    │   └── sesion.ts  reportes.ts  ticketPublico.ts  almacenamiento.ts
+    ├── estado/                     # estado en memoria (Zustand) y hooks sobre él
+    │   └── sesion.ts  carrito.ts  autorizacion.ts  inactividad.ts  secciones.ts
     ├── impresion/
-    │   ├── ticket.ts  html.tsx  escpos.ts
-    │   └── drivers/ navegador.ts  usb.ts  bluetooth.ts  index.ts
+    │   ├── ticket.ts  comanda.ts  html.tsx  escpos.ts  configImpresora.ts  usarImpresora.ts
+    │   └── drivers/ bluetooth.ts  rawbt.ts  sistema.ts  tipos.ts  index.ts
     ├── componentes/                # UI base propia
+    ├── pruebas/ setup.ts  datosPrueba.ts   # solo para Vitest
     └── pantallas/
-        ├── acceso/  inicio/  venta/  cobro/  ventas/
+        ├── acceso/  inicio/  venta/  cobro/  cuentas/  ventas/  ticket/
         ├── menu/  caja/  reportes/  usuarios/  configuracion/
+        └── venta/usarAccionesVenta.ts  # enviar, anular, cancelar y cobrar (fuera del dibujo)
 ```
 
 ### Rutas de la app
@@ -364,7 +373,7 @@ En el indicador, N = ventas con operaciones en la outbox. Las ventas con operaci
 - **Número de comanda:** el mayor número de comanda de la cuenta + 1, en la transacción que inserta el pedido (las anulaciones también cuentan: también se imprimen).
 - **Estados:** `abierta → cobrada | cancelada` (`src/dominio/cuentas.ts`); no hay vuelta atrás.
 - **Consolidación:** `consolidarLineas(pedidos)` suma las líneas de los pedidos normales y resta las de las anulaciones por `id` de línea (cantidad e importe se recalculan con el precio unitario guardado); las que llegan a cero desaparecen. Cada línea conserva el número de su comanda.
-- **Cobro:** `cobrarCuenta` (`src/datos/escrituras.ts`) abre una sola transacción de Dexie que lee la cuenta y sus pedidos, asigna el folio del dispositivo, guarda la venta con las líneas consolidadas (`armarVenta`), actualiza la cuenta a `cobrada` con `ventaId` y encola sus operaciones (venta, dispositivo y cuenta; en la venta rápida, también la cuenta y el pedido nuevos). Sin cuenta previa (venta rápida) crea también la cuenta y su único pedido en esa transacción. La venta toma el `turnoId` del turno abierto del dispositivo que cobra.
+- **Cobro:** `cobrarCuenta` (`src/datos/escrituras/cuentas.ts`, expuesta por `src/datos/escrituras.ts`) abre una sola transacción de Dexie que lee la cuenta y sus pedidos, asigna el folio del dispositivo, guarda la venta con las líneas consolidadas (`armarVenta`), actualiza la cuenta a `cobrada` con `ventaId` y encola sus operaciones (venta, dispositivo y cuenta; en la venta rápida, también la cuenta y el pedido nuevos). Sin cuenta previa (venta rápida) crea también la cuenta y su único pedido en esa transacción. La venta toma el `turnoId` del turno abierto del dispositivo que cobra.
 - **Borrador:** el pedido en curso vive en `meta.borradores` (un `Carrito` por `cuentaId`, y la clave vacía para "sin cuenta") y la cuenta activa en `meta.cuentaActivaId`; `estado/carrito.ts` expone el borrador de la cuenta activa con la misma interfaz de antes.
 
 ## 10. Impresión
