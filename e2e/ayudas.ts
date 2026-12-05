@@ -164,3 +164,60 @@ export async function cancelarCuentasAbiertas(request: APIRequestContext) {
     },
   });
 }
+
+/**
+ * Web Bluetooth simulado con una impresora ya emparejada. Como Chrome, acepta una sola escritura
+ * GATT a la vez: otra mientras la primera no termina falla con "GATT operation already in progress".
+ * Regresa una función que lee el texto recibido por la impresora (bytes ESC/POS como caracteres).
+ */
+export async function simularBluetooth(page: Page) {
+  await page.addInitScript(() => {
+    const w = window as unknown as { escritosBT: number[] };
+    w.escritosBT = [];
+    let ocupada = false;
+    const caracteristica = {
+      uuid: '0000ff02-0000-1000-8000-00805f9b34fb',
+      properties: { write: true, writeWithoutResponse: true },
+      writeValueWithoutResponse: async (datos: Uint8Array) => {
+        if (ocupada) throw new DOMException('GATT operation already in progress.', 'NetworkError');
+        ocupada = true;
+        await new Promise((r) => setTimeout(r, 5));
+        ocupada = false;
+        w.escritosBT.push(...Array.from(datos));
+      },
+      writeValue: async () => {},
+    };
+    const servidor = {
+      connected: false,
+      connect: async () => ((servidor.connected = true), servidor),
+      disconnect: () => (servidor.connected = false),
+      getPrimaryServices: async () => [
+        { uuid: '0000ff00-0000-1000-8000-00805f9b34fb', getCharacteristics: async () => [caracteristica] },
+      ],
+    };
+    const dispositivo = Object.assign(new EventTarget(), {
+      id: 'BT-58LL',
+      name: '58-LL thermal printer',
+      gatt: servidor,
+      forget: async () => {},
+    });
+    Object.defineProperty(navigator, 'bluetooth', {
+      configurable: true,
+      value: { requestDevice: async () => dispositivo, getDevices: async () => [dispositivo] },
+    });
+  });
+  return () =>
+    page.evaluate(() => String.fromCharCode(...(window as unknown as { escritosBT: number[] }).escritosBT));
+}
+
+/** Configuración › Impresora: Bluetooth (simulado), conectada y con impresión automática. */
+export async function conectarBluetoothAutomatico(page: Page) {
+  await page.getByRole('link', { name: 'Configuración' }).click();
+  await page.getByRole('link', { name: 'Impresora' }).click();
+  await page.getByRole('button', { name: 'Bluetooth', exact: true }).click();
+  await page.getByRole('button', { name: 'Buscar impresora' }).click();
+  await expect(page.getByText('Conectada', { exact: true })).toBeVisible();
+  const automatica = page.getByRole('switch', { name: 'Imprimir automáticamente' });
+  await automatica.click();
+  await expect(automatica).toHaveAttribute('aria-checked', 'true');
+}
