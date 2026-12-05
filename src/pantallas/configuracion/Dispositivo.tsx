@@ -4,10 +4,9 @@ import { Interruptor } from '@/componentes/Interruptor';
 import { Pantalla } from '@/componentes/Pantalla';
 import { Segmentos } from '@/componentes/Segmentos';
 import { guardarMeta } from '@/datos/bd';
-import { useDispositivos, useMeta } from '@/datos/consultas';
+import { useDispositivoActual, useDispositivos, useMeta } from '@/datos/consultas';
 import { guardar } from '@/datos/escrituras';
 import { useUsuarioActivo } from '@/estado/sesion';
-import { useDispositivoActual } from '@/estado/dispositivo';
 import { FormularioDispositivo } from '@/pantallas/acceso/FormularioDispositivo';
 
 const MINUTOS = ['0', '1', '5', '15', '30'] as const;

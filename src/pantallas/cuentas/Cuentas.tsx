@@ -3,12 +3,16 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Boton } from '@/componentes/Boton';
 import { Pantalla } from '@/componentes/Pantalla';
-import { useConfig, useCuentasAbiertasConLineas, useTurnoAbierto } from '@/datos/consultas';
+import {
+  useConfig,
+  useCuentasAbiertasConLineas,
+  useDispositivoActual,
+  useTurnoAbierto,
+} from '@/datos/consultas';
 import { calcularTotales } from '@/dominio/carrito';
 import { formatearDinero } from '@/dominio/dinero';
 import { formatearHora } from '@/dominio/fechas';
 import { useCarrito } from '@/estado/carrito';
-import { useDispositivoActual } from '@/estado/dispositivo';
 import { DialogoNuevaCuenta } from './DialogoNuevaCuenta';
 
 /** Cuentas abiertas de todas las cajas: una tarjeta por cuenta; tocarla la abre en Nueva venta. */

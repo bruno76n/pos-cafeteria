@@ -3,9 +3,10 @@ import { Campo } from '@/componentes/Campo';
 import { Interruptor } from '@/componentes/Interruptor';
 import { Pantalla } from '@/componentes/Pantalla';
 import type { ConfigGeneral } from '@/dominio/tipos';
-import { useConfigEditable } from '@/estado/config';
 import { BotonGuardar } from './Guardar';
 import { VistaPreviaTicket } from './VistaPreviaTicket';
+import { useConfig } from '@/datos/consultas';
+import { guardarConfig } from '@/datos/escrituras';
 
 const numero = (texto: string) => Number(texto.replace(',', '.'));
 
@@ -79,7 +80,7 @@ function Formulario({
 }
 
 export function ConfigImpuestos() {
-  const { config, guardarConfig } = useConfigEditable();
+  const config = useConfig();
   if (!config) return null;
   return (
     <Pantalla titulo="Impuestos y descuentos">

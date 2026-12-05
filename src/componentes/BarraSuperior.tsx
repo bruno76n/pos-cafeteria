@@ -1,8 +1,7 @@
 import { Lock, UserRound } from 'lucide-react';
 import { useState } from 'react';
-import { useConfig } from '@/datos/consultas';
+import { useConfig, useDispositivoActual } from '@/datos/consultas';
 import { NOMBRE_ROL } from '@/dominio/permisos';
-import { useDispositivoActual } from '@/estado/dispositivo';
 import { useSesion, useUsuarioActivo } from '@/estado/sesion';
 import { IndicadorConexion } from './IndicadorConexion';
 

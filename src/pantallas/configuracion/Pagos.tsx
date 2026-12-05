@@ -5,8 +5,9 @@ import { Campo } from '@/componentes/Campo';
 import { Interruptor } from '@/componentes/Interruptor';
 import { Pantalla } from '@/componentes/Pantalla';
 import type { ConfigGeneral, CuentaBancaria } from '@/dominio/tipos';
-import { useConfigEditable } from '@/estado/config';
 import { BotonGuardar } from './Guardar';
+import { useConfig } from '@/datos/consultas';
+import { guardarConfig } from '@/datos/escrituras';
 
 const cuentaNueva = (): CuentaBancaria => ({
   id: crypto.randomUUID(),
@@ -123,7 +124,7 @@ function Formulario({
 }
 
 export function ConfigPagos() {
-  const { config, guardarConfig } = useConfigEditable();
+  const config = useConfig();
   if (!config) return null;
   return (
     <Pantalla titulo="Pagos">

@@ -6,6 +6,7 @@ import {
   useCategorias,
   useConfig,
   useCuenta,
+  useDispositivoActual,
   useGruposModificadores,
   useIngredientes,
   usePedidosDeCuenta,
@@ -33,7 +34,6 @@ import { formatearDinero } from '@/dominio/dinero';
 import { sePersonaliza } from '@/dominio/personalizacion';
 import type { Cuenta, LineaVenta, Pago, Pedido, Producto } from '@/dominio/tipos';
 import { useCarrito } from '@/estado/carrito';
-import { useDispositivoActual } from '@/estado/dispositivo';
 import { refUsuario, useUsuarioActivo } from '@/estado/sesion';
 import { FormularioAbrirCaja } from '@/pantallas/caja/FormularioAbrirCaja';
 import { CapaCobro } from '@/pantallas/cobro/CapaCobro';

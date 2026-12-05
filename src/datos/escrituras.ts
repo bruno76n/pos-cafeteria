@@ -107,6 +107,9 @@ export async function guardar<T extends TablaSync>(tabla: T, registro: SinFecha<
   return completo;
 }
 
+/** Guarda la configuración general completa (gana el último cambio). */
+export const guardarConfig = (datos: ConfigGeneral) => guardar('config', { id: 'general', datos });
+
 /** Guarda varios registros completos de catálogo en una sola transacción (p. ej. al reordenar). */
 export async function guardarVarios<T extends TablaCatalogo>(
   tabla: T,

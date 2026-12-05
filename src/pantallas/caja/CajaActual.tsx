@@ -5,7 +5,12 @@ import { CampoDinero } from '@/componentes/CampoDinero';
 import { Pantalla } from '@/componentes/Pantalla';
 import { Segmentos } from '@/componentes/Segmentos';
 import { TablaCifras } from '@/componentes/TablaCifras';
-import { useCuentasAbiertas, useDatosDelTurno, useTurnoAbierto } from '@/datos/consultas';
+import {
+  useCuentasAbiertas,
+  useDatosDelTurno,
+  useDispositivoActual,
+  useTurnoAbierto,
+} from '@/datos/consultas';
 import { cerrarTurno } from '@/datos/escrituras';
 import { useVentasPorSubir } from '@/datos/estadoSync';
 import { avisoCajaAbierta, resumirTurno, totalConteo } from '@/dominio/caja';
@@ -14,7 +19,6 @@ import { formatearDinero } from '@/dominio/dinero';
 import { diaLocal, formatearFecha, formatearHora } from '@/dominio/fechas';
 import type { Movimiento, Turno } from '@/dominio/tipos';
 import { useAutorizar } from '@/estado/autorizacion';
-import { useDispositivoActual } from '@/estado/dispositivo';
 import { refUsuario, useUsuarioActivo } from '@/estado/sesion';
 import { ConteoPorDenominaciones } from './ConteoEfectivo';
 import { CorteCerrado } from './CorteCerrado';

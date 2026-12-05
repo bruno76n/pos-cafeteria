@@ -12,6 +12,7 @@ import {
   useConfig,
   useCuenta,
   useDevolucionesDeVenta,
+  useDispositivoActual,
   usePedidosDeCuenta,
   usePendientes,
   useTurno,
@@ -34,7 +35,6 @@ import { NOMBRE_ESTADO } from '@/dominio/historial';
 import { nombreLinea } from '@/dominio/personalizacion';
 import type { Devolucion, MetodoPago, Venta } from '@/dominio/tipos';
 import { useAutorizar } from '@/estado/autorizacion';
-import { useDispositivoActual } from '@/estado/dispositivo';
 import {
   construirComanda,
   datosDePedido,

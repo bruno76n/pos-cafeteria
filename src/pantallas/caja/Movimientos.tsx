@@ -3,13 +3,12 @@ import { Boton } from '@/componentes/Boton';
 import { Confirmar } from '@/componentes/Confirmar';
 import { Insignia } from '@/componentes/Insignia';
 import { Pantalla } from '@/componentes/Pantalla';
-import { useDatosDelTurno, useTurnoAbierto } from '@/datos/consultas';
+import { useDatosDelTurno, useDispositivoActual, useTurnoAbierto } from '@/datos/consultas';
 import { anularMovimiento } from '@/datos/escrituras';
 import { formatearDinero } from '@/dominio/dinero';
 import { formatearHora } from '@/dominio/fechas';
 import type { Movimiento } from '@/dominio/tipos';
 import { useAutorizar } from '@/estado/autorizacion';
-import { useDispositivoActual } from '@/estado/dispositivo';
 import { DialogoMovimiento } from './DialogoMovimiento';
 
 const NOMBRE_TIPO: Record<Movimiento['tipo'], string> = {

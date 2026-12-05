@@ -5,9 +5,10 @@ import { Campo, clasesEntrada } from '@/componentes/Campo';
 import { comprimirImagen } from '@/componentes/imagen';
 import { Pantalla } from '@/componentes/Pantalla';
 import type { ConfigGeneral } from '@/dominio/tipos';
-import { useConfigEditable } from '@/estado/config';
 import { BotonGuardar } from './Guardar';
 import { VistaPreviaTicket } from './VistaPreviaTicket';
+import { useConfig } from '@/datos/consultas';
+import { guardarConfig } from '@/datos/escrituras';
 
 function Formulario({
   config,
@@ -135,7 +136,7 @@ function Formulario({
 }
 
 export function ConfigNegocio() {
-  const { config, guardarConfig } = useConfigEditable();
+  const config = useConfig();
   if (!config) return null;
   return (
     <Pantalla titulo="Negocio">

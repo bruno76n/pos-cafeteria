@@ -1,13 +1,14 @@
 import { Check } from 'lucide-react';
 import { Interruptor } from '@/componentes/Interruptor';
 import { Pantalla } from '@/componentes/Pantalla';
-import { useConfigEditable } from '@/estado/config';
 import { NOMBRE_PERMISO, PERMISOS } from '@/dominio/permisos';
 import type { Permiso } from '@/dominio/tipos';
+import { useConfig } from '@/datos/consultas';
+import { guardarConfig } from '@/datos/escrituras';
 
 /** Matriz de permisos: el Administrador tiene todo (no se edita); Encargado y Cajero, editables. */
 export function Roles() {
-  const { config, guardarConfig } = useConfigEditable();
+  const config = useConfig();
   if (!config) return null;
 
   const cambiar = (rol: 'encargado' | 'cajero', permiso: Permiso, activo: boolean) =>

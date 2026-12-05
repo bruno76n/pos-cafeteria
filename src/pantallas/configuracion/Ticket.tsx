@@ -4,10 +4,11 @@ import { Interruptor } from '@/componentes/Interruptor';
 import { Pantalla } from '@/componentes/Pantalla';
 import { Segmentos } from '@/componentes/Segmentos';
 import type { ConfigGeneral } from '@/dominio/tipos';
-import { useConfigEditable } from '@/estado/config';
 import { opcionesComanda, type OpcionesComanda } from '@/impresion/comanda';
 import { BotonGuardar } from './Guardar';
 import { VistaPreviaTicket } from './VistaPreviaTicket';
+import { useConfig } from '@/datos/consultas';
+import { guardarConfig } from '@/datos/escrituras';
 
 type OpcionesTicket = ConfigGeneral['ticket'];
 
@@ -98,7 +99,7 @@ function Formulario({
 }
 
 export function ConfigTicket() {
-  const { config, guardarConfig } = useConfigEditable();
+  const config = useConfig();
   if (!config) return null;
   return (
     <Pantalla titulo="Ticket">

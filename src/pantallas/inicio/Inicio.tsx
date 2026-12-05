@@ -2,13 +2,18 @@ import { Link } from 'react-router';
 import { clasesBoton } from '@/componentes/Boton';
 import { Pantalla } from '@/componentes/Pantalla';
 import { TablaCifras } from '@/componentes/TablaCifras';
-import { useCuentasAbiertas, useDatosDelRango, useDatosDelTurno, useTurnoAbierto } from '@/datos/consultas';
+import {
+  useCuentasAbiertas,
+  useDatosDelRango,
+  useDatosDelTurno,
+  useDispositivoActual,
+  useTurnoAbierto,
+} from '@/datos/consultas';
 import { avisoCajaAbierta, resumirTurno } from '@/dominio/caja';
 import { formatearDinero } from '@/dominio/dinero';
 import { diaLocal, formatearFecha, formatearHora } from '@/dominio/fechas';
 import { calcularReporte } from '@/dominio/reportes';
 import type { Turno } from '@/dominio/tipos';
-import { useDispositivoActual } from '@/estado/dispositivo';
 import { useUsuarioActivo } from '@/estado/sesion';
 
 function Renglon({ etiqueta, valor, grande }: { etiqueta: string; valor: string; grande?: boolean }) {

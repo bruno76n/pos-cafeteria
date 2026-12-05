@@ -1,8 +1,9 @@
 import { useLiveQuery } from 'dexie-react-hooks';
+import { useSyncExternalStore } from 'react';
 import { consolidarLineas, ordenarPedidos } from '@/dominio/cuentas';
 import type { RangoDias } from '@/dominio/fechas';
 import type { Cuenta, LineaVenta, TablaSync } from '@/dominio/tipos';
-import { bd, type ClaveMeta, type Meta } from './bd';
+import { alCambiarBloqueo, baseBloqueada, bd, type ClaveMeta, type Meta } from './bd';
 
 // Lecturas de pantalla: siempre de Dexie con useLiveQuery (nunca esperan a la red).
 // `undefined` significa "cargando".
@@ -188,4 +189,21 @@ export function useDevolucionesDeVenta(ventaId: string | undefined) {
 /** Una venta reciente de la tablet (para la vista previa del ticket en Configuración). */
 export function useVentaReciente() {
   return useLiveQuery(async () => (await bd.ventas.orderBy('dia').reverse().first()) ?? null);
+}
+
+/** Dispositivo configurado en esta tablet. undefined mientras carga; null si no está configurado. */
+export function useDispositivoActual() {
+  const id = useMeta('dispositivoId');
+  const dispositivo = useDispositivo(id);
+  if (id === undefined || (id && dispositivo === undefined)) return undefined;
+  return dispositivo ?? null;
+}
+
+/** true si otra pestaña con la versión anterior impide actualizar la base local. */
+export function useBaseBloqueada(): boolean {
+  return useSyncExternalStore(
+    (avisar) => alCambiarBloqueo(() => avisar()),
+    () => baseBloqueada.valor,
+    () => false,
+  );
 }

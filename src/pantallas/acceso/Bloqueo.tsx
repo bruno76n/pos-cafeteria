@@ -1,6 +1,5 @@
-import { useConfig, useUsuarios } from '@/datos/consultas';
+import { useConfig, useDispositivoActual, useUsuarios } from '@/datos/consultas';
 import { buscarUsuarioPorPin } from '@/dominio/pin';
-import { useDispositivoActual } from '@/estado/dispositivo';
 import { useSesion } from '@/estado/sesion';
 import { TecladoPin } from '@/componentes/TecladoPin';
 
