@@ -47,7 +47,8 @@ Para `@point-of-sale/*` y el adaptador de Hono para Vercel consulta la documenta
 │   ├── crear-cuenta.ts             # crea una cuenta en la base indicada por DATABASE_URL (lo usa Bruno)
 │   └── generar-iconos.ts           # íconos PWA desde public/icono.svg (se corre a mano)
 ├── e2e/                            # Playwright (servidor.ts levanta la API con base nueva; ayudas.ts;
-│                                   #   capturas/*.captura.ts: imágenes del diseño con `npm run capturas`)
+│                                   #   capturas/*.captura.ts: imágenes del diseño con `npm run capturas -- <archivo>`,
+│                                   #     una por corrida; final.captura.ts saca las 14 pantallas a docs/diseno/capturas/final/)
 ├── public/                         # íconos PWA, favicon
 └── src/
     ├── main.tsx  App.tsx  rutas.tsx  secciones.ts
@@ -60,7 +61,7 @@ Para `@point-of-sale/*` y el adaptador de Hono para Vercel consulta la documenta
     │   ├── dinero.ts  fechas.ts  tipos.ts  texto.ts  orden.ts  menuEjemplo.ts
     │   ├── modificadores.ts  personalizacion.ts  carrito.ts  cobro.ts  caja.ts  historial.ts
     │   ├── devoluciones.ts  folios.ts  cuentas.ts  permisos.ts  pin.ts
-    │   └── reportes.ts  csv.ts  reglasServidor.ts
+    │   └── reportes.ts  csv.ts  reglasServidor.ts  textos.ts  tiempo.ts   # textos: fechas y cantidades para mostrar
     ├── datos/                      # único lugar que toca Dexie y la red
     │   ├── bd.ts                   # esquema Dexie y meta
     │   ├── api.ts                  # cliente HTTP con token
@@ -93,14 +94,15 @@ Para `@point-of-sale/*` y el adaptador de Hono para Vercel consulta la documenta
 | `/dispositivo` | Configuración del dispositivo (primera vez) |
 | `/bienvenida` | Asistente inicial (sin configuración de negocio) |
 | `/bloqueo` | PIN |
-| `/inicio` | Inicio |
-| `/venta` | Nueva venta (el cobro es una capa dentro de esta ruta) |
+| `/inicio` | Resumen |
+| `/cuentas` | Cuentas abiertas |
+| `/venta` | Orden (las opciones y el cobro son capas dentro de esta ruta) |
 | `/ventas`, `/ventas/:id`, `/ventas/devoluciones` | Historial, detalle, devoluciones |
 | `/menu/productos`, `/menu/productos/:id`, `/menu/categorias`, `/menu/ingredientes`, `/menu/modificadores` | Menú |
 | `/caja` (caja actual y cierre), `/caja/movimientos`, `/caja/cortes`, `/caja/cortes/:id` | Caja (`/caja/cerrar` redirige a `/caja`) |
 | `/reportes` | Reportes (pestañas internas) |
 | `/usuarios`, `/usuarios/roles` | Usuarios y permisos |
-| `/configuracion/negocio`, `/impuestos`, `/pagos`, `/ticket`, `/dispositivo` | Configuración |
+| `/configuracion/negocio`, `/impuestos`, `/pagos`, `/ticket`, `/impresora`, `/dispositivo` | Configuración (Ajustes) |
 
 Guardas, en este orden: sin token → `/acceso`; dispositivo sin configurar → `/dispositivo`; sin configuración de negocio (ni local ni en el servidor) → `/bienvenida`; sin usuario activo → `/bloqueo`; sin permiso → pantalla "No tienes acceso" con opción de cambiar de usuario.
 

@@ -21,7 +21,6 @@ import { useUsuarioActivo } from '@/estado/sesion';
 import { colorDeGrupo } from '@/estilos/paleta';
 import { ArmadoProducto } from './ArmadoProducto';
 import { Vacio } from '@/componentes/Vacio';
-import { EN_BARRA } from './estilos';
 import { OpcionesAdicionales } from './OpcionesAdicionales';
 import { TamanosProducto } from './TamanosProducto';
 
@@ -108,14 +107,15 @@ function Formulario({
               {error.texto}
             </p>
           )}
-          <Link to="/menu/productos" className={`${clasesBoton('secundario')} ${EN_BARRA}`}>
+          <Link to="/menu/productos" className={clasesBoton('secundario', 'principal')}>
             Cancelar
           </Link>
           <Boton
             type="submit"
             form={ID_FORMULARIO}
             variante="primario"
-            className={`${EN_BARRA} min-w-32`}
+            tamano="principal"
+            className="min-w-32"
             disabled={!editaMenu && !editaPrecio}
           >
             Guardar

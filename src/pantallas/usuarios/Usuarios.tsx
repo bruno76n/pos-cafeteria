@@ -184,7 +184,7 @@ export function Usuarios() {
       acciones={
         <Boton
           variante="primario"
-          className="h-[52px]"
+          tamano="principal"
           onClick={() =>
             setEditando({ id: crypto.randomUUID(), nombre: '', rol: 'cajero', activo: true, nuevo: true })
           }

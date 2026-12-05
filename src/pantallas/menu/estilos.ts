@@ -4,6 +4,3 @@
  * etiqueta oculta dentro del contenido que se desplaza.
  */
 export const EN_FILA = 'relative [&>label]:sr-only';
-
-/** Botones de la barra superior: 52 px (acción principal) dentro de la barra de 64 px. */
-export const EN_BARRA = 'h-[52px]';

@@ -20,7 +20,6 @@ import { BotonIcono } from './componentes/BotonIcono';
 import { CUBRE_RENGLON, ListaTabla, type ColumnaLista } from './componentes/ListaTabla';
 import { MuestraColor } from './componentes/MuestraColor';
 import { Vacio } from '@/componentes/Vacio';
-import { EN_BARRA } from './estilos';
 import { contar } from '@/dominio/textos';
 
 type SinFecha = Omit<Categoria, 'actualizadoEn'>;
@@ -228,7 +227,7 @@ export function Categorias() {
         acciones={
           <Boton
             variante="primario"
-            className={EN_BARRA}
+            tamano="principal"
             onClick={() =>
               setEditando({
                 id: crypto.randomUUID(),

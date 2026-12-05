@@ -21,7 +21,6 @@ import { BotonIcono } from './componentes/BotonIcono';
 import { CUBRE_RENGLON, ListaTabla, type ColumnaLista } from './componentes/ListaTabla';
 import { MuestraColor } from './componentes/MuestraColor';
 import { Vacio } from '@/componentes/Vacio';
-import { EN_BARRA } from './estilos';
 import { contar } from '@/dominio/textos';
 
 /** "2 tamaños · ingredientes · 1 extra · no va a cocina" (lo que se elige al venderlo). */
@@ -167,7 +166,7 @@ export function Productos() {
       acciones={
         editaMenu &&
         productos.length > 0 && (
-          <Link to="/menu/productos/nuevo" className={`${clasesBoton('primario')} ${EN_BARRA}`}>
+          <Link to="/menu/productos/nuevo" className={clasesBoton('primario', 'principal')}>
             <Plus aria-hidden size={20} /> Agregar producto
           </Link>
         )

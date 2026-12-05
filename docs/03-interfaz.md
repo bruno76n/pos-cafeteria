@@ -20,7 +20,7 @@ Como los POS de restaurante: categorías y productos en **bloques de color compl
 | `secundario` | `#5A606A` | Texto secundario (6.3:1) |
 | `tenue` | `#6B717B` | Encabezados de tabla, metadatos (B usa `#8B919B`; se oscurece para 4.5:1) |
 | `pantano` | `#3E5A33` (presionado `#31482A`) | **Solo cobrar y confirmar pagos**: Cobrar, Exacto, Confirmar cobro, Pago aprobado, Marcar como pagada |
-| `pantano-suave` | `#EEF3EA` | Sección activa del riel |
+| `pantano-suave` | `#EEF3EA` | Sección activa del riel (con el ícono y el texto en `pantano`): la única excepción, tomada de la dirección B |
 | `ambar` | `#F08C1A` | Solo el punto de "por enviar" (no es color de texto) |
 | `aviso` | `#A65400` sobre `#FFF4DE` | Notas, minutos altos, sin conexión, por subir |
 | `error` | `#BB3229` | Errores, cancelar, faltante |
@@ -37,21 +37,23 @@ Como los POS de restaurante: categorías y productos en **bloques de color compl
 | Etiquetas, metadatos, encabezados de tabla | 13 px | 600–700 |
 | Texto normal | 15 px | 400–600 |
 | Nombre en bloque de producto | 16 px | 800 |
-| Títulos (barra, paneles de cuenta) | 22 px | 800 |
-| Total de la cuenta | 28 px | 800 |
-| Cambio después de cobrar | 64 px o más | 800 |
+| Títulos (barra, paneles, cuenta) | 22 px | 800 |
+| Títulos de pantalla completa (Cobro listo, Bienvenida) | 26 px | 800 |
+| Total de la cuenta / Total a cobrar | 28 px / 40 px | 800 |
+| Fecha de Resumen, diferencia del cierre | 32 px | 800 |
+| Cambio en el cobro / después de cobrar | 48 px / 64–132 px | 800 |
 
 ### Medidas y reglas
 
 - Radios: 12 px botones, pestañas y campos; 16 px bloques de color; 18 px paneles. Sombra solo como anillo de 1 px (`shadow-anillo`) y la de la opción elegida del Switch.
-- Toques ≥ 44 px; acciones principales ≥ 52 px (Cobrar 58 px). Contraste ≥ 4.5:1.
+- Toques ≥ 44 px; acciones principales de 52 px (`Boton tamano="principal"`; Cobrar 58 px). Contraste ≥ 4.5:1.
 - **Bloques de color solo para elegir** (categorías, productos, opciones de producto, métodos y pago rápido). Tablas, listas y formularios van en blanco con divisores.
 - Sin degradados, emojis ni bordes de color a la izquierda.
 - Estados: presionado (escala 0.98), deshabilitado (40 %), elegido en bloques (anillo interior negro de 3 px), foco visible (anillo de 3 px en tinta). Movimiento solo como respuesta; respeta `prefers-reduced-motion`.
 
 ### Componentes compartidos (`src/componentes/`)
 
-Shell + `EncabezadoPantalla` · PestanaCuenta / PestanaNuevaCuenta · BloqueColor (categoría, producto, opción; color de grupo, `neutro` o `dinero`) · Panel · Boton (primario, dinero, secundario, fantasma, peligro) · Switch / SwitchRutas · Tabla · Fila · TablaCifras · Interruptor · Insignia (neutro, exito, aviso, error) · TecladoNumerico · TecladoPin · Campo / CampoDinero · VistaTicket · CuentaPanel · Hoja / Confirmar. Todos reciben datos por props y no importan `src/datos/`.
+Shell + `EncabezadoPantalla` · Marca (barra 40 px, normal 48 px, grande 64 px) · MenuUsuario y MenuAcciones (sobre MenuDesplegable) · PestanaCuenta / PestanaNuevaCuenta · BloqueColor (categoría, producto, opción; color de grupo, `neutro` o `dinero`) · Panel · Boton (primario, dinero, secundario, fantasma, peligro; chico 44, normal 48, principal 52, grande 56 y enorme 64 px) · Switch / SwitchPestanas / SwitchRutas · RangoFechas (SwitchRango y CamposRango) · CampoBusqueda · Tabla · Fila · TablaCifras · Barras · Interruptor · Insignia (neutro, exito, aviso, error; punto o ícono) · Aviso (ámbar o rojo, de ancho completo) · Vacio · TecladoNumerico · TecladoPin · Campo / CampoDinero · VistaTicket · CuentaPanel · Hoja / Confirmar. Todos reciben datos por props y no importan `src/datos/`; el muestrario de `/componentes` los muestra todos.
 
 ## 3. Estructura general
 
@@ -78,184 +80,117 @@ AJUSTES        → Negocio | Impuestos | Pagos | Ticket | Impresora | Dispositiv
 
 ## 4. Pantallas
 
-### Bloqueo (PIN)
+Las 14 pantallas a 1280×800 están en `docs/diseno/capturas/final/` (se regeneran con `npm run capturas -- e2e/capturas/final.captura.ts`); los estados vacíos, de error y de otros tamaños de cada área, en `docs/diseno/capturas/<área>/`. Cada script de capturas se corre solo: comparten servidor.
+
+### 1 · PIN
 
 ```
 ┌──────────────────────────────────────────┐
-│             Cafetería Demo               │
-│                 Caja 1                   │
-│                                          │
+│                  [CD]                    │
 │             Escribe tu PIN               │
+│       Caja 1 · viernes 4 de diciembre    │
 │               ●  ●  ○  ○                 │
-│                                          │
 │            [ 1 ] [ 2 ] [ 3 ]             │
 │            [ 4 ] [ 5 ] [ 6 ]             │
 │            [ 7 ] [ 8 ] [ 9 ]             │
-│                  [ 0 ] [ ⌫ ]             │
+│            [ ✓ ] [ 0 ] [ ⌫ ]             │
 └──────────────────────────────────────────┘
 ```
 
-Teclas de 72 px. Se valida sola al completar un PIN que coincide (4–6 dígitos). Error: "PIN incorrecto." Tras 5 intentos: "Espera 30 segundos para intentar de nuevo."
+Sin barra ni riel. Marca de 64 px (nombre del negocio en dos renglones o sus iniciales), "Escribe tu PIN", dispositivo · fecha, puntos y TecladoPin (teclas blancas de 96×64 px con anillo; ✓ "Entrar" y ⌫ "Borrar"). Se valida sola al completar un PIN que coincide (4–6 dígitos). Error: "PIN incorrecto." Tras 5 intentos: "Espera 30 segundos para intentar de nuevo." Acceso, Bienvenida y Configurar dispositivo usan el mismo Panel centrado con la Marca.
 
-### Nueva venta
+### 2 · Resumen
 
-```
-┌─────┬───────────────────────────────────────────────────────────────────────────┐
-│     │ [▇7 · Luis▇] [8 · Mesa 4] [9]  ┆ + Nueva cuenta ┆      (botones de 56 px) │
-│ Ini │ [▇$215.00 ▇] [$85.00    ] [$0]                                            │
-│     ├────────────────────────────────────────────────┬──────────────────────────┤
-│ Ven │ [Crepas] [Cafés] [Bebidas frías] [Alimentos]   │ Cuenta 7 · Luis  Cancelar│
-│     │ [Postres] [Extras]              [ Buscar… ]    │ Abierta 08:42 por Ana    │
-│ Cta │                                                │ Comanda 1 · en cocina    │
-│     │ ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌─────┐ │ 08:42       [Reimprimir] │
-│ Vtas│ ▌Espresso │ ▌Americano│ ▌Capuchino│ ▌Latte │ │ 1  Brownie  $45 [Anular] │
-│     │ ▌         │ ▌         │ ▌         │ ▌      │ │┏━ Por enviar ━━━━━━━━━━┓│
-│ Menú│ ▌$40.00   │ ▌Desde $45│ ▌Desde $62│ ▌Desde │ │┃2 Latte Mediano $170.00┃│
-│     │ └──────────┘ └──────────┘ └──────────┘ └─────┘ │┃  [−] [+]  Nota  [🗑]  ┃│
-│ Caja│                                                │┗━━━━━━━━━━━━━━━━━━━━━━━┛│
-│     │                                                │ Subtotal        $215.00  │
-│ Rep │                                                │ Total de la cuenta $215  │
-│     │                                                │ [Descuento]   [Vaciar]   │
-│ Conf│                                                │[▇ Enviar a cocina (2) ▇] │
-│     │                                                │[▇ Cobrar      $215.00 ▇] │
-└─────┴────────────────────────────────────────────────┴──────────────────────────┘
-```
+Barra: fecha en el panel y "Nueva orden" (52 px) a la derecha. Izquierda, panel de lectura: "Viernes 4 de diciembre" (32 px) y un párrafo con las cifras del día en negritas ("Llevas $6,301.00 en 43 ventas, con un ticket promedio de…", cancelaciones, devoluciones, gastos y cuentas abiertas), Barras por hora (la hora actual en negro) y la Tabla "Formas de pago" (forma, % del total, importe). Derecha: panel "Caja" en Filas (quién la abrió, Insignia Abierta, ventas del turno, efectivo esperado, enlace a las cuentas abiertas) y la Tabla "Más vendidos". Sin ventas: "Todavía no hay ventas hoy." El cajero sin `verReportes` ve la caja y las cuentas, sin cifras del día.
 
-- **Barra de cuentas abiertas** (arriba, de lado a lado; solo si hay alguna abierta, de cualquier caja): un botón de 56 px por cuenta con "7 · Luis" y su total debajo (lo ya enviado), con la caja en letra chica si hay cuentas de varias; la activa en Grafito con texto blanco. Al final, "+ Nueva cuenta" con borde punteado de 2 px: regresa al borrador sin cuenta (que se vuelve cuenta al enviarlo o cobrarlo); marcado con fondo Acero cuando es el activo. Se desplaza de lado si no caben.
-
-- Cuadrícula `repeat(auto-fill, minmax(140px, 1fr))`, botones de 104 px de alto: nombre (hasta 2 líneas) arriba, precio abajo a la izquierda ("Desde $55.00" si tiene tamaños), franja de color de categoría a la izquierda. Imagen opcional pequeña a la derecha si el producto tiene. No disponible: 40 % de opacidad y etiqueta "No disponible".
-- Carrito de 380 px (340 px en 1024). Abajo, "Total de la cuenta" ("Total" sin cuenta) en negritas bajo Subtotal/Descuento/IVA, luego Descuento y Vaciar, "Enviar a cocina (N)" de ancho completo y 64 px en Grafito (N = piezas por enviar; deshabilitado con el borrador vacío) y la barra "Cobrar $X" de 76 px, fondo Cafeto, texto blanco, total a 40 px (deshabilitada si no hay nada que cobrar). Enviar no es un paso obligatorio: en una venta de mostrador basta con Cobrar.
-- **Cuenta activa.** Encabezado "Cuenta 7 · Luis" (o "Venta actual" si el borrador no tiene cuenta) con "Abierta 08:42 por Ana" debajo y "Cancelar cuenta" a la derecha; si la cuenta no tiene nombre, el campo "Para:". Lo ya enviado va primero, en solo lectura, por secciones "Comanda 1 · en cocina 08:42" sobre fondo Acero con "Reimprimir" ("Imprimir" si la tablet no imprime sola) y cada línea con "Anular". Debajo, el borrador en un recuadro con borde Grafito de 2 px titulado "Por enviar", con sus controles de siempre. Una comanda de anulación se muestra como renglón "Comanda 3 · anulación" con la pieza tachada.
-- En vertical, la barra inferior suma "Enviar" junto a "Ver venta" y "Cobrar".
-- Carrito vacío sin venta previa: "Toca un producto para empezar."
-
-### Cuentas abiertas
+### 3 · Orden
 
 ```
-┌─────┬───────────────────────────────────────────────────────────────────────┐
-│     │ Cuentas abiertas (3)                              [ + Nueva cuenta ]  │
-│ Ini │                                                                       │
-│     │ ┌────────────────────┐ ┌────────────────────┐ ┌────────────────────┐ │
-│ Ven │ │ Cuenta 12          │ │ Cuenta 13          │ │ Cuenta 14          │ │
-│     │ │ Luis               │ │ (sin nombre)       │ │ Mesa del fondo     │ │
-│ Cta │ │ 2 comandas · 08:42 │ │ 1 comanda · 08:55  │ │ 3 comandas · 09:10 │ │
-│     │ │ $215.00            │ │ $85.00             │ │ $430.00            │ │
-│     │ └────────────────────┘ └────────────────────┘ └────────────────────┘ │
-└─────┴───────────────────────────────────────────────────────────────────────┘
+┌────┬──────────────────────────────────────────────────────────────────────────────┐
+│[CD]│ [1 · Luis 28 min $140] [2 · Terraza 12 min $170] [▇● 3 · Mesa 4  $235▇] ┆+ Nueva cuenta┆ │
+├────┼─────────────────────────────────────────────┬────────────────────────────────┤
+│Res │ [☆ Favoritos][ Crepas ][ Cafés ][Bebidas f.]│ Cuenta 3  Mesa 4          [⋯]  │
+│Ord │ [ Alimentos ][ Postres ][ Extras ]     [🔍] │ Abierta 14:40 por Dueño · 0 min│
+│Cta │ ┌────────┐┌────────┐┌────────┐┌────────┐    │ ✓ Comanda 1 · enviada 14:40    │
+│Vta │ │Pay de  ││Brownie①││Galleta①││Pan de  │    │ 1 Crepa dulce Grande   $75.00  │
+│Menú│ │queso   ││        ││chispas ││plátano │    │   Nutella, Fresa   ⊘ Anular    │
+│Caja│ │$60.00  ││$45.00  ││$30.00  ││$50.00  │    │ Por enviar · 2                 │
+│Rep │ └────────┘└────────┘└────────┘└────────┘    │ ┌ 1 Brownie            $45.00 ┐│
+│Usu │     (bloques del color de su grupo)         │ └ 1 Galleta de chispas $30.00 ┘│
+│Ajus│                                             │ Total              $235.00     │
+│    │                                             │ [% Descuento] [Enviar a cocina·2]│
+│    │                                             │ [▇▇ Cobrar          $235.00 ▇▇]│
+└────┴─────────────────────────────────────────────┴────────────────────────────────┘
 ```
 
-Tarjetas de 160 px de alto en cuadrícula `repeat(auto-fill, minmax(220px, 1fr))`: número en 28 px bold, nombre (o "Sin nombre" en gris), comandas y hora de apertura en Grafito suave, total a la derecha abajo en cifras de 24 px. Si la cuenta es de otro dispositivo, su nombre va en letra chica. Al tocar una tarjeta se abre Nueva venta con esa cuenta activa. "Nueva cuenta" abre una hoja centrada con el campo "Nombre (opcional)" y el botón "Abrir cuenta". Vacía: "No hay cuentas abiertas." con el botón "Nueva cuenta".
+- **Pestañas de cuentas** en la barra (PestanaCuenta, 46 px, radio 12): "3 · Mesa 4", minutos (ámbar desde 10, rojo desde 15) y lo ya enviado; la activa en negro; punto ámbar si tiene algo por enviar. Al final "+ Nueva cuenta" con borde punteado: regresa al borrador sin cuenta (se vuelve cuenta al enviarlo o cobrarlo). Se desplaza de lado si no caben.
+- **Categorías** como BloqueColor de 56 px en cuadrícula (Favoritos en índigo con estrella; la elegida con anillo negro) y la lupa al final, que cambia las categorías por el campo "Buscar producto…" (busca sin acentos en todo el menú; Escape la cierra).
+- **Productos** como BloqueColor de 120 px del **color de su grupo** (también en Favoritos): nombre arriba (800, 16 px), precio abajo ("Desde $55.00" si tiene tamaños) y el contador negro de piezas en la cuenta. No disponible: apagado y "No disponible". Mantener presionado un producto (con permiso de menú) cambia su disponibilidad.
+- **CuentaPanel** (panel blanco flotante de 380 px; 340 px en 1024): "Cuenta 3" + nombre (o el campo "Nombre del cliente" en el borrador), "Abierta 14:40 por Dueño · 0 min" y el ⋯ (MenuAcciones: Vaciar, Cancelar cuenta). Lo enviado va en solo lectura por comandas ("✓ Comanda 1 · enviada 14:40", "Reimprimir" o "Imprimir"), con "Anular" en cada línea; la anulación se ve como línea tachada. "Por enviar · N" en un recuadro con borde; al tocar una línea aparecen −, +, Editar, Nota y Quitar. Abajo Subtotal, Descuento e IVA, "Total" a 28 px, "Descuento" y "Enviar a cocina · N" lado a lado, y "Cobrar $X" verde pantano de 58 px. Enviar no es obligatorio: en una venta de mostrador basta con Cobrar.
+- Sin caja abierta: "Abre la caja para empezar a vender." con "Abrir caja". Sin menú: "Aún no hay productos." con el botón para agregar el primero.
+- El "Para aquí / Para llevar" de la referencia no está conectado: necesita un campo nuevo en el esquema (CuentaPanel ya lo dibuja si se le pasa).
+- En vertical, el catálogo ocupa la pantalla y abajo quedan "Ver venta", "Enviar" y "Cobrar".
 
-### Hoja de personalización
+### 4 · Opciones de producto
 
-Orden fijo: **Tamaño → Ingredientes → Extras → Nota → Cantidad**. Cada sección aparece solo si el producto la usa.
+Ocupa el lugar del catálogo (la cuenta sigue a la derecha). Encabezado con el nombre y "Tamaño, ingredientes y opciones", y "Cancelar". Secciones en orden fijo: **Tamaño → Ingredientes → Opciones adicionales → Nota**, cada una con su regla en una Insignia ("Elige 1", "Mínimo 1", "Hasta 3"; verde si se cumple, gris si no). Las opciones son BloqueColor del color del grupo del producto con un círculo que se marca; la elegida lleva anillo negro. Ingredientes por grupo ("Dulces"), con "Incluye 2. Cada extra +$5.00. Máximo 5" y "N elegidos"; al llegar al máximo los demás se apagan. Abajo: cantidad (− 1 +), el resumen ("Grande · Nutella, Fresa") y "Agregar a la cuenta $75.00" en negro; si falta algo obligatorio, el botón dice qué falta ("Elige al menos 1 ingrediente") y está deshabilitado.
 
-```
-┌──────────────────────── Crepa dulce  $75.00 ──────────────────── [✕] ┐
-│ Tamaño                                                               │
-│ [ Chica $55 ] [■ Grande $75 ]                                        │
-│ Ingredientes                                                         │
-│ Incluye 2. Cada extra +$5.00. Máximo 5          3 elegidos: 1 extra  │
-│ Dulces                                                               │
-│ [■ Nutella ] [ Cajeta ] [ Lechera ] [■ Plátano ] [■ Fresa ] …        │
-│ Toppings (hasta 3)                                                   │
-│ [ Crema batida +$10 ] [ Canela ] [ Cocoa ] …                         │
-│ Nota  [____________________________]                                 │
-│                                                                      │
-│ Cantidad  [ − ]  1  [ + ]                   [   Agregar  $80.00   ]  │
-└──────────────────────────────────────────────────────────────────────┘
-```
+### 5 · Cuentas
+
+Barra: "Cuentas abiertas (3)", "$545.00 por cobrar" y "+ Nueva cuenta". Una tabla tocable (cada fila abre la cuenta en Orden): número grande, nombre, "14:12 · Encargada", tiempo con reloj (ámbar desde 10 min, rojo desde 15), "1 comanda" con Insignia "enviada", total, "Abrir" y "Cobrar" (verde pantano: abre el cobro de esa cuenta). Si hay cuentas de varias cajas, la caja va en letra chica. "Nueva cuenta" abre una Hoja con "Nombre (opcional)" y "Abrir cuenta". Vacía: "No hay cuentas abiertas." con "Nueva cuenta".
+
+### 6 · Cobro
 
 ```
-┌───────────────────────────── Latte  $75.00 ───────────────────── [✕] ┐
-│ Tamaño                                                               │
-│ [ Chico 12 oz $65 ] [■ Mediano 16 oz $75 ] [ Grande 20 oz $85 ]      │
-│ Leche (elige 1)                                                      │
-│ [■ Entera ] [ Deslactosada +$5 ] [ Light ] [ Almendra +$10 ] …       │
-│ Extra shot (opcional)                                                │
-│ [ 1 shot extra +$15 ] [ 2 shots extra +$30 ]                         │
-│ Jarabes (hasta 2)                                                    │
-│ [ Vainilla +$10 ] [ Caramelo +$10 ] [ Avellana +$10 ] …              │
-│ Nota  [____________________________]                                 │
-│                                                                      │
-│ Cantidad  [ − ]  1  [ + ]                   [   Agregar  $75.00   ]  │
-└──────────────────────────────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────────────────────────┐
+│ [← Volver a la venta]  Cobrar                                                    │
+├───────────────────────────────────────────────────────┬──────────────────────────┤
+│ Total a cobrar                ┌Efectivo┬Tarjeta┬Transf┐│ Cuenta 3  Mesa 4         │
+│ $235.00                       └────────┴───────┴──────┘│ ✓ Comanda 1 · 14:40      │
+│ Pago rápido                                            │ 1 Crepa dulce   $75.00   │
+│ [▇Exacto $235▇] [ $500 cambio $265 ] [ $1,000 … ]      │ 1 Latte         $85.00   │
+│ Otro monto                                             │ ✓ Comanda 2 · 14:40      │
+│ [7][8][9]           Recibido          $500.00          │ 1 Brownie       $45.00   │
+│ [4][5][6]           ─────────────────────────          │                          │
+│ [1][2][3]           Cambio           $265.00           │ Subtotal       $235.00   │
+│ [0][00][⌫]                                             │ Total          $235.00   │
+│ [▇▇▇▇▇▇▇▇▇▇▇▇▇ Confirmar cobro ▇▇▇▇▇▇▇▇▇▇▇▇▇]          │                          │
+└───────────────────────────────────────────────────────┴──────────────────────────┘
 ```
 
-Opciones como botones de 56 px; la elegida en Grafito con texto blanco. Los precios en Grafito suave (el tamaño con su precio; los extras con "+"). Ingredientes como botones de 64 px en cuadrícula, agrupados por grupo; al llegar al máximo los demás se apagan y los no disponibles salen apagados. Si falta algo obligatorio, el botón Agregar dice qué falta ("Elige al menos 1 ingrediente", "Elige leche") y está deshabilitado. En tablet es una hoja que sube desde abajo, de máximo 760 px de ancho.
+Capa de pantalla completa (sin riel). Barra: "Volver a la venta" y "Cobrar". Izquierda: "Total a cobrar" a 40 px y los métodos como Switch con semántica de pestañas (SwitchPestanas). **Efectivo:** "Pago rápido" en BloqueColor (Exacto en verde pantano; $200/$500/$1,000 neutros con "cambio $X"), "Otro monto" con TecladoNumerico (teclas de 56 px) y a la derecha Recibido y Cambio (48 px; "Falta $X" en rojo). **Tarjeta:** monto y referencia opcional, "Pagado con tarjeta". **Transferencia:** banco, titular y CLABE en grupos de 4, referencia y "Marcar como pagada". Pagos combinados: "Agregar pago" y la lista "Pagos" con "Quitar" y "Pendiente". El botón de confirmar es verde pantano y de ancho completo. Derecha: la cuenta en solo lectura (CuentaPanel sin botones). En cuanto el pendiente llega a cero la venta se confirma.
 
-### Cobro
+### 7 · Cambio y ticket (Cobro listo)
 
-```
-┌─────────────────────────────────────────────────────────────────────────┐
-│ [← Volver a la venta]                          Total a cobrar  $193.50  │
-│                                                                         │
-│ [ Efectivo ]  [ Tarjeta ]  [ Transferencia ]  │ Pagos                   │
-│                                               │ (ninguno todavía)       │
-│ Recibido                     $200.00          │                         │
-│ [ Exacto ] [ $200 ] [ $500 ] [ $1000 ]        │ Pendiente     $193.50   │
-│                                               │                         │
-│ [ 7 ] [ 8 ] [ 9 ]      Cambio                 │                         │
-│ [ 4 ] [ 5 ] [ 6 ]      $6.50                  │                         │
-│ [ 1 ] [ 2 ] [ 3 ]                             │                         │
-│ [ 0 ] [ 00 ] [ ⌫ ]                            │                         │
-│ ┌───────────────────────────────────────┐     │                         │
-│ │            Confirmar cobro            │     │                         │
-│ └───────────────────────────────────────┘     │                         │
-└─────────────────────────────────────────────────────────────────────────┘
-```
+Diálogo de pantalla completa. Barra: ✓ "Cobro listo" y "Folio A-000123". Izquierda: "Cambio" y el monto de 64 a 132 px según el ancho, y debajo Total, Recibido, Pago y Cuenta ("3 · Mesa 4"). Derecha: el estado de la impresión ("Imprimiendo ticket…", "Ticket enviado a la impresora" en verde; un error en rojo con la ayuda en gris), "Imprimir ticket" en negro, "Compartir" y "Reimprimir comandas" lado a lado ("Imprimir comanda(s)" si la tablet no imprime sola; no aparece si nada va a cocina) y "Nueva venta →" al fondo con borde negro. En vertical las columnas se apilan.
 
-Teclas de 64 px; el cambio en 48 px. El botón de acción vive en el panel de cada método, en Cafeto y a 72 px de alto: en Efectivo dice "Confirmar cobro" si lo recibido cubre el pendiente o "Agregar pago" si no; en Tarjeta, "Pagado con tarjeta" (con monto y referencia opcional); en Transferencia, "Marcar como pagada" (con la tarjeta de datos bancarios: banco, titular y CLABE en grupos de 4 para dictarla fácil, más la referencia). En cuanto el pendiente llega a cero la venta se confirma. La columna derecha solo lista los pagos agregados (con "Quitar") y el pendiente.
+### 8 · Ventas
 
-### Cobro listo
+Barra: "Ventas", "44 ventas · $6,536.00 · 1 cancelada" y "Buscar folio" (parcial: "123" encuentra "A-000123"). Switch Historial | Devoluciones. Panel con el rango (Hoy, Ayer, Semana, Mes, Rango; 35 días como máximo, los que guarda la tablet) y filtros de pago, cajero y estado; Tabla con folio, hora, productos (una línea), Insignia de estado (Pagada, Cancelada, Devuelta, Devuelta parcial) y "Por subir" con nube, y total. Al elegir una venta, panel de 360–400 px a la derecha: "Venta A-000123", Insignia, fecha · caja · cajero, el ticket como VistaTicket y las acciones (Ticket, Compartir, Devolución, Cancelar venta en rojo, y "Reimprimir comanda" por pedido si viene de una cuenta). Al cancelar una venta con productos de cocina: "Esta venta ya se mandó a cocina. Avisa en barra que no la preparen." con "Imprimir aviso a cocina". Vacío con filtros: "No hay ventas con estos filtros." y "Quitar filtros".
 
-```
-┌─────────────────────────────────────────────────────────────────────────┐
-│ Cobro listo   Folio A-000123   Cuenta 7 · Luis                  (negro) │
-├──────────────────────────────────────────────┬──────────────────────────┤
-│ Cambio                                       │ Ticket enviado a la      │
-│                                              │ impresora                │
-│ $6.50                              (132 px)  │┌────────────────────────┐│
-│                                              ││ 🖨 Imprimir ticket  84 ││
-│ Total                              $193.50   │└────────────────────────┘│
-│ Recibido                           $200.00   │┌──────────┐┌───────────┐│
-│ Pago                              Efectivo   ││Compartir ││Reimprimir ││
-│                                              ││   68     ││comandas 68││
-│                                              │└──────────┘└───────────┘│
-│                                              │┌────────────────────────┐│
-│                                              ││    Nueva venta     76  ││
-│                                              │└────────────────────────┘│
-└──────────────────────────────────────────────┴──────────────────────────┘
-```
+### 9 · Caja
 
-Pantalla completa que aparece al confirmar el cobro (diálogo "Cobro listo"). Encabezado negro con "Cobro listo" (28 px), "Folio A-000123" y, si la venta viene de una cuenta, "Cuenta 7 · Luis". Izquierda: "Cambio" y el monto a 132 px (baja hasta 64 px si no cabe, en vertical), y debajo Total, Recibido y Pago ("Efectivo", "Efectivo y tarjeta"). Derecha, columna de 440 px: el estado de la impresión arriba ("Imprimiendo ticket…", "Ticket enviado a la impresora"; un error en Faltante con la causa y la ayuda en gris), "Imprimir ticket" en Grafito de 84 px, "Compartir" y "Reimprimir comandas" lado a lado de 68 px ("Imprimir comanda(s)" si la tablet no imprime sola; no aparece si nada va a cocina) y "Nueva venta" de 76 px con borde Grafito de 2 px, al fondo. Ningún botón mide menos de 64 px. En vertical las dos columnas se apilan.
+Barra: título de la subsección y "Turno abierto por Encargada a las 07:02", con "Entrada", "Retiro", "Gasto" (Hoja con montos y conceptos) y, en Caja actual, "Cerrar caja". Switch Caja actual | Movimientos | Cortes de caja. **Movimientos:** Tabla (hora, tipo, concepto, quién, monto con signo, "Anular" con confirmación; los anulados tachados) y a la derecha los totales sin los anulados. **Cortes de caja:** Tabla de cortes con su diferencia; cada uno abre su detalle con "Imprimir corte". Caja cerrada: "La caja está cerrada." con "Fondo inicial" y "Abrir caja" (con el último corte debajo).
 
-### Caja actual y cierre
+### 10 · Cierre de caja
 
-- Con cuentas abiertas, un aviso Ámbar arriba del conteo: "Hay 2 cuentas abiertas (Cuenta 3 · Luis, Cuenta 4). Se cobrarán en el turno que esté abierto." No impide cerrar.
+En Caja actual, panel "Cerrar caja" con Switch "Por denominaciones | Capturar total" y los pasos (Cuentas abiertas → Contar efectivo → Revisar diferencia → Imprimir corte). Con cuentas abiertas, Aviso ámbar: "Hay 2 cuentas abiertas (Cuenta 1 · Luis, Cuenta 2 · Terraza). Se cobrarán en el turno que esté abierto." (no impide cerrar). Tabla de denominaciones (piezas y subtotal) con TecladoNumerico al lado. A la derecha, "Efectivo en caja" en Filas (fondo, ventas en efectivo, entradas, retiros, gastos, devoluciones) y el recuadro gris con efectivo esperado, contado y la diferencia grande ("Cuenta el efectivo"; "Faltan $15.00" en rojo, "Sobran $20.00" en verde de estado, "Cuadra exacto"), y la nota. Sin `cerrarCaja`: "Pedir autorización para cerrar caja"; el esperado se ve solo con `cerrarCaja` o `verReportes`. Al cerrar: "Caja cerrada. Diferencia: …" con "Imprimir corte".
 
-- Caja cerrada: "La caja está cerrada" + campo "Fondo inicial" + botón "Abrir caja".
-- Caja abierta y cierre **en la misma pantalla**: encabezado "Abierta por Ana desde las 7:02" y botones "Registrar entrada", "Registrar retiro", "Registrar gasto". A la izquierda, "Cerrar caja · Contar efectivo": tabla de denominaciones con teclado numérico (piezas por fila y subtotal) o "Capturar total". A la derecha (fija al desplazar): efectivo esperado, efectivo contado, diferencia grande en vivo ("Cuenta el efectivo" antes de contar; luego "Faltan $15.00" en Faltante / "Sobran $20.00" en Cafeto / "Cuadra exacto"), nota, botón "Cerrar caja" en Grafito (deshabilitado hasta contar) y debajo los totales del turno. Sin `cerrarCaja`: "Pedir autorización para cerrar caja" y el esperado solo con `verReportes`. Al cerrar: "Caja cerrada. Diferencia: …" → "Imprimir corte".
+### 11 · Menú
 
-### Historial y detalle
+Barra: "Menú", "30 productos" y "Agregar producto". Switch Productos | Grupos | Ingredientes | Modificadores. **Productos:** fila de BloqueColor para filtrar por grupo (Todos y cada grupo con su color) y un panel con "Buscar producto" y la lista: nombre, muestra del color y grupo, precio ("Desde $55.00"), opciones ("2 tamaños · ingredientes · 1 extra"), Interruptor "Disponible", subir/bajar, eliminar (con confirmación) y la flecha para editar. **Editar producto:** página con Paneles (datos, Tamaños, Se arma con ingredientes, Opciones adicionales, Va a cocina) y la vista previa del bloque como se verá en Orden. **Grupos:** lista con su color y, al elegir uno, el panel de edición a la derecha con la paleta (BloqueColor de cada color) y la vista previa. **Ingredientes** y **Modificadores:** listas con alta rápida y edición en Hoja. Sin `editarPrecios`, el precio se ve bloqueado.
 
-Tabla con filas de 56 px: folio, hora, productos (una línea, truncada), total (derecha), método(s), cajero, estado. Insignias: Cancelada (Faltante), Devuelta y Devuelta parcial (Ámbar), Por subir (Ámbar con ícono de nube). Detalle: ticket a la izquierda como vista previa, acciones a la derecha (Reimprimir ticket, Reimprimir comanda —o "Imprimir comanda cancelada" si la venta se canceló—, Compartir, Cancelar venta, Devolución). Al cancelar una venta con productos de cocina aparece un aviso Ámbar "Esta venta ya se mandó a cocina. Avisa en barra que no la preparen." con el botón "Imprimir aviso a cocina". Tras cobrar, "Cobro listo" ofrece también "Reimprimir comandas". Si la venta viene de una cuenta, el detalle muestra "Cuenta 12" (con enlace a sus pedidos) y un botón "Reimprimir comanda" por cada pedido ("Comanda 2 de 3").
+### 12 · Reportes
 
-### Menú
+Barra: "Reportes", el rango en texto ("30 nov – 4 dic"), el Switch de rango (Hoy, Ayer, Semana, Mes, Rango; con Rango, Desde y Hasta de hasta 92 días) y "Exportar CSV". Panel de lectura: párrafo con ventas netas, número de ventas, ticket promedio, cancelaciones, devoluciones y gastos, y Barras por hora (un día) o por día (varios; sin montos encima si son más de 16). Debajo, Switch Productos | Grupos | Cajeros | Cortes con su Tabla (Por importe | Por cantidad en productos y grupos). Derecha: "Resumen" en Filas (brutas, cancelaciones, devoluciones, netas, número, ticket promedio, descuentos, por método y gastos por categoría) con "CSV". Fuera de los 35 días locales pide internet ("Sin conexión…"); dentro, sin conexión avisa que puede faltar algo.
 
-Lista de productos con miniatura, nombre, categoría, precio ("Desde $55.00" si tiene tamaños), interruptor "Disponible", botones subir/bajar, "Editar" y eliminar (bote, con confirmación). Formulario con vista previa del botón como se verá en Nueva venta y, en este orden: nombre, categoría, precio base (se oculta si hay tamaños), **Tamaños** (filas nombre + precio, subir/bajar, quitar, "Agregar tamaño", "Copiar tamaños de…"), **Se arma con ingredientes** (interruptor; incluidos por tamaño, "Precio por ingrediente extra", Mínimo, Máximo con "Sin límite", permitidos Todos/Elegir con filtro por grupo y casillas), descripción, imagen, disponible, **Va a cocina** (interruptor, encendido por defecto) y **Opciones adicionales** (todos los grupos con casilla; los marcados primero, con subir/bajar). Categorías: lista con color, activa y orden. Ingredientes: alta rápida arriba (nombre, grupo con sugerencias, Agregar) y lista con grupo, disponible, subir/bajar, editar y eliminar. Modificadores: lista de grupos; al editar, tabla de opciones con precio extra y "por defecto".
+### 13 · Usuarios
 
-### Configuración › Ticket
+Barra: "Usuarios", "El PIN identifica a cada persona" y "Nuevo usuario". Switch Usuarios | Roles y permisos. Tabla de personas (nombre · rol, Insignia Activo/Inactivo, "Editar") y a la derecha "Roles" con cuántos permisos y personas tiene cada uno. Alta y edición en Hoja (nombre, rol, PIN, activo; "Cancelar" y "Guardar"). **Roles y permisos:** matriz de Interruptores Encargado / Cajero por permiso (el Administrador tiene todo).
 
-Formulario a la izquierda (campos visibles, mensaje final, QR y la sección **Comanda de cocina**: "Imprimir comanda de cocina", "Orden de impresión" Cocina primero / Cliente primero y "Copias de la comanda" 1–3) y, a la derecha, las dos vistas previas lado a lado: "Ticket del cliente" y "Comanda de cocina" (o "Esta venta no tiene productos que vayan a cocina."). La comanda se dibuja con la misma fuente monoespaciada; lo doble en 2×, lo chico al 80 %.
+### 14 · Impresora (Ajustes)
 
-### Configuración › Impresora
-
-Pestaña propia en Configuración (entre Ticket y Dispositivo), con una nota arriba: "Se guarda solo en esta tablet." Tarjetas, en orden: **Conexión** (segmentos Bluetooth / RawBT / Sistema según el dispositivo; en Bluetooth, fila con ícono, nombre de la impresora o "Sin impresora elegida", insignia de estado —Conectada en Cafeto, Desconectada neutra, Buscando en Ámbar— y botones "Buscar impresora", "Reconectar" y "Olvidar impresora"; en RawBT, la nota de qué es y cómo instalarla), **Papel** ("58 mm (32 columnas)" / "80 mm (48 columnas)") y **Opciones** (densidad, líneas de avance, "Cortar papel al final", copias —solo Bluetooth y RawBT— e "Imprimir automáticamente"). Abajo, botón grande "Imprimir prueba" ("Reintentar" tras un error). Los cambios se guardan al tocarlos, sin botón Guardar. Los mensajes van debajo de la conexión: éxito en Cafeto, error en Faltante con la ayuda en gris debajo.
-
-### Inicio y reportes
-
-Nada de tarjetas idénticas con sombra. Inicio: columna izquierda con las cifras de hoy como una lista de renglones grandes (Total vendido, Ventas, Ticket promedio y por método), columna derecha con la caja actual y "Más vendidos hoy". Reportes: selector de rango arriba, pestañas, tablas y barras horizontales simples hechas con CSS.
+Ajustes tiene Switch Negocio | Impuestos | Pagos | Ticket | Impresora | Dispositivo; cada subsección es un formulario de 640 px en Paneles con Filas, Interruptores y Campos, con "Guardar cambios" (52 px) y su mensaje en la barra, y la vista previa (VistaTicket del ticket o la comanda) a la derecha. **Impresora** se guarda al tocarla, sin botón Guardar ("Se guarda solo en esta tablet."): panel "Conexión de esta tablet" (Switch Bluetooth / RawBT / Sistema según el dispositivo; la impresora con su ícono, Insignia Conectada/Desconectada/Buscando, "Buscar impresora", "Reconectar", "Olvidar impresora"; "Prueba de impresión" con "Imprimir prueba"; el mensaje del último intento), panel "Papel y opciones" (ancho 58/80 mm, densidad, líneas de avance, cortar papel, copias e "Imprimir automáticamente") y la vista previa de la comanda o el ticket. **Ticket:** campos visibles, mensaje final, QR y la sección Comanda de cocina (imprimir, orden Cocina/Cliente primero, copias). **Dispositivo:** esta tablet (nombre, bloqueo automático y tema) y las demás tablets en una columna.
 
 ## 5. Textos
 
@@ -283,6 +218,7 @@ Sentence case, verbos concretos, sin relleno. Una acción conserva su nombre en 
 | Bluetooth desconectada | "Se perdió la conexión. Vuelve a intentar." | "Reintentar" |
 | RawBT no instalada | "No se pudo abrir RawBT. Revisa que esté instalada en la tablet." | "Reintentar" |
 | Historial vacío | "Todavía no hay ventas hoy." | "Nueva venta" |
+| Ventas sin resultados | "No hay ventas con estos filtros." (o "con el folio …") | "Quitar filtros" |
 | Menú vacío | "Aún no hay productos." | "Agregar producto", "Cargar menú de ejemplo" |
 | Confirmar vaciar | "¿Vaciar la venta? Se quitarán 3 productos." | "Vaciar", "Conservar" |
 | Cancelar venta | "Cancelar la venta A-000123 por $193.50" + campo "Motivo" | "Cancelar venta", "Volver" |
@@ -294,4 +230,4 @@ Los errores explican qué pasó y qué hacer, sin disculpas. Los estados vacíos
 
 ## 6. Accesibilidad y calidad
 
-Contraste mínimo 4.5:1 en texto (la paleta ya lo cumple sobre Papel y Acero). Foco visible con teclado. Etiquetas en todos los campos. Íconos siempre acompañados de texto o `aria-label`. Nada depende de hover. `prefers-reduced-motion` respetado. Revisa cada pantalla en 1280×800, 1024×768, vertical 800×1280 y celular 390×844 (tomando capturas con Playwright si ayuda).
+Contraste mínimo 4.5:1 en texto (la paleta ya lo cumple sobre `fondo` y `superficie`, y en los dos temas). Foco visible con teclado. Etiquetas en todos los campos. Íconos siempre acompañados de texto o `aria-label`. Nada depende de hover. `prefers-reduced-motion` respetado. Revisa cada pantalla en 1280×800, 1024×768, vertical 800×1280 y celular 390×844 (tomando capturas con Playwright si ayuda).

@@ -22,7 +22,7 @@ export function BotonGuardar({ alGuardar }: { alGuardar: () => Promise<string | 
       )}
       <Boton
         variante="primario"
-        className="h-[52px]"
+        tamano="principal"
         disabled={guardando}
         onClick={async () => {
           setGuardando(true);

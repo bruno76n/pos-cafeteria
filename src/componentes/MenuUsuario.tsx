@@ -15,12 +15,14 @@ export function MenuUsuario({
 }) {
   return (
     <MenuDesplegable
+      etiqueta={nombre}
       disparador={
         <>
           <span aria-hidden className="grid size-8 place-items-center rounded-full bg-pista text-etiqueta">
             {nombre.slice(0, 2).toUpperCase()}
           </span>
-          <span className="max-w-36 truncate">{nombre}</span>
+          {/* En el celular solo las iniciales: el título de la pantalla necesita el lugar. */}
+          <span className="max-w-36 truncate max-sm:hidden">{nombre}</span>
         </>
       }
       claseDisparador={() => 'flex min-h-12 items-center gap-2 rounded-boton px-2 font-bold active:bg-fondo'}

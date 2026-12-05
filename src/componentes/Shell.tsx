@@ -146,7 +146,7 @@ export function EncabezadoPantalla({
   const contenido = children ?? (
     <>
       {titulo && <h1 className="truncate text-seccion font-extrabold">{titulo}</h1>}
-      {detalle && <span className="truncate text-etiqueta text-secundario">{detalle}</span>}
+      {detalle && <span className="truncate text-etiqueta text-secundario max-sm:hidden">{detalle}</span>}
       {acciones && <div className="ml-auto flex shrink-0 items-center gap-2">{acciones}</div>}
     </>
   );

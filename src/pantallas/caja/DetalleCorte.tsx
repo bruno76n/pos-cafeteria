@@ -51,12 +51,7 @@ export function DetalleCorte() {
       acciones={
         <>
           {volver}
-          <Boton
-            variante="primario"
-            className="min-h-[52px]"
-            disabled={imprimiendo}
-            onClick={() => imprimir(doc)}
-          >
+          <Boton variante="primario" tamano="principal" disabled={imprimiendo} onClick={() => imprimir(doc)}>
             <Printer aria-hidden size={18} /> {error ? 'Reintentar' : 'Reimprimir'}
           </Boton>
         </>

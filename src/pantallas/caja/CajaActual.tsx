@@ -256,7 +256,8 @@ function CajaAbierta({ turno, alCerrar }: { turno: Turno; alCerrar: (cerrado: Tu
   const botonCerrar = (className: string) => (
     <Boton
       variante="primario"
-      className={`min-h-[52px] ${className}`}
+      tamano="principal"
+      className={className}
       disabled={!puedeCerrar || !yaContado || guardando}
       onClick={cerrar}
     >
@@ -319,7 +320,7 @@ function CajaAbierta({ turno, alCerrar }: { turno: Turno; alCerrar: (cerrado: Tu
               </p>
               <Boton
                 variante="primario"
-                className="min-h-[52px]"
+                tamano="principal"
                 onClick={async () => setAutorizado(Boolean(await autorizar('cerrarCaja')))}
               >
                 Pedir autorización para cerrar caja

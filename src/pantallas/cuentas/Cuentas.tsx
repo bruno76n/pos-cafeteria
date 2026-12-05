@@ -174,7 +174,7 @@ export function Cuentas() {
       titulo={cuentas.length > 0 ? `Cuentas abiertas (${cuentas.length})` : 'Cuentas abiertas'}
       detalle={cuentas.length > 0 ? `${formatearDinero(porCobrar)} por cobrar` : undefined}
       acciones={
-        <Boton variante="primario" className="h-13" disabled={!turno} onClick={() => setAbriendo(true)}>
+        <Boton variante="primario" tamano="principal" disabled={!turno} onClick={() => setAbriendo(true)}>
           <Plus aria-hidden size={20} strokeWidth={2.4} /> Nueva cuenta
         </Boton>
       }
@@ -209,7 +209,7 @@ export function Cuentas() {
                 </span>
                 <Boton
                   variante="dinero"
-                  className="h-13 px-5"
+                  tamano="principal"
                   aria-describedby={`cuenta-${cuenta.id}`}
                   disabled={!turno || (total === 0 && porEnviar === 0)}
                   onClick={() => abrir(cuenta.id, true)}

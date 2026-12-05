@@ -138,7 +138,7 @@ function FormasDePago({ r }: { r: Reporte }) {
         filas={METODOS}
         clave={(m) => m}
         columnas={[
-          { titulo: 'Forma de pago', celda: (m) => NOMBRE_METODO[m] },
+          { titulo: 'Forma de pago', celda: (m) => <b>{NOMBRE_METODO[m]}</b> },
           {
             titulo: 'Del total',
             alinear: 'derecha',
@@ -170,7 +170,7 @@ function MasVendidos({ r }: { r: Reporte }) {
         columnas={[
           { titulo: 'Producto', celda: (p) => <b>{p.nombre}</b> },
           { titulo: 'Cantidad', alinear: 'derecha', celda: (p) => p.cantidad },
-          { titulo: 'Importe', alinear: 'derecha', celda: (p) => formatearDinero(p.importe) },
+          { titulo: 'Importe', alinear: 'derecha', celda: (p) => <b>{formatearDinero(p.importe)}</b> },
         ]}
       />
     </Panel>
@@ -220,7 +220,7 @@ export function Inicio() {
       <EncabezadoPantalla
         acciones={
           vende && (
-            <Link to="/venta" className={`${clasesBoton('primario')} h-[52px]`}>
+            <Link to="/venta" className={clasesBoton('primario', 'principal')}>
               {turno ? (
                 <>
                   <Plus aria-hidden size={20} /> Nueva orden

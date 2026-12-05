@@ -1,7 +1,7 @@
 import type { ButtonHTMLAttributes } from 'react';
 
 export type VarianteBoton = 'primario' | 'dinero' | 'secundario' | 'fantasma' | 'peligro';
-type TamanoBoton = 'chico' | 'normal' | 'grande' | 'enorme';
+type TamanoBoton = 'chico' | 'normal' | 'principal' | 'grande' | 'enorme';
 
 const VARIANTES: Record<VarianteBoton, string> = {
   primario: 'bg-tinta text-superficie active:opacity-85',
@@ -15,6 +15,8 @@ const VARIANTES: Record<VarianteBoton, string> = {
 const TAMANOS: Record<TamanoBoton, string> = {
   chico: 'min-h-11 px-3 text-etiqueta',
   normal: 'min-h-12 px-4 text-normal',
+  // 52 px: la acción principal de una pantalla (en la barra de 64 px o al pie de un panel).
+  principal: 'min-h-13 px-5 text-normal',
   grande: 'min-h-14 px-5 text-producto',
   enorme: 'min-h-16 px-6 text-producto',
 };

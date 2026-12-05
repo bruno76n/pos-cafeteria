@@ -21,7 +21,7 @@ import { BotonesOrden } from './componentes/BotonesOrden';
 import { BotonIcono } from './componentes/BotonIcono';
 import { CUBRE_RENGLON, ListaTabla, type ColumnaLista } from './componentes/ListaTabla';
 import { Vacio } from '@/componentes/Vacio';
-import { EN_BARRA, EN_FILA } from './estilos';
+import { EN_FILA } from './estilos';
 import { contar } from '@/dominio/textos';
 import { leerEntero } from './numeros';
 
@@ -328,7 +328,7 @@ export function Modificadores() {
         acciones={
           <Boton
             variante="primario"
-            className={EN_BARRA}
+            tamano="principal"
             onClick={() =>
               setEditando({
                 id: crypto.randomUUID(),
