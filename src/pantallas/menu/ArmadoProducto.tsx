@@ -4,23 +4,21 @@ import { Boton } from '@/componentes/Boton';
 import { Campo } from '@/componentes/Campo';
 import { CampoDinero } from '@/componentes/CampoDinero';
 import { Casilla } from '@/componentes/Casilla';
+import { Fila } from '@/componentes/Fila';
 import { Interruptor } from '@/componentes/Interruptor';
+import { Panel } from '@/componentes/Panel';
 import { Switch } from '@/componentes/Switch';
 import type { Armado, Ingrediente, Producto } from '@/dominio/tipos';
+import { EN_FILA } from './estilos';
+import { leerEntero } from './numeros';
 
 const ARMADO_NUEVO: Armado = { incluidos: 0, precioExtra: 0, min: 1, max: null, permitidos: null };
 const TODOS = '*';
 const SIN_GRUPO = '-';
 
-/** Número entero de un campo de texto ("" → null). */
-const leerEntero = (texto: string) => {
-  const limpio = texto.replace(/\D/g, '');
-  return limpio === '' ? null : Number(limpio);
-};
-
 /**
- * "Se arma con ingredientes": incluidos (por tamaño o uno solo), precio del ingrediente extra
- * (pide `editaPrecio`), mínimo, máximo (vacío = sin límite) y los ingredientes permitidos.
+ * "Se arma con ingredientes": incluidos (por tamaño, en Tamaños, o uno solo aquí), precio del
+ * ingrediente extra (pide `editaPrecio`), mínimo, máximo (vacío = sin límite) y los permitidos.
  */
 export function ArmadoProducto({
   producto,
@@ -33,25 +31,33 @@ export function ArmadoProducto({
   ingredientes: Ingrediente[];
   editaMenu: boolean;
   editaPrecio: boolean;
-  alCambiar: (cambios: Partial<Pick<Producto, 'tamanos' | 'armado'>>) => void;
+  alCambiar: (cambios: Partial<Pick<Producto, 'armado'>>) => void;
 }) {
   const [filtro, setFiltro] = useState(TODOS);
   const { armado, tamanos } = producto;
   const grupos = [...new Set(ingredientes.map((i) => i.grupo ?? SIN_GRUPO))];
   const visibles = ingredientes.filter((i) => filtro === TODOS || (i.grupo ?? SIN_GRUPO) === filtro);
 
-  const interruptor = (
-    <div className="max-w-sm">
+  const encabezado = {
+    titulo: 'Se arma con ingredientes',
+    detalle: 'Al vender se eligen del catálogo de ingredientes.',
+    acciones: (
       <Interruptor
+        soloInterruptor
         etiqueta="Se arma con ingredientes"
-        descripcion="Al vender se eligen ingredientes del catálogo."
         activo={armado !== null}
         deshabilitado={!editaMenu}
         alCambiar={(activo) => alCambiar({ armado: activo ? ARMADO_NUEVO : null })}
       />
-    </div>
-  );
-  if (!armado) return interruptor;
+    ),
+  };
+  if (!armado) {
+    return (
+      <Panel {...encabezado}>
+        <p className="text-secundario">Actívalo para crepas, baguettes y todo lo que el cliente arma.</p>
+      </Panel>
+    );
+  }
 
   const cambiar = (cambios: Partial<Armado>) => alCambiar({ armado: { ...armado, ...cambios } });
   const permitidos = (armado.permitidos ?? []).filter((id) => ingredientes.some((i) => i.id === id));
@@ -64,124 +70,135 @@ export function ArmadoProducto({
   };
 
   return (
-    <fieldset className="flex flex-col gap-4">
-      <legend className="sr-only">Ingredientes</legend>
-      {interruptor}
-      <div className="flex flex-wrap items-end gap-3">
-        {tamanos.length > 0 ? (
-          tamanos.map((t) => (
+    <Panel {...encabezado} sinRelleno>
+      <fieldset>
+        <legend className="sr-only">Ingredientes</legend>
+        <div className="px-5">
+          {tamanos.length > 0 ? (
+            <Fila etiqueta="Ingredientes incluidos" descripcion="Se escriben en cada tamaño.">
+              <span className="text-secundario">
+                {tamanos.map((t) => `${t.nombre || 'Tamaño'} ${t.incluidos}`).join(' · ')}
+              </span>
+            </Fila>
+          ) : (
+            <Fila etiqueta="Ingredientes incluidos" descripcion="Van sin costo extra.">
+              <Campo
+                etiqueta="Ingredientes incluidos"
+                inputMode="numeric"
+                className={`w-24 ${EN_FILA}`}
+                value={String(armado.incluidos)}
+                disabled={!editaMenu}
+                onChange={(e) => cambiar({ incluidos: leerEntero(e.target.value) ?? 0 })}
+              />
+            </Fila>
+          )}
+          <Fila etiqueta="Ingrediente extra" descripcion="Precio de cada uno después de los incluidos.">
+            <CampoDinero
+              etiqueta="Precio por ingrediente extra"
+              className={`w-32 ${EN_FILA}`}
+              valor={armado.precioExtra}
+              disabled={!editaPrecio}
+              alCambiar={(precioExtra) => cambiar({ precioExtra: precioExtra ?? 0 })}
+            />
+          </Fila>
+          <Fila etiqueta="Mínimo y máximo" descripcion="Sin máximo, se eligen los que quiera.">
             <Campo
-              key={t.id}
-              etiqueta={`Incluidos en ${t.nombre || 'el tamaño'}`}
+              etiqueta="Mínimo"
               inputMode="numeric"
-              className="w-40"
-              value={String(t.incluidos)}
+              className={`w-20 ${EN_FILA}`}
+              value={String(armado.min)}
               disabled={!editaMenu}
-              onChange={(e) =>
-                alCambiar({
-                  tamanos: tamanos.map((x) =>
-                    x.id === t.id ? { ...x, incluidos: leerEntero(e.target.value) ?? 0 } : x,
-                  ),
-                })
+              onChange={(e) => cambiar({ min: leerEntero(e.target.value) ?? 0 })}
+            />
+            <span aria-hidden className="text-secundario">
+              a
+            </span>
+            <Campo
+              etiqueta="Máximo"
+              inputMode="numeric"
+              className={`w-28 ${EN_FILA}`}
+              placeholder="Sin límite"
+              value={armado.max === null ? '' : String(armado.max)}
+              disabled={!editaMenu}
+              onChange={(e) => cambiar({ max: leerEntero(e.target.value) || null })}
+            />
+          </Fila>
+          {ingredientes.length === 0 ? (
+            <Fila
+              etiqueta="Permitidos"
+              descripcion={
+                <>
+                  Aún no hay ingredientes.{' '}
+                  <Link to="/menu/ingredientes" className="font-bold text-tinta underline">
+                    Agrégalos en Ingredientes
+                  </Link>
+                  .
+                </>
               }
             />
-          ))
-        ) : (
-          <Campo
-            etiqueta="Ingredientes incluidos"
-            inputMode="numeric"
-            className="w-44"
-            value={String(armado.incluidos)}
-            disabled={!editaMenu}
-            onChange={(e) => cambiar({ incluidos: leerEntero(e.target.value) ?? 0 })}
-          />
-        )}
-        <CampoDinero
-          etiqueta="Precio por ingrediente extra"
-          className="w-52"
-          valor={armado.precioExtra}
-          disabled={!editaPrecio}
-          alCambiar={(precioExtra) => cambiar({ precioExtra: precioExtra ?? 0 })}
-        />
-        <Campo
-          etiqueta="Mínimo"
-          inputMode="numeric"
-          className="w-28"
-          value={String(armado.min)}
-          disabled={!editaMenu}
-          onChange={(e) => cambiar({ min: leerEntero(e.target.value) ?? 0 })}
-        />
-        <Campo
-          etiqueta="Máximo"
-          inputMode="numeric"
-          className="w-28"
-          placeholder="Sin límite"
-          value={armado.max === null ? '' : String(armado.max)}
-          disabled={!editaMenu}
-          onChange={(e) => cambiar({ max: leerEntero(e.target.value) || null })}
-        />
-      </div>
-      {ingredientes.length === 0 ? (
-        <p className="text-secundario">
-          Aún no hay ingredientes.{' '}
-          <Link to="/menu/ingredientes" className="font-semibold underline">
-            Agrégalos en Ingredientes
-          </Link>
-          .
-        </p>
-      ) : (
-        <>
-          <Switch
-            etiquetaVisible
-            etiqueta="Ingredientes permitidos"
-            valor={armado.permitidos === null ? 'todos' : 'eleccion'}
-            alCambiar={(v) => editaMenu && cambiar({ permitidos: v === 'todos' ? null : [] })}
-            opciones={[
-              { valor: 'todos', texto: 'Todos' },
-              { valor: 'eleccion', texto: 'Elegir' },
-            ]}
-          />
-          {armado.permitidos !== null && (
-            <div className="flex flex-col gap-3 rounded-boton border border-borde p-3">
-              {grupos.length > 1 && (
-                <Switch
-                  etiquetaVisible
-                  etiqueta="Grupo"
-                  valor={filtro}
-                  alCambiar={setFiltro}
-                  opciones={[
-                    { valor: TODOS, texto: 'Todos los grupos' },
-                    ...grupos.map((g) => ({ valor: g, texto: g === SIN_GRUPO ? 'Sin grupo' : g })),
-                  ]}
-                />
-              )}
-              <div className="grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-x-4">
-                {visibles.map((i) => (
-                  <Casilla
-                    key={i.id}
-                    marcada={permitidos.includes(i.id)}
-                    deshabilitada={!editaMenu}
-                    alCambiar={(marcada) => alternar(i.id, marcada)}
-                  >
-                    {i.nombre}
-                  </Casilla>
-                ))}
-              </div>
-              {editaMenu && (
-                <div className="flex flex-wrap items-center gap-2">
-                  <Boton onClick={() => marcarVisibles(true)}>Marcar todos</Boton>
-                  <Boton variante="fantasma" onClick={() => marcarVisibles(false)}>
-                    Quitar todos
-                  </Boton>
-                  <span className="text-etiqueta text-secundario">
-                    {permitidos.length} {permitidos.length === 1 ? 'permitido' : 'permitidos'}
-                  </span>
-                </div>
-              )}
-            </div>
+          ) : (
+            <Fila
+              etiqueta="Permitidos"
+              descripcion={
+                armado.permitidos === null
+                  ? `Todos los del catálogo (${ingredientes.length}).`
+                  : `${permitidos.length} de ${ingredientes.length}.`
+              }
+            >
+              <Switch
+                etiqueta="Ingredientes permitidos"
+                valor={armado.permitidos === null ? 'todos' : 'eleccion'}
+                alCambiar={(v) => editaMenu && cambiar({ permitidos: v === 'todos' ? null : [] })}
+                opciones={[
+                  { valor: 'todos', texto: 'Todos' },
+                  { valor: 'eleccion', texto: 'Elegir' },
+                ]}
+              />
+            </Fila>
           )}
-        </>
-      )}
-    </fieldset>
+        </div>
+        {armado.permitidos !== null && ingredientes.length > 0 && (
+          <div className="flex flex-col gap-3 border-t border-divisor px-5 py-4">
+            {grupos.length > 1 && (
+              <Switch
+                etiqueta="Grupo de ingredientes"
+                className="self-start"
+                valor={filtro}
+                alCambiar={setFiltro}
+                opciones={[
+                  { valor: TODOS, texto: 'Todos los grupos' },
+                  ...grupos.map((g) => ({ valor: g, texto: g === SIN_GRUPO ? 'Sin grupo' : g })),
+                ]}
+              />
+            )}
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-x-4">
+              {visibles.map((i) => (
+                <Casilla
+                  key={i.id}
+                  marcada={permitidos.includes(i.id)}
+                  deshabilitada={!editaMenu}
+                  alCambiar={(marcada) => alternar(i.id, marcada)}
+                >
+                  {i.nombre}
+                </Casilla>
+              ))}
+            </div>
+            {editaMenu && (
+              <div className="flex flex-wrap items-center gap-2">
+                <Boton tamano="chico" onClick={() => marcarVisibles(true)}>
+                  Marcar todos
+                </Boton>
+                <Boton variante="fantasma" tamano="chico" onClick={() => marcarVisibles(false)}>
+                  Quitar todos
+                </Boton>
+                <span className="ml-auto text-etiqueta font-bold text-secundario">
+                  {permitidos.length} {permitidos.length === 1 ? 'permitido' : 'permitidos'}
+                </span>
+              </div>
+            )}
+          </div>
+        )}
+      </fieldset>
+    </Panel>
   );
 }

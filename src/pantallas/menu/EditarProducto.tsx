@@ -1,27 +1,33 @@
-import { ArrowLeft, ImagePlus, Trash } from 'lucide-react';
+import { ImageIcon, ImagePlus, Lock, Trash } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
+import { BloqueColor } from '@/componentes/BloqueColor';
 import { Boton, clasesBoton } from '@/componentes/Boton';
 import { Campo } from '@/componentes/Campo';
 import { CampoDinero } from '@/componentes/CampoDinero';
 import { Confirmar } from '@/componentes/Confirmar';
 import { comprimirImagen } from '@/componentes/imagen';
 import { Interruptor } from '@/componentes/Interruptor';
+import { Panel } from '@/componentes/Panel';
 import { Pantalla } from '@/componentes/Pantalla';
-import { Switch } from '@/componentes/Switch';
 import { useCategorias, useGruposModificadores, useIngredientes, useProductos } from '@/datos/consultas';
 import { borrar, guardar } from '@/datos/escrituras';
 import { esquemaProducto } from '@/dominio/esquemas';
 import { siguienteOrden } from '@/dominio/orden';
+import { textoPrecio } from '@/dominio/personalizacion';
 import type { Categoria, GrupoModificadores, Ingrediente, Producto } from '@/dominio/tipos';
 import { pedirAutorizacion } from '@/estado/autorizacion';
 import { useUsuarioActivo } from '@/estado/sesion';
-import { BotonProducto } from '@/pantallas/venta/Catalogo';
+import { colorDeGrupo } from '@/estilos/paleta';
 import { ArmadoProducto } from './ArmadoProducto';
+import { Vacio } from './componentes/Vacio';
+import { EN_BARRA } from './estilos';
 import { OpcionesAdicionales } from './OpcionesAdicionales';
 import { TamanosProducto } from './TamanosProducto';
 
 type ProductoEditable = Omit<Producto, 'actualizadoEn'>;
+
+const ID_FORMULARIO = 'formulario-producto';
 
 function Formulario({
   inicial,
@@ -42,13 +48,17 @@ function Formulario({
   const { puede } = useUsuarioActivo();
   const [p, setP] = useState(inicial);
   const [precioAutorizado, setPrecioAutorizado] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<{ texto: string; campo?: 'nombre' } | null>(null);
   const [errorImagen, setErrorImagen] = useState<string | null>(null);
   const [eliminando, setEliminando] = useState(false);
   const editaMenu = puede('crearProductos');
   const editaPrecio = puede('modificarPrecios') || precioAutorizado;
-  const cambiar = (cambios: Partial<ProductoEditable>) => setP((x) => ({ ...x, ...cambios }));
+  const cambiar = (cambios: Partial<ProductoEditable>) => {
+    setP((x) => ({ ...x, ...cambios }));
+    setError(null);
+  };
   const categoria = categorias.find((c) => c.id === p.categoriaId);
+  const fallar = (texto: string, campo?: 'nombre') => setError({ texto, campo });
 
   async function elegirImagen(archivo: File | undefined) {
     if (!archivo) return;
@@ -72,17 +82,17 @@ function Formulario({
           p.armado.permitidos && p.armado.permitidos.filter((id) => ingredientes.some((i) => i.id === id)),
       },
     };
-    if (!listo.nombre) return setError('Escribe el nombre.');
-    if (listo.tamanos.some((t) => !t.nombre)) return setError('Escribe el nombre de cada tamaño.');
-    if (listo.armado?.permitidos?.length === 0) return setError('Elige al menos un ingrediente permitido.');
-    if (!listo.categoriaId) return setError('Elige la categoría.');
+    if (!listo.nombre) return fallar('Escribe el nombre.', 'nombre');
+    if (listo.tamanos.some((t) => !t.nombre)) return fallar('Escribe el nombre de cada tamaño.');
+    if (listo.armado?.permitidos?.length === 0) return fallar('Elige al menos un ingrediente permitido.');
+    if (!listo.categoriaId) return fallar('Elige el grupo.');
     if (esNuevo || listo.categoriaId !== inicial.categoriaId) {
       listo.orden = siguienteOrden(
         productos.filter((x) => x.categoriaId === listo.categoriaId && x.id !== listo.id),
       );
     }
     const r = esquemaProducto.safeParse({ ...listo, actualizadoEn: new Date().toISOString() });
-    if (!r.success) return setError(r.error.issues[0]?.message ?? 'Revisa los datos.');
+    if (!r.success) return fallar(r.error.issues[0]?.message ?? 'Revisa los datos.');
     await guardar('productos', listo);
     navegar('/menu/productos');
   }
@@ -90,55 +100,119 @@ function Formulario({
   return (
     <Pantalla
       titulo={esNuevo ? 'Nuevo producto' : p.nombre || 'Producto'}
+      detalle={categoria?.nombre}
       acciones={
-        <Link to="/menu/productos" className={clasesBoton('secundario')}>
-          <ArrowLeft aria-hidden /> Productos
-        </Link>
+        <>
+          {error && (
+            <p role="alert" className="max-w-72 text-right text-etiqueta leading-snug font-bold text-error">
+              {error.texto}
+            </p>
+          )}
+          <Link to="/menu/productos" className={`${clasesBoton('secundario')} ${EN_BARRA}`}>
+            Cancelar
+          </Link>
+          <Boton
+            type="submit"
+            form={ID_FORMULARIO}
+            variante="primario"
+            className={`${EN_BARRA} min-w-32`}
+            disabled={!editaMenu && !editaPrecio}
+          >
+            Guardar
+          </Boton>
+        </>
       }
     >
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_260px]">
-        <div className="flex flex-col gap-5 rounded-panel border border-borde bg-superficie p-5">
-          <Campo
-            etiqueta="Nombre"
-            value={p.nombre}
-            maxLength={40}
-            disabled={!editaMenu}
-            onChange={(e) => cambiar({ nombre: e.target.value })}
-          />
-          {editaMenu ? (
-            <Switch
-              etiquetaVisible
-              etiqueta="Categoría"
-              valor={p.categoriaId}
-              alCambiar={(categoriaId) => cambiar({ categoriaId })}
-              opciones={categorias.map((c) => ({ valor: c.id, texto: c.nombre }))}
-            />
-          ) : (
-            <p>Categoría: {categoria?.nombre}</p>
-          )}
-          <div className="flex flex-wrap items-end gap-3">
-            {p.tamanos.length === 0 && (
-              <CampoDinero
-                etiqueta="Precio"
-                className="w-48"
-                valor={p.precio}
-                disabled={!editaPrecio}
-                alCambiar={(precio) => cambiar({ precio: precio ?? 0 })}
-              />
-            )}
-            {!editaPrecio && (
+      <form
+        id={ID_FORMULARIO}
+        noValidate
+        className="relative grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_360px]"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void guardarProducto();
+        }}
+      >
+        <div className="flex min-w-0 flex-col gap-3">
+          {!editaPrecio && (
+            <div className="flex flex-wrap items-center gap-3 rounded-panel bg-superficie px-5 py-3 shadow-anillo">
+              <Lock aria-hidden size={18} className="text-secundario" />
+              <p className="flex-1 text-secundario">Tu usuario no puede modificar precios.</p>
               <Boton
+                tamano="chico"
                 onClick={async () =>
                   setPrecioAutorizado(Boolean(await pedirAutorizacion('modificarPrecios')))
                 }
               >
                 Pedir autorización para cambiar el precio
               </Boton>
-            )}
-          </div>
+            </div>
+          )}
+          <Panel titulo="Producto">
+            <div className="flex flex-col gap-5">
+              <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_160px]">
+                <Campo
+                  etiqueta="Nombre"
+                  value={p.nombre}
+                  maxLength={40}
+                  autoFocus={esNuevo}
+                  disabled={!editaMenu}
+                  aria-invalid={error?.campo === 'nombre' || undefined}
+                  onChange={(e) => cambiar({ nombre: e.target.value })}
+                />
+                {p.tamanos.length === 0 ? (
+                  <CampoDinero
+                    etiqueta="Precio"
+                    valor={p.precio}
+                    disabled={!editaPrecio}
+                    alCambiar={(precio) => cambiar({ precio: precio ?? 0 })}
+                  />
+                ) : (
+                  <div className="flex flex-col gap-1">
+                    <span className="text-etiqueta font-bold text-secundario">Precio</span>
+                    <span className="flex min-h-12 items-center text-secundario">En cada tamaño</span>
+                  </div>
+                )}
+              </div>
+              <fieldset className="flex flex-col gap-1.5">
+                <legend className="mb-1.5 text-etiqueta font-bold text-secundario">Grupo</legend>
+                {categorias.length === 0 ? (
+                  <p className="text-secundario">
+                    Aún no hay grupos.{' '}
+                    <Link to="/menu/categorias" className="font-bold text-tinta underline">
+                      Crea uno en Grupos
+                    </Link>
+                    .
+                  </p>
+                ) : (
+                  <div className="grid grid-cols-[repeat(auto-fill,minmax(128px,1fr))] gap-2">
+                    {categorias.map((c) => (
+                      <BloqueColor
+                        key={c.id}
+                        forma="categoria"
+                        color={colorDeGrupo(c.color)}
+                        titulo={c.nombre}
+                        elegido={p.categoriaId === c.id}
+                        disabled={!editaMenu}
+                        onClick={() => cambiar({ categoriaId: c.id })}
+                      />
+                    ))}
+                  </div>
+                )}
+              </fieldset>
+              <Campo
+                etiqueta="Descripción"
+                value={p.descripcion}
+                maxLength={120}
+                placeholder="Opcional"
+                disabled={!editaMenu}
+                onChange={(e) => cambiar({ descripcion: e.target.value })}
+              />
+            </div>
+          </Panel>
           <TamanosProducto
             tamanos={p.tamanos}
             otrosProductos={productos.filter((x) => x.id !== p.id)}
+            conIngredientes={p.armado !== null}
             editaMenu={editaMenu}
             editaPrecio={editaPrecio}
             alCambiar={(tamanos) => cambiar({ tamanos })}
@@ -150,93 +224,96 @@ function Formulario({
             editaPrecio={editaPrecio}
             alCambiar={cambiar}
           />
-          <Campo
-            etiqueta="Descripción"
-            value={p.descripcion}
-            maxLength={120}
-            disabled={!editaMenu}
-            onChange={(e) => cambiar({ descripcion: e.target.value })}
-          />
-          <div className="flex flex-wrap items-center gap-3">
-            {p.imagen && (
-              <img src={p.imagen} alt="Imagen del producto" className="size-20 rounded-boton object-cover" />
-            )}
-            {editaMenu && (
-              <label className={clasesBoton('secundario')}>
-                <ImagePlus aria-hidden /> {p.imagen ? 'Cambiar imagen' : 'Tomar foto o elegir imagen'}
-                <input
-                  type="file"
-                  accept="image/*"
-                  className="sr-only"
-                  onChange={(e) => void elegirImagen(e.target.files?.[0])}
-                />
-              </label>
-            )}
-            {p.imagen && editaMenu && (
-              <Boton variante="fantasma" onClick={() => cambiar({ imagen: null })}>
-                Quitar imagen
-              </Boton>
-            )}
-            {errorImagen && (
-              <p className="text-error" role="alert">
-                {errorImagen}
-              </p>
-            )}
-          </div>
-          <div className="max-w-sm">
-            <Interruptor
-              etiqueta="Disponible"
-              descripcion="Si no, se ve apagado en Nueva venta."
-              activo={p.disponible}
-              deshabilitado={!editaMenu}
-              alCambiar={(disponible) => cambiar({ disponible })}
-            />
-            <Interruptor
-              etiqueta="Va a cocina"
-              descripcion="Sale en la comanda de cocina. Apágalo si no se prepara (agua embotellada, café en grano)."
-              activo={p.vaACocina}
-              deshabilitado={!editaMenu}
-              alCambiar={(vaACocina) => cambiar({ vaACocina })}
-            />
-          </div>
           <OpcionesAdicionales
             grupos={grupos}
             gruposIds={p.gruposIds}
             editaMenu={editaMenu}
             alCambiar={(gruposIds) => cambiar({ gruposIds })}
           />
-          {error && (
-            <p className="text-error" role="alert">
-              {error}
-            </p>
-          )}
-          <div className="flex flex-wrap justify-between gap-2">
-            {!esNuevo && editaMenu ? (
-              <Boton variante="peligro" tamano="grande" onClick={() => setEliminando(true)}>
-                <Trash aria-hidden /> Eliminar
-              </Boton>
-            ) : (
-              <span />
-            )}
-            <Boton
-              variante="primario"
-              tamano="grande"
-              onClick={guardarProducto}
-              disabled={!editaMenu && !editaPrecio}
-            >
-              Guardar
-            </Boton>
-          </div>
         </div>
-        <aside className="flex flex-col gap-2" aria-label="Vista previa">
-          <p className="text-etiqueta text-secundario">Así se verá en Nueva venta</p>
-          <BotonProducto
-            producto={{ ...p, nombre: p.nombre || 'Producto', actualizadoEn: '' }}
-            color={categoria?.color ?? '#e3e6ea'}
-            alTocar={() => {}}
-          />
-        </aside>
-      </div>
+
+        <div className="flex flex-col gap-3">
+          <aside aria-label="Vista previa">
+            <Panel titulo="Vista previa" detalle="Así se verá en Orden">
+              <div inert aria-hidden className="grid place-items-center rounded-bloque bg-fondo p-5">
+                <BloqueColor
+                  tabIndex={-1}
+                  className="w-full max-w-[210px]"
+                  color={colorDeGrupo(categoria?.color)}
+                  titulo={p.nombre || 'Producto'}
+                  detalle={textoPrecio({ ...p, actualizadoEn: '' })}
+                  apagado={!p.disponible}
+                />
+              </div>
+            </Panel>
+          </aside>
+          <Panel titulo="Venta y cocina" sinRelleno>
+            <div className="flex flex-col px-5 py-1 [&>*]:border-b [&>*]:border-divisor [&>*]:py-2 [&>*:last-child]:border-b-0">
+              <Interruptor
+                etiqueta="Disponible"
+                descripcion="Si no, se ve apagado en Orden."
+                activo={p.disponible}
+                deshabilitado={!editaMenu}
+                alCambiar={(disponible) => cambiar({ disponible })}
+              />
+              <Interruptor
+                etiqueta="Va a cocina"
+                descripcion="Sale en la comanda. Apágalo si no se prepara (agua embotellada, café en grano)."
+                activo={p.vaACocina}
+                deshabilitado={!editaMenu}
+                alCambiar={(vaACocina) => cambiar({ vaACocina })}
+              />
+            </div>
+          </Panel>
+          <Panel titulo="Foto" detalle="Opcional">
+            <div className="flex items-center gap-4">
+              {p.imagen ? (
+                <img
+                  src={p.imagen}
+                  alt="Imagen del producto"
+                  className="size-16 shrink-0 rounded-boton object-cover shadow-anillo"
+                />
+              ) : (
+                <span
+                  aria-hidden
+                  className="grid size-16 shrink-0 place-items-center rounded-boton bg-fondo text-tenue"
+                >
+                  <ImageIcon size={24} />
+                </span>
+              )}
+              <div className="flex min-w-0 flex-col items-start gap-1">
+                {editaMenu && (
+                  <label className={`${clasesBoton('secundario', 'chico')} relative cursor-pointer`}>
+                    <ImagePlus aria-hidden size={16} />{' '}
+                    {p.imagen ? 'Cambiar imagen' : 'Tomar foto o elegir imagen'}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="sr-only"
+                      onChange={(e) => void elegirImagen(e.target.files?.[0])}
+                    />
+                  </label>
+                )}
+                {p.imagen && editaMenu && (
+                  <Boton variante="fantasma" tamano="chico" onClick={() => cambiar({ imagen: null })}>
+                    Quitar imagen
+                  </Boton>
+                )}
+              </div>
+            </div>
+            {errorImagen && (
+              <p className="mt-3 text-etiqueta text-error" role="alert">
+                {errorImagen}
+              </p>
+            )}
+          </Panel>
+          {!esNuevo && editaMenu && (
+            <Boton variante="peligro" tamano="grande" onClick={() => setEliminando(true)}>
+              <Trash aria-hidden size={20} /> Eliminar producto
+            </Boton>
+          )}
+        </div>
+      </form>
       {eliminando && (
         <Confirmar
           titulo={`¿Eliminar ${inicial.nombre}?`}
@@ -270,7 +347,13 @@ export function EditarProducto() {
   if (!esNuevo && !existente) {
     return (
       <Pantalla titulo="Producto">
-        <p className="text-secundario">Este producto ya no existe.</p>
+        <Panel>
+          <Vacio titulo="Este producto ya no existe." texto="Puede que lo hayan eliminado desde otra tablet.">
+            <Link to="/menu/productos" className={clasesBoton('primario', 'grande')}>
+              Ver productos
+            </Link>
+          </Vacio>
+        </Panel>
       </Pantalla>
     );
   }

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import {
   entrarCon,
   irAVentaConCajaAbierta,
@@ -19,20 +19,23 @@ test('crear categoría, grupo y producto con imagen y venderlo', async ({ page, 
   await entrarCon(page, PIN.dueno);
   const secciones = page.getByRole('navigation', { name: 'Secciones' });
 
-  // Categoría
+  // Grupo del menú (la subsección se llamaba "Categorías"; el orquestador la renombra a "Grupos")
   await secciones.getByRole('link', { name: 'Menú' }).click();
-  await page.getByRole('link', { name: 'Categorías' }).click();
-  await page.getByRole('button', { name: 'Nueva categoría' }).click();
-  const dialogoCategoria = page.getByRole('dialog', { name: 'Nueva categoría' });
-  await dialogoCategoria.getByLabel('Nombre').fill('Temporada');
-  await dialogoCategoria.getByRole('button', { name: 'Lavanda' }).click();
-  await dialogoCategoria.getByRole('button', { name: 'Guardar' }).click();
-  await expect(page.getByRole('listitem').filter({ hasText: 'Temporada' })).toContainText('0 productos');
-
-  // Grupo de modificadores
-  await page.getByRole('link', { name: 'Modificadores' }).click();
+  await page.getByRole('link', { name: /^(Grupos|Categorías)$/ }).click();
   await page.getByRole('button', { name: 'Nuevo grupo' }).click();
-  const dialogoGrupo = page.getByRole('dialog', { name: 'Nuevo grupo' });
+  const editorGrupo = page.getByRole('complementary', { name: 'Nuevo grupo' });
+  await editorGrupo.getByLabel('Nombre').fill('Temporada');
+  await editorGrupo.getByRole('button', { name: 'Lavanda' }).click();
+  await expect(editorGrupo.getByRole('button', { name: 'Lavanda' })).toHaveAttribute('aria-pressed', 'true');
+  await editorGrupo.getByRole('button', { name: 'Guardar' }).click();
+  await expect(editorGrupo).toBeHidden();
+  await expect(page.getByRole('listitem').filter({ hasText: 'Temporada' })).toContainText('0 productos');
+  await expect(page.getByRole('listitem').filter({ hasText: 'Temporada' })).toContainText('Lavanda');
+
+  // Grupo de opciones (modificadores)
+  await page.getByRole('link', { name: 'Modificadores' }).click();
+  await page.getByRole('button', { name: 'Nuevo grupo de opciones' }).click();
+  const dialogoGrupo = page.getByRole('dialog', { name: 'Nuevo grupo de opciones' });
   await dialogoGrupo.getByLabel('Nombre', { exact: true }).fill('Temperatura');
   await dialogoGrupo.getByRole('switch', { name: 'Obligatorio' }).click();
   await dialogoGrupo.getByLabel('Nombre de la opción 1').fill('Caliente');
@@ -175,4 +178,93 @@ test('eliminar un producto desde la lista lo quita y lo marca borrado en el serv
       { timeout: 15_000 },
     )
     .toBe(true);
+});
+
+test('filtrar productos por grupo y buscarlos', async ({ page }) => {
+  await prepararDispositivo(page, 'S');
+  await entrarCon(page, PIN.dueno);
+  await page.getByRole('navigation', { name: 'Secciones' }).getByRole('link', { name: 'Menú' }).click();
+  const lista = page.getByRole('list', { name: 'Productos' });
+  const filtro = page.getByRole('group', { name: 'Filtrar por grupo' });
+  await expect(filtro.getByRole('button', { name: 'Todos' })).toHaveAttribute('aria-pressed', 'true');
+
+  await filtro.getByRole('button', { name: 'Cafés' }).click();
+  await expect(filtro.getByRole('button', { name: 'Cafés' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(lista).toContainText('Latte');
+  await expect(lista).not.toContainText('Crepa dulce');
+  await expect(lista.getByRole('listitem').filter({ hasNotText: 'Cafés' })).toHaveCount(0);
+
+  await filtro.getByRole('button', { name: 'Todos' }).click();
+  await page.getByLabel('Buscar producto').fill('crepa');
+  await expect(lista).toContainText('Crepa dulce');
+  await expect(lista).toContainText('Crepa salada');
+  await expect(lista).not.toContainText('Latte');
+  await page.getByLabel('Buscar producto').fill('zzz');
+  await expect(page.getByText('No hay productos con ese filtro.')).toBeVisible();
+});
+
+/**
+ * Controles visibles sin nombre accesible, y contenedores del marco que se desbordan: solo debe
+ * desplazarse el contenido de la pantalla. Si algo (p. ej. una etiqueta `sr-only` sin ancestro
+ * posicionado) se sale del contenido, el navegador puede desplazar el marco y mover la barra.
+ */
+const revisarPantalla = (page: Page) =>
+  page.evaluate(() => {
+    const nombre = (el: Element) => {
+      if (el.getAttribute('aria-label')) return 'aria-label';
+      if (el.getAttribute('aria-labelledby')) return 'aria-labelledby';
+      const etiquetas = (el as HTMLInputElement).labels;
+      if (etiquetas && etiquetas.length > 0) return 'label';
+      return el.matches('button, a') ? (el.textContent ?? '').trim() : '';
+    };
+    const sinNombre = [
+      ...document.querySelectorAll('input:not([type=hidden]), select, textarea, button, a[href]'),
+    ]
+      .filter((el) => (el as HTMLElement).getClientRects().length > 0 && !nombre(el))
+      .map((el) => el.outerHTML.slice(0, 120));
+    const desbordados: string[] = [];
+    const contenido = document.querySelector('section.overflow-y-auto');
+    for (let el = contenido?.parentElement ?? null; el; el = el.parentElement) {
+      if (el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1) {
+        desbordados.push(`${el.tagName.toLowerCase()}.${el.className}`.slice(0, 80));
+      }
+    }
+    return { sinNombre, desbordados };
+  });
+
+test('pantallas del menú: controles con nombre y sin desbordar la pantalla', async ({ page }) => {
+  await prepararDispositivo(page, 'S');
+  await entrarCon(page, PIN.dueno);
+  const irA = async (subseccion: string | RegExp) => {
+    await page.getByRole('navigation', { name: 'Secciones' }).getByRole('link', { name: 'Menú' }).click();
+    await page.getByRole('link', { name: subseccion }).click();
+  };
+  const estados: [string, () => Promise<unknown>][] = [
+    ['productos', () => irA('Productos')],
+    [
+      'crepa con permitidos',
+      async () => {
+        await page.getByRole('link', { name: 'Editar Crepa dulce' }).click();
+        await page.getByRole('button', { name: 'Elegir', exact: true }).click();
+      },
+    ],
+    [
+      'producto nuevo',
+      async () => {
+        await irA('Productos');
+        await page.getByRole('link', { name: 'Agregar producto' }).click();
+      },
+    ],
+    ['grupos', () => irA(/^(Grupos|Categorías)$/)],
+    ['editar grupo', () => page.getByRole('button', { name: 'Editar Crepas' }).click()],
+    ['ingredientes', () => irA('Ingredientes')],
+    ['editar ingrediente', () => page.getByRole('button', { name: 'Editar Nutella' }).click()],
+    ['modificadores', () => irA('Modificadores')],
+    ['editar modificador', () => page.getByRole('button', { name: 'Editar Leche', exact: true }).click()],
+  ];
+  for (const [estado, ir] of estados) {
+    await ir();
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    expect(await revisarPantalla(page), estado).toEqual({ sinNombre: [], desbordados: [] });
+  }
 });
