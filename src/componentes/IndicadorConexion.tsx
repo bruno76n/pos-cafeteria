@@ -30,10 +30,10 @@ export function IndicadorConexion() {
       aria-label={textos.largo}
       className={`flex shrink-0 items-center gap-2 text-etiqueta ${
         conexion === 'en-linea'
-          ? 'text-white/70'
+          ? 'text-secundario'
           : conexion === 'sin-conexion'
             ? 'rounded-boton bg-aviso-fondo px-3 py-1 font-semibold text-aviso'
-            : 'rounded-boton bg-superficie px-3 py-1 font-semibold text-error'
+            : 'rounded-boton bg-superficie px-3 py-1 font-semibold text-error shadow-anillo'
       }`}
     >
       <Icono aria-hidden size={18} />
