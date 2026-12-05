@@ -68,15 +68,17 @@ export function useDispositivo(id: string | null | undefined) {
 }
 
 /** Turno abierto del dispositivo (null si la caja está cerrada). */
+/**
+ * Turno abierto del dispositivo: undefined mientras carga (o mientras no se sabe el dispositivo) y
+ * null si la caja está cerrada. Consulta los turnos abiertos sin depender del id: al cambiar sus
+ * dependencias useLiveQuery conserva el resultado anterior, y un null viejo haría creer por un
+ * render que la caja está cerrada (Orden descartaba "Cobrar" desde Cuentas por eso).
+ */
 export function useTurnoAbierto(dispositivoId: string | null | undefined) {
-  return useLiveQuery(
-    async () =>
-      dispositivoId
-        ? ((await bd.turnos.where('[dispositivoId+estado]').equals([dispositivoId, 'abierto']).first()) ??
-          null)
-        : null,
-    [dispositivoId],
-  );
+  const abiertos = useLiveQuery(() => bd.turnos.where('estado').equals('abierto').toArray(), []);
+  if (dispositivoId === null) return null;
+  if (dispositivoId === undefined || abiertos === undefined) return undefined;
+  return abiertos.find((t) => t.dispositivoId === dispositivoId) ?? null;
 }
 
 export function useTurno(id: string | undefined) {

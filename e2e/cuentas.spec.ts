@@ -438,18 +438,6 @@ test('cancelar una cuenta: pide motivo, avisa a cocina y no genera venta; una cu
   expect(servidor('ventas').filter((v) => cuentas.some((c) => c.id === v.cuentaId))).toHaveLength(0);
 });
 
-/**
- * Lo que hace "Cobrar" en Cuentas con la cuenta ya activa: navegar a /venta con `state.cobrar`. Se
- * simula con el historial del navegador tal como lo guarda React Router ({ usr, key, idx }).
- */
-async function llegarConCobrar(page: Page) {
-  await page.evaluate(() => {
-    const idx = ((history.state as { idx?: number } | null)?.idx ?? 0) + 1;
-    history.pushState({ usr: { cobrar: true }, key: 'cobrar-desde-cuentas', idx }, '', '/venta');
-    dispatchEvent(new PopStateEvent('popstate', { state: history.state }));
-  });
-}
-
 test('Cobrar desde Cuentas abre el cobro de esa cuenta una sola vez', async ({ page }) => {
   await prepararDispositivo(page, 'T', 'Caja cobrar cuenta');
   await entrarCon(page, PIN.dueno);
@@ -461,8 +449,10 @@ test('Cobrar desde Cuentas abre el cobro de esa cuenta una sola vez', async ({ p
   await expect(comanda(page, 1)).toContainText('Brownie');
   await brownie(page).click(); // por enviar: el cobro lo manda a cocina primero
 
+  // "Cobrar" de la fila activa la cuenta y abre Orden con `state.cobrar`, que abre el cobro.
   await irA(page, 'Cuentas');
-  await llegarConCobrar(page);
+  await expect(page.getByRole('heading', { name: 'Cuentas abiertas (1)' })).toBeVisible();
+  await page.getByRole('button', { name: 'Cobrar', exact: true }).click();
   await expect(page).toHaveURL(/\/venta$/);
   const cobro = page.getByRole('dialog', { name: 'Cobro', exact: true });
   await expect(cobro).toContainText('Total a cobrar$90.00');
