@@ -216,6 +216,6 @@ Interfaz nueva con la dirección B de `docs/diseno/direccion-b.html` (solo la B)
 - [x] 21.2.5 Integrar 5 (Caja, movimientos, cierre y cortes). → Todo en verde.
 - [x] 21.2.6 Integrar 6 (Menú). → Todo en verde.
 - [x] 21.2.7 Integrar 7 (Resumen y Reportes). → Todo en verde.
-- [ ] 21.2.8 Integrar 8 (Usuarios, Ajustes, PIN y acceso). → Todo en verde.
+- [x] 21.2.8 Integrar 8 (Usuarios, Ajustes, PIN y acceso). → Todo en verde.
 - [ ] 21.2.9 Candidatos a compartidos subidos a `src/componentes/` sin duplicados, código y estilos viejos sin uso borrados, e2e al diseño nuevo y presupuesto de 6 toques (Crepa dulce → Grande → 2 ingredientes → Agregar → Cobrar → Exacto). → Todo en verde.
 - [ ] 21.3 Revisión final: capturas de las 14 pantallas en `docs/diseno/capturas/final/`, inconsistencias corregidas, verde pantano solo en dinero, color de grupo en cada producto, `docs/03-interfaz.md` con el sistema final y bitácora (una línea por integración y resumen de 10 líneas). → Todo en verde.
