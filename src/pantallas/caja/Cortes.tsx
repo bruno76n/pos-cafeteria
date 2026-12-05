@@ -1,62 +1,75 @@
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
+import { Panel } from '@/componentes/Panel';
 import { Pantalla } from '@/componentes/Pantalla';
+import { Tabla } from '@/componentes/Tabla';
 import { useCortes } from '@/datos/consultas';
 import { formatearDinero } from '@/dominio/dinero';
 import { formatearFechaHora } from '@/dominio/fechas';
-import { textoDiferencia } from './diferencia';
+import type { Turno } from '@/dominio/tipos';
+import { Vacio } from './componentes/Vacio';
+import { claseTono, textoDiferencia } from './diferencia';
 
-/** Historial de cortes: fecha, dispositivo, quién abrió y cerró, total vendido y diferencia. */
+/** Historial de cortes: cierre, caja, quién abrió y cerró, total vendido y diferencia. Toca uno para verlo. */
 export function Cortes() {
   const cortes = useCortes();
+  const navegar = useNavigate();
   if (!cortes) return null;
+  const ruta = (t: Turno) => `/caja/cortes/${t.id}`;
   return (
-    <Pantalla titulo="Cortes de caja">
-      {cortes.length === 0 ? (
-        <p className="p-8 text-center text-secundario">Todavía no hay cortes de caja.</p>
-      ) : (
-        <div className="overflow-x-auto rounded-panel border border-borde bg-superficie">
-          <table className="w-full min-w-[720px]">
-            <thead>
-              <tr className="border-b border-borde text-left text-etiqueta text-secundario">
-                <th className="px-4 py-3 font-normal">Cierre</th>
-                <th className="px-4 py-3 font-normal">Dispositivo</th>
-                <th className="px-4 py-3 font-normal">Abrió / cerró</th>
-                <th className="px-4 py-3 text-right font-normal">Total vendido</th>
-                <th className="px-4 py-3 text-right font-normal">Diferencia</th>
-              </tr>
-            </thead>
-            <tbody>
-              {cortes.map((t) => {
-                const dif = textoDiferencia(t.resumen?.diferencia ?? 0);
-                return (
-                  <tr key={t.id} className="h-14 border-b border-borde last:border-b-0 active:bg-fondo">
-                    <td className="px-4">
-                      <Link
-                        to={`/caja/cortes/${t.id}`}
-                        className="font-semibold underline-offset-4 hover:underline"
-                      >
-                        {t.cerradoEn ? formatearFechaHora(t.cerradoEn) : '—'}
-                      </Link>
-                    </td>
-                    <td className="px-4">{t.dispositivoNombre}</td>
-                    <td className="px-4 text-secundario">
-                      {t.abiertoPor.nombre} / {t.cerradoPor?.nombre ?? '—'}
-                    </td>
-                    <td className="cifras px-4 text-right">
-                      {formatearDinero(t.resumen?.totalVendido ?? 0)}
-                    </td>
-                    <td
-                      className={`cifras px-4 text-right font-semibold ${dif.tono === 'error' ? 'text-error' : dif.tono === 'exito' ? 'text-pantano' : ''}`}
-                    >
-                      {dif.texto}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      )}
+    <Pantalla titulo="Cortes de caja" detalle={cortes.length === 1 ? '1 corte' : `${cortes.length} cortes`}>
+      <Panel sinRelleno etiqueta="Cortes de caja">
+        {cortes.length === 0 ? (
+          <Vacio titulo="Todavía no hay cortes de caja.">
+            Cada vez que se cierra una caja, su corte aparece aquí.
+          </Vacio>
+        ) : (
+          <Tabla<Turno>
+            etiqueta="Cortes de caja"
+            filas={cortes}
+            clave={(t) => t.id}
+            alElegir={(t) => navegar(ruta(t))}
+            columnas={[
+              {
+                titulo: 'Cierre',
+                celda: (t) => (
+                  // La fila entera se toca; el enlace es para quien navega con lector de pantalla.
+                  <Link
+                    to={ruta(t)}
+                    tabIndex={-1}
+                    className="cifras font-bold"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    {t.cerradoEn ? formatearFechaHora(t.cerradoEn) : '—'}
+                  </Link>
+                ),
+              },
+              { titulo: 'Caja', celda: (t) => t.dispositivoNombre },
+              {
+                titulo: 'Abrió / cerró',
+                celda: (t) => (
+                  <span className="text-secundario">
+                    {t.abiertoPor.nombre} / {t.cerradoPor?.nombre ?? '—'}
+                  </span>
+                ),
+              },
+              {
+                titulo: 'Total vendido',
+                alinear: 'derecha',
+                celda: (t) => formatearDinero(t.resumen?.totalVendido ?? 0),
+              },
+              {
+                titulo: 'Diferencia',
+                alinear: 'derecha',
+                ancho: 'w-44',
+                celda: (t) => {
+                  const dif = textoDiferencia(t.resumen?.diferencia ?? 0);
+                  return <b className={claseTono(dif.tono)}>{dif.texto}</b>;
+                },
+              },
+            ]}
+          />
+        )}
+      </Panel>
     </Pantalla>
   );
 }
