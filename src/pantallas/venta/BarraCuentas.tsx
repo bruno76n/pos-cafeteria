@@ -1,70 +1,56 @@
-import { Plus } from 'lucide-react';
+import { PestanaCuenta, PestanaNuevaCuenta } from '@/componentes/PestanaCuenta';
 import { useConfig, useCuentasAbiertasConLineas } from '@/datos/consultas';
-import { calcularTotales } from '@/dominio/carrito';
-import { formatearDinero } from '@/dominio/dinero';
+import { calcularTotales, lineasParaVenta } from '@/dominio/carrito';
 import { useCarrito } from '@/estado/carrito';
-
-const BOTON =
-  'flex min-h-14 shrink-0 rounded-boton px-4 leading-tight transition-transform duration-100 active:scale-[0.98]';
+import { useMinuto } from './componentes/useMinuto';
 
 /**
- * Cuentas abiertas (de todas las cajas) para cambiar de una a otra con un toque: "7 · Luis" y su
- * total; la activa en negro. "+ Nueva cuenta" regresa al borrador sin cuenta, que se vuelve cuenta
- * al enviarlo a cocina o al cobrarlo. Sin cuentas abiertas no se muestra.
+ * Cuentas abiertas (de todas las cajas) como pestañas de la barra superior: "7 · Luis", minutos
+ * abierta y total (con lo que falta por enviar); punto ámbar si tiene algo por enviar y la activa en
+ * negro. "+ Nueva cuenta" regresa al borrador sin cuenta, que se vuelve cuenta al enviarlo a cocina
+ * o al cobrarlo. `alCambiar` avisa antes de cambiar (p. ej. para cerrar el cobro).
  */
-export function BarraCuentas() {
+export function BarraCuentas({ alCambiar }: { alCambiar?: () => void }) {
   const config = useConfig();
   const cuentas = useCuentasAbiertasConLineas();
   const cuentaActivaId = useCarrito((s) => s.cuentaActivaId);
-  if (!config || !cuentas || cuentas.length === 0) return null;
-  const { activarCuenta } = useCarrito.getState();
+  const borradores = useCarrito((s) => s.borradores);
+  const ahora = useMinuto();
+  if (!config || !cuentas) return null;
+  const activar = (id: string | null) => {
+    alCambiar?.();
+    useCarrito.getState().activarCuenta(id);
+  };
   const variasCajas = new Set(cuentas.map((c) => c.cuenta.dispositivoId)).size > 1;
 
   return (
     <nav
       aria-label="Cuentas abiertas"
-      className="flex shrink-0 gap-2 overflow-x-auto border-b border-borde px-4 py-2"
+      className="-mx-1 flex min-w-0 flex-1 items-center gap-2 overflow-x-auto px-1 py-2 [scrollbar-width:none]"
     >
       {cuentas.map(({ cuenta, lineas }) => {
-        const activa = cuenta.id === cuentaActivaId;
-        const nombre = `${cuenta.numero}${cuenta.nombre ? ` · ${cuenta.nombre}` : ''}`;
-        const total = formatearDinero(calcularTotales(lineas, null, config.ventas).total);
+        const borrador = borradores[cuenta.id];
+        const porEnviar = borrador ? lineasParaVenta(borrador) : [];
+        const total = calcularTotales(
+          [...lineas, ...porEnviar],
+          borrador?.descuento ?? null,
+          config.ventas,
+        ).total;
         return (
-          <button
+          <PestanaCuenta
             key={cuenta.id}
-            type="button"
-            aria-current={activa ? 'true' : undefined}
-            aria-label={`Cuenta ${nombre}, ${total}`}
-            onClick={() => activarCuenta(cuenta.id)}
-            className={`${BOTON} flex-col items-start justify-center text-left ${activa ? 'bg-tinta text-superficie' : 'border border-borde bg-superficie active:bg-fondo'}`}
-          >
-            <span className="max-w-48 truncate font-semibold">
-              {nombre}
-              {variasCajas && (
-                <span
-                  className={`text-etiqueta font-normal ${activa ? 'text-superficie/70' : 'text-secundario'}`}
-                >
-                  {' '}
-                  · {cuenta.dispositivoNombre}
-                </span>
-              )}
-            </span>
-            <span className={`cifras text-etiqueta ${activa ? 'text-superficie/80' : 'text-secundario'}`}>
-              {total}
-            </span>
-          </button>
+            numero={cuenta.numero}
+            nombre={cuenta.nombre}
+            minutos={Math.max(0, Math.floor((ahora - Date.parse(cuenta.fecha)) / 60_000))}
+            total={total}
+            porEnviar={porEnviar.length > 0}
+            caja={variasCajas ? cuenta.dispositivoNombre : null}
+            activa={cuenta.id === cuentaActivaId}
+            alTocar={() => activar(cuenta.id)}
+          />
         );
       })}
-      <button
-        type="button"
-        aria-current={cuentaActivaId === null ? 'true' : undefined}
-        onClick={() => activarCuenta(null)}
-        className={`${BOTON} items-center gap-2 border-2 border-dashed font-semibold ${
-          cuentaActivaId === null ? 'border-tinta bg-fondo' : 'border-borde bg-superficie active:bg-fondo'
-        }`}
-      >
-        <Plus aria-hidden size={20} /> Nueva cuenta
-      </button>
+      <PestanaNuevaCuenta activa={cuentaActivaId === null} alTocar={() => activar(null)} />
     </nav>
   );
 }

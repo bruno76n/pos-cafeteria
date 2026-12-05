@@ -1,93 +1,18 @@
-import { ChefHat, Minus, Pencil, Plus, StickyNote, Trash } from 'lucide-react';
+import { Ban, Eraser, Minus, Percent, Plus } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { Boton } from '@/componentes/Boton';
 import { clasesEntrada } from '@/componentes/Campo';
 import { Confirmar } from '@/componentes/Confirmar';
+import { CuentaPanel } from '@/componentes/CuentaPanel';
 import { Hoja } from '@/componentes/Hoja';
 import { cantidadDeProductos, type LineaCarrito, type Totales } from '@/dominio/carrito';
-import type { Cuenta, LineaVenta, Pedido } from '@/dominio/tipos';
-import { formatearDinero } from '@/dominio/dinero';
 import { formatearHora } from '@/dominio/fechas';
-import { detalleLinea, nombreLinea } from '@/dominio/personalizacion';
+import { nombreLinea } from '@/dominio/personalizacion';
+import type { Cuenta, LineaVenta, Pedido } from '@/dominio/tipos';
 import { useCarrito } from '@/estado/carrito';
-import { PedidosEnviados } from './PedidosEnviados';
-
-function Fila({ etiqueta, valor, fuerte }: { etiqueta: ReactNode; valor: string; fuerte?: boolean }) {
-  return (
-    <div className={`flex justify-between gap-2 ${fuerte ? 'font-semibold' : 'text-secundario'}`}>
-      <span>{etiqueta}</span>
-      <span className="cifras">{valor}</span>
-    </div>
-  );
-}
-
-function Linea({
-  linea,
-  resaltada,
-  alEditar,
-  alNota,
-}: {
-  linea: LineaCarrito;
-  resaltada: boolean;
-  alEditar?: () => void;
-  alNota: () => void;
-}) {
-  const { cambiarCantidad, eliminar } = useCarrito.getState();
-  const nombre = nombreLinea(linea);
-  const resumen = detalleLinea(linea);
-  return (
-    <li className={`border-b border-borde px-4 py-3 ${resaltada ? 'animate-resaltar' : ''}`}>
-      <div className="flex items-baseline gap-3">
-        <span className="cifras w-6 shrink-0 text-right text-producto font-semibold">{linea.cantidad}</span>
-        <span className="min-w-0 flex-1 text-producto font-semibold">{nombre}</span>
-        <span className="cifras font-semibold">{formatearDinero(linea.importe)}</span>
-      </div>
-      <div className="ml-9 flex flex-col text-etiqueta text-secundario">
-        {linea.cantidad > 1 && (
-          <span className="cifras">
-            {linea.cantidad} × {formatearDinero(linea.precioUnitario)}
-          </span>
-        )}
-        {resumen && <span>{resumen}</span>}
-        {linea.nota && <span className="text-tinta">Nota: {linea.nota}</span>}
-      </div>
-      <div className="mt-2 flex gap-1">
-        <Boton
-          className="w-12 px-0"
-          aria-label={`Quitar uno de ${nombre}`}
-          onClick={() => cambiarCantidad(linea.id, -1)}
-        >
-          <Minus aria-hidden size={20} />
-        </Boton>
-        <Boton
-          className="w-12 px-0"
-          aria-label={`Agregar uno de ${nombre}`}
-          onClick={() => cambiarCantidad(linea.id, 1)}
-        >
-          <Plus aria-hidden size={20} />
-        </Boton>
-        {alEditar && (
-          <Boton variante="fantasma" className="px-3" aria-label={`Editar ${nombre}`} onClick={alEditar}>
-            <Pencil aria-hidden size={18} />{' '}
-            <span className="max-[1100px]:hidden portrait:inline">Editar</span>
-          </Boton>
-        )}
-        <Boton variante="fantasma" className="px-3" aria-label={`Nota de ${nombre}`} onClick={alNota}>
-          <StickyNote aria-hidden size={18} />{' '}
-          <span className="max-[1100px]:hidden portrait:inline">Nota</span>
-        </Boton>
-        <Boton
-          variante="fantasma"
-          className="ml-auto w-12 px-0 text-error"
-          aria-label={`Eliminar ${nombre}`}
-          onClick={() => eliminar(linea.id)}
-        >
-          <Trash aria-hidden size={20} />
-        </Boton>
-      </div>
-    </li>
-  );
-}
+import { MenuAcciones } from './componentes/MenuAcciones';
+import { useMinuto } from './componentes/useMinuto';
+import { aLineaCuenta, comandasEnviadas } from './PedidosEnviados';
 
 function DialogoNota({ linea, alCerrar }: { linea: LineaCarrito; alCerrar: () => void }) {
   const [nota, setNota] = useState(linea.nota ?? '');
@@ -102,7 +27,10 @@ function DialogoNota({ linea, alCerrar }: { linea: LineaCarrito; alCerrar: () =>
       ancho="max-w-md"
       alCerrar={alCerrar}
       pie={
-        <div className="flex justify-end">
+        <div className="flex justify-end gap-2">
+          <Boton tamano="grande" onClick={alCerrar}>
+            Volver
+          </Boton>
           <Boton variante="primario" tamano="grande" onClick={guardar}>
             Guardar nota
           </Boton>
@@ -114,6 +42,7 @@ function DialogoNota({ linea, alCerrar }: { linea: LineaCarrito; alCerrar: () =>
         className={clasesEntrada}
         value={nota}
         maxLength={120}
+        placeholder="Sin espuma, extra caliente…"
         onChange={(e) => setNota(e.target.value)}
         onKeyDown={(e) => e.key === 'Enter' && guardar()}
       />
@@ -121,10 +50,24 @@ function DialogoNota({ linea, alCerrar }: { linea: LineaCarrito; alCerrar: () =>
   );
 }
 
+/** "Abierta 8:40 por Ana · 12 min" (los minutos en aviso desde 10 y en error desde 15). */
+function Abierta({ cuenta, zona }: { cuenta: Cuenta; zona: string }) {
+  const ahora = useMinuto();
+  const minutos = Math.max(0, Math.floor((ahora - Date.parse(cuenta.fecha)) / 60_000));
+  const tono = minutos >= 15 ? 'text-error' : minutos >= 10 ? 'text-aviso' : '';
+  return (
+    <>
+      Abierta {formatearHora(cuenta.fecha, zona)} por {cuenta.abiertaPor.nombre} ·{' '}
+      <b className={`font-bold ${tono}`}>{minutos} min</b>
+    </>
+  );
+}
+
 /**
- * Cuenta activa o venta nueva: encabezado "Cuenta 7 · Luis" (hora y quién la abrió), lo ya enviado
- * a cocina por comanda (solo lectura), el borrador "Por enviar" con borde, totales, acciones,
- * "Enviar a cocina (N)" y la barra de Cobrar.
+ * La cuenta activa (o la venta sin cuenta) en el CuentaPanel de la derecha: lo enviado por comanda
+ * (Reimprimir, Anular), lo que falta por enviar (se toca una línea para cambiar cantidad, nota,
+ * opciones o quitarla), totales, Descuento, Vaciar, "Enviar a cocina · N" y Cobrar. Con
+ * `soloLectura` es la cuenta que acompaña al cobro: sin acciones.
  */
 export function PanelVenta({
   cuenta,
@@ -134,18 +77,21 @@ export function PanelVenta({
   totales,
   etiquetaDescuento,
   mostrarIVA,
-  acciones,
+  alDescontar,
   puedeEditar,
   alEditar,
   alEnviar,
-  enviando,
+  enviando = false,
   alAnular,
   alImprimirPedido,
-  imprimiendo,
+  imprimiendo = false,
   imprimeSola,
   aviso,
   alCancelarCuenta,
   alCobrar,
+  soloLectura = false,
+  etiqueta = 'Venta actual',
+  className = '',
 }: {
   /** Cuenta activa (null = venta de mostrador sin cuenta). */
   cuenta: Cuenta | null;
@@ -156,150 +102,204 @@ export function PanelVenta({
   totales: Totales;
   etiquetaDescuento: string;
   mostrarIVA: boolean;
-  /** Botones extra junto a Vaciar (Descuento). */
-  acciones: ReactNode;
-  puedeEditar: (linea: LineaCarrito) => boolean;
-  alEditar: (linea: LineaCarrito) => void;
-  alEnviar: () => void;
-  enviando: boolean;
-  alAnular: (linea: LineaVenta) => void;
-  alImprimirPedido: (pedido: Pedido) => void;
-  imprimiendo: boolean;
+  /** Sin esto no hay botón Descuento (no se permiten en la configuración). */
+  alDescontar?: () => void;
+  puedeEditar?: (linea: LineaCarrito) => boolean;
+  alEditar?: (linea: LineaCarrito) => void;
+  alEnviar?: () => void;
+  enviando?: boolean;
+  alAnular?: (linea: LineaVenta) => void;
+  alImprimirPedido?: (pedido: Pedido) => void;
+  imprimiendo?: boolean;
   /** La tablet imprime sola las comandas al enviarlas: el botón de cada comanda dice "Reimprimir". */
   imprimeSola: boolean;
-  /** Aviso de la impresora (p. ej. "No se pudo imprimir la comanda"). */
-  aviso: ReactNode;
-  alCancelarCuenta: () => void;
-  alCobrar: () => void;
+  /** Aviso de la impresora o del envío (p. ej. "No se pudo imprimir la comanda"). */
+  aviso?: ReactNode;
+  alCancelarCuenta?: () => void;
+  alCobrar?: () => void;
+  soloLectura?: boolean;
+  etiqueta?: string;
+  className?: string;
 }) {
   const carrito = useCarrito((s) => s.carrito);
-  const ultimaLineaId = useCarrito((s) => s.ultimaLineaId);
-  const { ponerCliente, vaciar } = useCarrito.getState();
+  const { ponerCliente, vaciar, cambiarCantidad, eliminar } = useCarrito.getState();
+  const [elegidaId, setElegidaId] = useState<string | null>(null);
   const [confirmandoVaciar, setConfirmandoVaciar] = useState(false);
   const [notaDe, setNotaDe] = useState<LineaCarrito | null>(null);
   const vacio = carrito.lineas.length === 0;
   const sinNada = vacio && enviadas.length === 0;
   const productos = cantidadDeProductos(carrito);
+  const elegida = soloLectura ? undefined : carrito.lineas.find((l) => l.id === elegidaId);
 
-  return (
-    <aside aria-label="Venta actual" className="flex min-h-0 flex-1 flex-col bg-superficie">
-      <div className="flex flex-col gap-2 border-b border-borde p-4">
-        <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0">
-            <h2 className="truncate text-seccion font-semibold">
-              {cuenta
-                ? `Cuenta ${cuenta.numero}${cuenta.nombre ? ` · ${cuenta.nombre}` : ''}`
-                : 'Venta actual'}
-            </h2>
-            {cuenta && (
-              <p className="text-etiqueta text-secundario">
-                Abierta {formatearHora(cuenta.fecha, zona)} por {cuenta.abiertaPor.nombre}
-              </p>
-            )}
-          </div>
-          {cuenta && (
+  const filasTotales = [
+    { etiqueta: 'Subtotal', valor: totales.subtotal },
+    ...(totales.descuento > 0 ? [{ etiqueta: etiquetaDescuento, valor: -totales.descuento }] : []),
+    ...(mostrarIVA
+      ? [
+          {
+            etiqueta: totales.iva.incluido ? 'IVA incluido' : `IVA ${Math.round(totales.iva.tasa * 100)} %`,
+            valor: totales.iva.monto,
+          },
+        ]
+      : []),
+  ];
+
+  let edicion: ReactNode = null;
+  if (!soloLectura && !vacio) {
+    if (elegida) {
+      const nombre = nombreLinea(elegida);
+      edicion = (
+        <div role="group" aria-label={`Cambiar ${nombre}`} className="mb-1 flex gap-1.5">
+          <Boton
+            tamano="chico"
+            className="w-11 shrink-0 px-0"
+            aria-label={`Quitar uno de ${nombre}`}
+            onClick={() => cambiarCantidad(elegida.id, -1)}
+          >
+            <Minus aria-hidden size={18} strokeWidth={2.4} />
+          </Boton>
+          <Boton
+            tamano="chico"
+            className="w-11 shrink-0 px-0"
+            aria-label={`Agregar uno de ${nombre}`}
+            onClick={() => cambiarCantidad(elegida.id, 1)}
+          >
+            <Plus aria-hidden size={18} strokeWidth={2.4} />
+          </Boton>
+          {alEditar && puedeEditar?.(elegida) && (
             <Boton
-              variante="fantasma"
-              className="min-h-10 shrink-0 px-2 text-error"
-              onClick={alCancelarCuenta}
+              tamano="chico"
+              className="flex-1 px-2"
+              aria-label={`Editar ${nombre}`}
+              onClick={() => {
+                setElegidaId(null);
+                alEditar(elegida);
+              }}
             >
-              Cancelar cuenta
+              Editar
             </Boton>
           )}
+          <Boton
+            tamano="chico"
+            className="flex-1 px-2"
+            aria-label={`Nota de ${nombre}`}
+            onClick={() => setNotaDe(elegida)}
+          >
+            Nota
+          </Boton>
+          <Boton
+            tamano="chico"
+            variante="peligro"
+            className="flex-1 px-2"
+            aria-label={`Quitar ${nombre}`}
+            onClick={() => {
+              setElegidaId(null);
+              eliminar(elegida.id);
+            }}
+          >
+            Quitar
+          </Boton>
         </div>
-        {!cuenta?.nombre && (
-          <label className="flex items-center gap-2">
-            <span className="text-secundario">Para:</span>
+      );
+    }
+  }
+
+  return (
+    <>
+      <CuentaPanel
+        etiqueta={etiqueta}
+        className={className}
+        titulo={cuenta ? `Cuenta ${cuenta.numero}` : 'Venta actual'}
+        nombre={cuenta?.nombre ?? (soloLectura ? carrito.cliente : null)}
+        detalle={cuenta ? <Abierta cuenta={cuenta} zona={zona} /> : undefined}
+        acciones={
+          soloLectura ? undefined : cuenta ? (
+            <MenuAcciones
+              etiqueta="Acciones de la cuenta"
+              acciones={[
+                {
+                  texto: 'Vaciar lo que falta por enviar',
+                  icono: <Eraser aria-hidden size={18} />,
+                  deshabilitada: vacio,
+                  alTocar: () => setConfirmandoVaciar(true),
+                },
+                ...(alCancelarCuenta
+                  ? [
+                      {
+                        texto: 'Cancelar cuenta',
+                        icono: <Ban aria-hidden size={18} />,
+                        peligro: true,
+                        alTocar: alCancelarCuenta,
+                      },
+                    ]
+                  : []),
+              ]}
+            />
+          ) : (
+            !vacio && (
+              <Boton
+                tamano="chico"
+                variante="fantasma"
+                className="-mr-2"
+                onClick={() => setConfirmandoVaciar(true)}
+              >
+                Vaciar
+              </Boton>
+            )
+          )
+        }
+        extraEncabezado={
+          !soloLectura &&
+          !cuenta?.nombre && (
             <input
-              className={clasesEntrada}
+              aria-label="Nombre del cliente"
               placeholder="Nombre del cliente"
+              className={clasesEntrada}
               value={carrito.cliente ?? ''}
               maxLength={40}
               onChange={(e) => ponerCliente(e.target.value)}
             />
-          </label>
-        )}
-      </div>
-
-      <div className="min-h-0 flex-1 overflow-y-auto">
-        {sinNada ? (
-          <p className="p-8 text-center text-secundario">Toca un producto para empezar.</p>
-        ) : (
-          <>
-            {pedidos.length > 0 && (
-              <PedidosEnviados
-                pedidos={pedidos}
-                lineas={enviadas}
-                zona={zona}
-                alAnular={alAnular}
-                alImprimir={alImprimirPedido}
-                imprimiendo={imprimiendo}
-                reimprimir={imprimeSola}
-              />
-            )}
-            {!vacio && (
-              <section className="m-3 overflow-hidden rounded-boton border-2 border-tinta">
-                <h3 className="px-4 pt-2 text-etiqueta font-semibold">Por enviar</h3>
-                <ul aria-label="Por enviar" className="[&>li:last-child]:border-b-0">
-                  {carrito.lineas.map((l) => (
-                    <Linea
-                      key={l.id}
-                      linea={l}
-                      resaltada={l.id === ultimaLineaId}
-                      alEditar={puedeEditar(l) ? () => alEditar(l) : undefined}
-                      alNota={() => setNotaDe(l)}
-                    />
-                  ))}
-                </ul>
-              </section>
-            )}
-          </>
-        )}
-      </div>
-
-      {!sinNada && (
-        <div className="flex flex-col gap-1 border-t border-borde px-4 pt-3">
-          <Fila etiqueta="Subtotal" valor={formatearDinero(totales.subtotal)} />
-          {totales.descuento > 0 && (
-            <Fila etiqueta={etiquetaDescuento} valor={`−${formatearDinero(totales.descuento)}`} />
-          )}
-          {mostrarIVA && (
-            <Fila
-              etiqueta={totales.iva.incluido ? 'IVA incluido' : `IVA ${Math.round(totales.iva.tasa * 100)} %`}
-              valor={formatearDinero(totales.iva.monto)}
-            />
-          )}
-          <div className="mt-1 flex items-baseline justify-between gap-2 text-producto font-semibold">
-            <span>{cuenta ? 'Total de la cuenta' : 'Total'}</span>
-            <span className="cifras">{formatearDinero(totales.total)}</span>
-          </div>
-          <div className="mt-2 flex gap-2">
-            {acciones}
-            <Boton className="flex-1" disabled={vacio} onClick={() => setConfirmandoVaciar(true)}>
-              Vaciar
+          )
+        }
+        comandas={comandasEnviadas({
+          pedidos,
+          lineas: enviadas,
+          zona,
+          reimprimir: imprimeSola,
+          ...(soloLectura ? {} : { alAnular, alImprimir: alImprimirPedido, imprimiendo }),
+        })}
+        porEnviar={carrito.lineas.map((l) => aLineaCuenta(l))}
+        alTocarLinea={soloLectura ? undefined : (id) => setElegidaId((actual) => (actual === id ? null : id))}
+        lineaElegida={elegida?.id ?? null}
+        edicion={edicion}
+        aviso={aviso}
+        totales={sinNada ? [] : filasTotales}
+        total={totales.total}
+        accionesPie={
+          !soloLectura &&
+          !sinNada &&
+          alDescontar && (
+            <Boton tamano="grande" aria-label="Descuento" className="px-4" onClick={alDescontar}>
+              <Percent aria-hidden size={18} strokeWidth={2.4} />
+              <span className="max-[1100px]:hidden portrait:inline">Descuento</span>
             </Boton>
-          </div>
-        </div>
-      )}
-
-      <div className="flex flex-col gap-2 p-4">
-        {aviso}
-        <Boton variante="primario" tamano="grande" disabled={vacio || enviando} onClick={alEnviar}>
-          <ChefHat aria-hidden /> Enviar a cocina{productos > 0 && ` (${productos})`}
-        </Boton>
-        <button
-          type="button"
-          disabled={sinNada || enviando}
-          onClick={alCobrar}
-          className="flex min-h-[76px] w-full items-center justify-between rounded-boton bg-pantano px-5 text-superficie transition-transform duration-100 active:scale-[0.98] active:bg-pantano-oscuro disabled:opacity-40"
-        >
-          <span className="text-seccion font-semibold">Cobrar</span>
-          <span className="cifras text-total leading-none font-extrabold">
-            {formatearDinero(totales.total)}
-          </span>
-        </button>
-      </div>
-
+          )
+        }
+        enviar={
+          !soloLectura && !sinNada && alEnviar
+            ? { cantidad: productos, alTocar: alEnviar, ocupado: enviando }
+            : undefined
+        }
+        cobrar={
+          !soloLectura && alCobrar ? { alTocar: alCobrar, deshabilitado: sinNada || enviando } : undefined
+        }
+        vacio={
+          <>
+            <p className="font-bold text-tinta">{cuenta ? 'Cuenta vacía' : 'Venta nueva'}</p>
+            <p>Toca un producto para empezar.</p>
+          </>
+        }
+      />
       {confirmandoVaciar && (
         <Confirmar
           titulo={enviadas.length > 0 ? '¿Vaciar lo que falta por enviar?' : '¿Vaciar la venta?'}
@@ -307,6 +307,7 @@ export function PanelVenta({
           textoCancelar="Conservar"
           alConfirmar={() => {
             vaciar();
+            setElegidaId(null);
             setConfirmandoVaciar(false);
           }}
           alCancelar={() => setConfirmandoVaciar(false)}
@@ -315,6 +316,6 @@ export function PanelVenta({
         </Confirmar>
       )}
       {notaDe && <DialogoNota linea={notaDe} alCerrar={() => setNotaDe(null)} />}
-    </aside>
+    </>
   );
 }
