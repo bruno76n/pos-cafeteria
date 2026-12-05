@@ -216,7 +216,7 @@ export const router = createBrowserRouter([
                   <ConPestanas
                     pestanas={[
                       { a: '/menu/productos', texto: 'Productos' },
-                      { a: '/menu/categorias', texto: 'Categorías' },
+                      { a: '/menu/categorias', texto: 'Grupos' },
                       { a: '/menu/ingredientes', texto: 'Ingredientes' },
                       { a: '/menu/modificadores', texto: 'Modificadores' },
                     ]}

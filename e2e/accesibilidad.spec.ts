@@ -29,7 +29,7 @@ test('todas las pantallas: controles con nombre y foco visible', async ({ page }
     ['Ventas'],
     ['Ventas', 'Devoluciones'],
     ['Menú', 'Productos'],
-    ['Menú', 'Categorías'],
+    ['Menú', 'Grupos'],
     ['Menú', 'Modificadores'],
     ['Caja'],
     ['Caja', 'Movimientos'],
