@@ -7,6 +7,7 @@ import {
   datosDePedido,
   datosDeVenta,
   opcionesComanda,
+  trabajosAlCobrar,
   trabajosDeCobro,
   trabajosDeComandas,
   trabajosDePedido,
@@ -162,6 +163,23 @@ describe('trabajos de la venta rápida', () => {
     expect(
       trabajosDeVentaRapida(datosDeVenta({ ...venta, lineas: [agua] }), configPrueba, ticket, 32),
     ).toEqual([{ tipo: 'ticket', doc: ticket }]);
+  });
+});
+
+describe('trabajos al cobrar', () => {
+  const cuenta = cuentaPrueba();
+  const pedidos = [pedidoPrueba()];
+
+  test('una cuenta solo manda el ticket (sus comandas salieron al enviarse)', () => {
+    const trabajos = trabajosAlCobrar({ venta, cuenta, pedidos }, configPrueba, 32, { deCuenta: true });
+    expect(trabajos.map((t) => t.tipo)).toEqual(['ticket']);
+    expect(ticketATexto(trabajos[0]!.doc)).toContain(`Folio: ${venta.folio}`);
+  });
+
+  test('la venta rápida manda comanda y ticket en el orden configurado', () => {
+    const trabajos = trabajosAlCobrar({ venta, cuenta, pedidos }, configPrueba, 32, { deCuenta: false });
+    expect(trabajos.map((t) => t.tipo)).toEqual(['comanda', 'ticket']);
+    expect(ticketATexto(trabajos[0]!.doc)).toContain('Comanda 1');
   });
 });
 

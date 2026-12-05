@@ -2,7 +2,14 @@ import { etiquetaComanda, numeroDeCuenta } from '@/dominio/cuentas';
 import { formatearHora } from '@/dominio/fechas';
 import { resumenModificadores } from '@/dominio/modificadores';
 import type { ConfigGeneral, ConfigTicket, Cuenta, LineaVenta, Pedido, Venta } from '@/dominio/tipos';
-import { SEPARADOR, texto, type LineaTicket, type OpcionesTicket, type TicketDocumento } from './ticket';
+import {
+  SEPARADOR,
+  texto,
+  ticketDeVenta,
+  type LineaTicket,
+  type OpcionesTicket,
+  type TicketDocumento,
+} from './ticket';
 
 // Comanda de cocina: el mismo TicketDocumento que el del cliente, solo con lo que hay que
 // preparar y sin precios. Letra doble donde ayuda a leerla de lejos.
@@ -172,6 +179,23 @@ export function trabajosDeComandas(
       { reimpresion: opciones.reimpresion, anulacion: p.tipo === 'anulacion' },
     ),
   );
+}
+
+/**
+ * Lo que sale solo al cobrar (si la tablet imprime sola): de una cuenta, solo el ticket (sus
+ * comandas salieron al enviarse); de una venta rápida, ticket y comanda en el orden configurado.
+ */
+export function trabajosAlCobrar(
+  cobro: { venta: Venta; cuenta: Pick<Cuenta, 'numero' | 'nombre' | 'dispositivoNombre'>; pedidos: Pedido[] },
+  config: ConfigGeneral,
+  columnas: 32 | 48,
+  opciones: { deCuenta: boolean; origen?: string },
+): TrabajoImpresion[] {
+  const ticket = ticketDeVenta(cobro.venta, config, { columnas, origen: opciones.origen });
+  const [pedido] = cobro.pedidos;
+  return opciones.deCuenta || !pedido
+    ? trabajosDeCobro(ticket)
+    : trabajosDeVentaRapida(datosDePedido(cobro.cuenta, pedido), config, ticket, columnas);
 }
 
 /** El ticket del cliente al cobrar. */
