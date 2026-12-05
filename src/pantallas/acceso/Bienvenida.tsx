@@ -72,7 +72,7 @@ export function Bienvenida() {
             {error}
           </p>
         )}
-        <Boton type="submit" variante="oscuro" tamano="grande" disabled={guardando}>
+        <Boton type="submit" variante="primario" tamano="grande" disabled={guardando}>
           Empezar
         </Boton>
       </form>

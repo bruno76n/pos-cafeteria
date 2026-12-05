@@ -1,6 +1,6 @@
 import { useParams } from 'react-router';
 import { useTicketPublico } from '@/datos/ticketPublico';
-import { VistaTicket } from '@/impresion/html';
+import { VistaTicket } from '@/componentes/VistaTicket';
 import { construirTicketVenta } from '@/impresion/ticket';
 
 /** Ticket digital que ve el cliente al escanear el QR (sin sesión). */

@@ -23,7 +23,7 @@ test('QR en el ticket y ticket digital público sin sesión', async ({ page, bro
   await entrarCon(page, PIN.dueno);
   await page
     .getByRole('navigation', { name: 'Secciones', exact: true })
-    .getByRole('link', { name: 'Configuración' })
+    .getByRole('link', { name: 'Ajustes' })
     .click();
   await page.getByRole('link', { name: 'Ticket', exact: true }).click();
   await page.getByRole('switch', { name: 'QR con el ticket digital' }).click();

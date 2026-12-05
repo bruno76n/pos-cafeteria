@@ -10,7 +10,7 @@ export function SinAcceso({ accion }: { accion: string }) {
       <Lock aria-hidden size={40} className="text-secundario" />
       <h1 className="text-seccion font-semibold">No tienes acceso</h1>
       <p className="text-secundario">Tu usuario no puede {accion}.</p>
-      <Boton variante="oscuro" tamano="grande" onClick={bloquear}>
+      <Boton variante="primario" tamano="grande" onClick={bloquear}>
         Cambiar usuario
       </Boton>
     </div>

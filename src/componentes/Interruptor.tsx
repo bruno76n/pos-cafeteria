@@ -1,6 +1,6 @@
 import { useId } from 'react';
 
-/** Interruptor sí/no con etiqueta (toda la fila se puede tocar). */
+/** Interruptor sí/no con etiqueta (toda la fila se puede tocar). Encendido en negro, no en verde: el verde es del dinero. */
 export function Interruptor({
   etiqueta,
   descripcion,
@@ -27,7 +27,7 @@ export function Interruptor({
       aria-describedby={descripcion ? id : undefined}
       disabled={deshabilitado}
       onClick={() => alCambiar(!activo)}
-      className={`flex min-h-12 items-center gap-3 text-left disabled:opacity-40 ${soloInterruptor ? '' : 'w-full'}`}
+      className={`flex min-h-12 items-center gap-3 text-left disabled:opacity-40 ${soloInterruptor ? 'min-w-12 justify-center' : 'w-full'}`}
     >
       {!soloInterruptor && (
         <span className="flex flex-1 flex-col">
@@ -41,10 +41,10 @@ export function Interruptor({
       )}
       <span
         aria-hidden
-        className={`relative inline-flex h-8 w-14 shrink-0 rounded-full transition-colors ${activo ? 'bg-tinta' : 'bg-borde'}`}
+        className={`relative inline-flex h-[30px] w-[50px] shrink-0 rounded-full transition-colors ${activo ? 'bg-tinta' : 'bg-secundario/35'}`}
       >
         <span
-          className={`absolute top-1 size-6 rounded-full bg-superficie transition-transform ${activo ? 'translate-x-7' : 'translate-x-1'}`}
+          className={`absolute top-[3px] size-6 rounded-full bg-superficie shadow-elegido transition-transform ${activo ? 'translate-x-[23px]' : 'translate-x-[3px]'}`}
         />
       </span>
     </button>

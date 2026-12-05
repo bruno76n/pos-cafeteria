@@ -21,7 +21,7 @@ test.afterEach(async () => {
 const irA = async (page: Page, pestana: string) => {
   await page
     .getByRole('navigation', { name: 'Secciones' })
-    .getByRole('link', { name: 'Configuración' })
+    .getByRole('link', { name: 'Ajustes' })
     .click();
   await page.getByRole('link', { name: pestana, exact: true }).click();
 };

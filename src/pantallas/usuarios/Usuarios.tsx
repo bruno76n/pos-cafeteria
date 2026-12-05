@@ -6,7 +6,7 @@ import { Hoja } from '@/componentes/Hoja';
 import { Insignia } from '@/componentes/Insignia';
 import { Interruptor } from '@/componentes/Interruptor';
 import { Pantalla } from '@/componentes/Pantalla';
-import { Segmentos } from '@/componentes/Segmentos';
+import { Switch } from '@/componentes/Switch';
 import { useUsuarios } from '@/datos/consultas';
 import { guardar } from '@/datos/escrituras';
 import { NOMBRE_ROL, validarUltimoAdmin } from '@/dominio/permisos';
@@ -71,7 +71,7 @@ function FormularioUsuario({
       alCerrar={alCerrar}
       pie={
         <div className="flex justify-end">
-          <Boton variante="oscuro" tamano="grande" disabled={guardando} onClick={guardarUsuario}>
+          <Boton variante="primario" tamano="grande" disabled={guardando} onClick={guardarUsuario}>
             Guardar
           </Boton>
         </div>
@@ -84,7 +84,8 @@ function FormularioUsuario({
           maxLength={30}
           onChange={(e) => cambiar({ nombre: e.target.value })}
         />
-        <Segmentos
+        <Switch
+          etiquetaVisible
           etiqueta="Rol"
           valor={u.rol}
           alCambiar={(rol) => cambiar({ rol })}
@@ -141,7 +142,7 @@ export function Usuarios() {
       titulo="Usuarios"
       acciones={
         <Boton
-          variante="oscuro"
+          variante="primario"
           onClick={() =>
             setEditando({ id: crypto.randomUUID(), nombre: '', rol: 'cajero', activo: true, nuevo: true })
           }
@@ -161,7 +162,7 @@ export function Usuarios() {
             </span>
             <span className="w-32 text-secundario">{NOMBRE_ROL[u.rol]}</span>
             <span className="w-24">
-              {u.activo ? <Insignia tono="cafeto">Activo</Insignia> : <Insignia>Inactivo</Insignia>}
+              {u.activo ? <Insignia tono="exito">Activo</Insignia> : <Insignia>Inactivo</Insignia>}
             </span>
             <Boton
               variante="fantasma"

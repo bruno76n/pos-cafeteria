@@ -45,7 +45,7 @@ export function Productos() {
       titulo="Productos"
       acciones={
         editaMenu && (
-          <Link to="/menu/productos/nuevo" className={clasesBoton('oscuro')}>
+          <Link to="/menu/productos/nuevo" className={clasesBoton('primario')}>
             <Plus aria-hidden /> Agregar producto
           </Link>
         )
@@ -56,7 +56,7 @@ export function Productos() {
           <p className="text-seccion">Aún no hay productos.</p>
           {editaMenu && (
             <div className="flex flex-wrap justify-center gap-2">
-              <Link to="/menu/productos/nuevo" className={clasesBoton('oscuro', 'grande')}>
+              <Link to="/menu/productos/nuevo" className={clasesBoton('primario', 'grande')}>
                 Agregar producto
               </Link>
               <Boton tamano="grande" onClick={() => void cargarMenuDeEjemplo()}>

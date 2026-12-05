@@ -4,7 +4,7 @@ import type { ConfigGeneral } from '@/dominio/tipos';
 import { etiquetaComanda, numeroDeCuenta } from '@/dominio/cuentas';
 import { construirComanda, datosDeVenta, opcionesComanda } from '@/impresion/comanda';
 import { columnasDeImpresora } from '@/impresion/configImpresora';
-import { VistaTicket } from '@/impresion/html';
+import { VistaTicket } from '@/componentes/VistaTicket';
 import { ventaDeMuestra } from './muestra';
 import { ticketDeVenta } from '@/impresion/ticket';
 
@@ -47,9 +47,7 @@ export function VistaPreviaTicket({
           {comanda ? (
             <VistaTicket doc={comanda} etiqueta="Vista previa de la comanda" />
           ) : (
-            <p className="max-w-[32ch] text-secundario">
-              Esta venta no tiene productos que vayan a cocina.
-            </p>
+            <p className="max-w-[32ch] text-secundario">Esta venta no tiene productos que vayan a cocina.</p>
           )}
         </aside>
       )}

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Boton } from '@/componentes/Boton';
 import { Campo } from '@/componentes/Campo';
 import { CampoDinero } from '@/componentes/CampoDinero';
-import { Segmentos } from '@/componentes/Segmentos';
+import { Switch } from '@/componentes/Switch';
 import type { NuevoPago } from '@/dominio/cobro';
 import type { Centavos } from '@/dominio/dinero';
 import type { CuentaBancaria } from '@/dominio/tipos';
@@ -30,7 +30,8 @@ export function PanelTransferencia({
   return (
     <div className="flex flex-col gap-4">
       {cuentas.length > 1 && (
-        <Segmentos
+        <Switch
+          etiquetaVisible
           etiqueta="Cuenta"
           valor={cuentaId}
           alCambiar={setCuentaId}

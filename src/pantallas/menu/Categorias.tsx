@@ -36,7 +36,7 @@ function FormularioCategoria({
       pie={
         <div className="flex justify-end">
           <Boton
-            variante="oscuro"
+            variante="primario"
             tamano="grande"
             onClick={async () => {
               if (!nombre.trim()) return setError('Escribe el nombre.');
@@ -95,7 +95,7 @@ export function Categorias() {
         titulo="Categorías"
         acciones={
           <Boton
-            variante="oscuro"
+            variante="primario"
             onClick={() =>
               setEditando({
                 id: crypto.randomUUID(),
@@ -179,7 +179,7 @@ export function Categorias() {
           <Confirmar
             titulo={`No se puede eliminar ${eliminando.nombre}`}
             textoAccion="Entendido"
-            variante="oscuro"
+            variante="primario"
             alConfirmar={() => setEliminando(null)}
             alCancelar={() => setEliminando(null)}
           >

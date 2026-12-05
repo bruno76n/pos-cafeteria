@@ -1,13 +1,16 @@
 import type { ReactNode } from 'react';
+import { EncabezadoPantalla } from './Shell';
 
-/** Contenedor de una pantalla con título y acciones opcionales. */
+/** Contenedor de una pantalla: su título y acciones van a la barra superior del Shell. */
 export function Pantalla({
   titulo,
+  detalle,
   acciones,
   children,
   className = '',
 }: {
   titulo: string;
+  detalle?: ReactNode;
   acciones?: ReactNode;
   children?: ReactNode;
   className?: string;
@@ -15,10 +18,7 @@ export function Pantalla({
   return (
     // Los hijos no se encogen: la pantalla hace scroll (si no, lo que tiene overflow se aplasta a 0 de alto).
     <section className={`flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4 [&>*]:shrink-0 ${className}`}>
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-pantalla font-bold">{titulo}</h1>
-        {acciones && <div className="flex flex-wrap gap-2">{acciones}</div>}
-      </header>
+      <EncabezadoPantalla titulo={titulo} detalle={detalle} acciones={acciones} />
       {children}
     </section>
   );

@@ -6,7 +6,7 @@ import { TablaCifras } from '@/componentes/TablaCifras';
 import { useConfig, useTurno } from '@/datos/consultas';
 import { formatearDinero } from '@/dominio/dinero';
 import { formatearFechaHora } from '@/dominio/fechas';
-import { VistaTicket } from '@/impresion/html';
+import { VistaTicket } from '@/componentes/VistaTicket';
 import { construirTicketCorte } from '@/impresion/ticket';
 import { useImpresora } from '@/impresion/usarImpresora';
 import { textoDiferencia } from './diferencia';
@@ -35,10 +35,10 @@ export function DetalleCorte() {
       titulo={`Corte ${turno.dispositivoNombre}`}
       acciones={
         <>
-          <Link to="/caja/cortes" className={clasesBoton('claro')}>
+          <Link to="/caja/cortes" className={clasesBoton('secundario')}>
             <ArrowLeft aria-hidden /> Cortes
           </Link>
-          <Boton variante="oscuro" disabled={imprimiendo} onClick={() => imprimir(doc)}>
+          <Boton variante="primario" disabled={imprimiendo} onClick={() => imprimir(doc)}>
             <Printer aria-hidden /> {error ? 'Reintentar' : 'Reimprimir'}
           </Boton>
         </>

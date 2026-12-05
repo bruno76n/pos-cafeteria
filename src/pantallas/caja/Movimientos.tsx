@@ -63,7 +63,7 @@ export function Movimientos() {
               className="flex min-h-14 flex-wrap items-center gap-3 border-b border-borde px-4 py-2 last:border-b-0"
             >
               <span className="cifras w-14 text-secundario">{formatearHora(m.fecha)}</span>
-              <Insignia tono={m.tipo === 'entrada' ? 'cafeto' : 'neutro'}>{NOMBRE_TIPO[m.tipo]}</Insignia>
+              <Insignia tono={m.tipo === 'entrada' ? 'exito' : 'neutro'}>{NOMBRE_TIPO[m.tipo]}</Insignia>
               <span className={`min-w-0 flex-1 ${m.anulado ? 'text-secundario line-through' : ''}`}>
                 {[m.categoria, m.concepto].filter(Boolean).join(' · ') || NOMBRE_TIPO[m.tipo]}
                 <span className="ml-2 text-etiqueta text-secundario no-underline">{m.usuario.nombre}</span>
@@ -73,9 +73,7 @@ export function Movimientos() {
                 {formatearDinero(m.monto)}
               </span>
               {m.anulado ? (
-                <Insignia tono="faltante">
-                  Anulado{m.anuladoPor ? ` por ${m.anuladoPor.nombre}` : ''}
-                </Insignia>
+                <Insignia tono="error">Anulado{m.anuladoPor ? ` por ${m.anuladoPor.nombre}` : ''}</Insignia>
               ) : (
                 <Boton variante="fantasma" onClick={() => setAnulando(m)}>
                   Anular

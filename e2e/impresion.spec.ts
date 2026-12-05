@@ -15,7 +15,7 @@ const capturarImpresiones = async (page: Page) => {
 };
 
 async function irAImpresora(page: Page) {
-  await page.getByRole('link', { name: 'Configuración' }).click();
+  await page.getByRole('link', { name: 'Ajustes' }).click();
   await page.getByRole('link', { name: 'Impresora' }).click();
   await expect(page.getByRole('heading', { name: 'Impresora', level: 1 })).toBeVisible();
 }

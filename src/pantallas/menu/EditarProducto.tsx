@@ -8,7 +8,7 @@ import { Confirmar } from '@/componentes/Confirmar';
 import { comprimirImagen } from '@/componentes/imagen';
 import { Interruptor } from '@/componentes/Interruptor';
 import { Pantalla } from '@/componentes/Pantalla';
-import { Segmentos } from '@/componentes/Segmentos';
+import { Switch } from '@/componentes/Switch';
 import { useCategorias, useGruposModificadores, useIngredientes, useProductos } from '@/datos/consultas';
 import { borrar, guardar } from '@/datos/escrituras';
 import { esquemaProducto } from '@/dominio/esquemas';
@@ -91,7 +91,7 @@ function Formulario({
     <Pantalla
       titulo={esNuevo ? 'Nuevo producto' : p.nombre || 'Producto'}
       acciones={
-        <Link to="/menu/productos" className={clasesBoton('claro')}>
+        <Link to="/menu/productos" className={clasesBoton('secundario')}>
           <ArrowLeft aria-hidden /> Productos
         </Link>
       }
@@ -106,7 +106,8 @@ function Formulario({
             onChange={(e) => cambiar({ nombre: e.target.value })}
           />
           {editaMenu ? (
-            <Segmentos
+            <Switch
+              etiquetaVisible
               etiqueta="Categoría"
               valor={p.categoriaId}
               alCambiar={(categoriaId) => cambiar({ categoriaId })}
@@ -161,7 +162,7 @@ function Formulario({
               <img src={p.imagen} alt="Imagen del producto" className="size-20 rounded-boton object-cover" />
             )}
             {editaMenu && (
-              <label className={clasesBoton('claro')}>
+              <label className={clasesBoton('secundario')}>
                 <ImagePlus aria-hidden /> {p.imagen ? 'Cambiar imagen' : 'Tomar foto o elegir imagen'}
                 <input
                   type="file"
@@ -218,7 +219,7 @@ function Formulario({
               <span />
             )}
             <Boton
-              variante="oscuro"
+              variante="primario"
               tamano="grande"
               onClick={guardarProducto}
               disabled={!editaMenu && !editaPrecio}

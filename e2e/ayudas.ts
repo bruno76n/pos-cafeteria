@@ -54,7 +54,7 @@ export async function esperarSubida(page: Page) {
 export async function irAVentaConCajaAbierta(page: Page, fondo = '500') {
   await page
     .getByRole('navigation', { name: 'Secciones' })
-    .getByRole('link', { name: 'Venta', exact: true })
+    .getByRole('link', { name: 'Orden', exact: true })
     .click();
   const abrir = page.getByRole('button', { name: 'Abrir caja' });
   const catalogo = page.getByRole('tablist', { name: 'Categorías' });
@@ -221,7 +221,7 @@ export async function simularBluetooth(page: Page) {
 
 /** Configuración › Impresora: Bluetooth (simulado) conectada; por defecto, con impresión automática. */
 export async function conectarBluetooth(page: Page, { automatica = true } = {}) {
-  await page.getByRole('link', { name: 'Configuración' }).click();
+  await page.getByRole('link', { name: 'Ajustes' }).click();
   await page.getByRole('link', { name: 'Impresora' }).click();
   await page.getByRole('button', { name: 'Bluetooth', exact: true }).click();
   await page.getByRole('button', { name: 'Buscar impresora' }).click();

@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Boton } from '@/componentes/Boton';
 import { Campo } from '@/componentes/Campo';
-import { Segmentos } from '@/componentes/Segmentos';
+import { Switch } from '@/componentes/Switch';
 import { useDispositivos, useMeta } from '@/datos/consultas';
 import { configurarDispositivo } from '@/datos/escrituras';
 import { prefijoEnUso } from '@/dominio/folios';
@@ -50,7 +50,8 @@ export function FormularioDispositivo({
         onChange={(e) => setNombre(e.target.value)}
         maxLength={40}
       />
-      <Segmentos
+      <Switch
+        etiquetaVisible
         etiqueta="Tipo"
         valor={tipo}
         alCambiar={setTipo}
@@ -101,7 +102,7 @@ export function FormularioDispositivo({
           {error}
         </p>
       )}
-      <Boton type="submit" variante="oscuro" tamano="grande" disabled={guardando}>
+      <Boton type="submit" variante="primario" tamano="grande" disabled={guardando}>
         {textoGuardar}
       </Boton>
     </form>

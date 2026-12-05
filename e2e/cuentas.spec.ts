@@ -33,7 +33,7 @@ const irA = async (page: Page, seccion: string, pestana?: string) => {
 };
 
 async function activarImpresionAutomatica(page: Page) {
-  await irA(page, 'Configuración', 'Impresora');
+  await irA(page, 'Ajustes', 'Impresora');
   const automatica = page.getByRole('switch', { name: 'Imprimir automáticamente' });
   await automatica.click();
   await expect(automatica).toHaveAttribute('aria-checked', 'true');
@@ -246,7 +246,7 @@ test('cerrar caja con cuentas abiertas avisa, deja cerrar y la cuenta se cobra e
   await expect(enviado(page)).toContainText('Comanda 1');
 
   // Inicio cuenta las abiertas.
-  await irA(page, 'Inicio');
+  await irA(page, 'Resumen');
   await expect(page.getByRole('link', { name: '1 cuenta abierta' }).last()).toBeVisible();
 
   // Caja avisa cuáles son pero deja cerrar.
@@ -326,7 +326,7 @@ test('cobrar desde otra tablet y doble cobro rechazado con un mensaje claro', as
   await expect(a.getByText('No hay cuentas abiertas.')).toBeVisible({ timeout: 30_000 });
 
   // Doble cobro: las dos tablets cobran sin conexión la misma cuenta.
-  await irA(a, 'Venta');
+  await irA(a, 'Orden');
   await a.getByRole('tab', { name: 'Postres' }).click();
   await brownie(a).click();
   await panelVenta(a).getByPlaceholder('Nombre del cliente').fill('Pepe');

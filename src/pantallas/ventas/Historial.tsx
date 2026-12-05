@@ -21,16 +21,16 @@ import {
 import { ESTADOS_VENTA, METODOS_PAGO } from '@/dominio/esquemas';
 import type { EstadoVenta } from '@/dominio/tipos';
 
-export const TONO_ESTADO: Record<EstadoVenta, 'neutro' | 'faltante' | 'ambar'> = {
+export const TONO_ESTADO: Record<EstadoVenta, 'neutro' | 'error' | 'aviso'> = {
   pagada: 'neutro',
-  cancelada: 'faltante',
-  devuelta_parcial: 'ambar',
-  devuelta: 'ambar',
+  cancelada: 'error',
+  devuelta_parcial: 'aviso',
+  devuelta: 'aviso',
 };
 
 export function InsigniaPorSubir() {
   return (
-    <Insignia tono="ambar">
+    <Insignia tono="aviso">
       <CloudUpload aria-hidden size={14} /> Por subir
     </Insignia>
   );
@@ -109,7 +109,7 @@ export function Historial() {
               : 'No hay ventas con estos filtros.'}
           </p>
           {rango.tipo === 'hoy' && (
-            <Link to="/venta" className={clasesBoton('oscuro', 'grande')}>
+            <Link to="/venta" className={clasesBoton('primario', 'grande')}>
               Nueva venta
             </Link>
           )}

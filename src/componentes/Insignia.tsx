@@ -1,17 +1,21 @@
 import type { ReactNode } from 'react';
 
-const TONOS = {
-  neutro: 'bg-fondo text-secundario border-borde',
-  ambar: 'bg-aviso-fondo text-aviso border-aviso/20',
-  faltante: 'bg-error/10 text-error border-error/20',
-  cafeto: 'bg-pantano/10 text-pantano border-pantano/20',
+export type TonoInsignia = 'neutro' | 'exito' | 'aviso' | 'error';
+
+const TONOS: Record<TonoInsignia, string> = {
+  neutro: 'bg-pista text-secundario',
+  exito: 'bg-exito/10 text-exito',
+  aviso: 'bg-aviso-fondo text-aviso',
+  error: 'bg-error/10 text-error',
 };
 
-export function Insignia({ tono = 'neutro', children }: { tono?: keyof typeof TONOS; children: ReactNode }) {
+/** Insignia de estado: punto y texto del mismo tono. */
+export function Insignia({ tono = 'neutro', children }: { tono?: TonoInsignia; children: ReactNode }) {
   return (
     <span
-      className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-etiqueta font-semibold ${TONOS[tono]}`}
+      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-etiqueta font-bold whitespace-nowrap ${TONOS[tono]}`}
     >
+      <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-current" />
       {children}
     </span>
   );

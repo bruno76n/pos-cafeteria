@@ -3,7 +3,7 @@ import { Boton } from '@/componentes/Boton';
 import { Campo } from '@/componentes/Campo';
 import { CampoDinero } from '@/componentes/CampoDinero';
 import { Hoja } from '@/componentes/Hoja';
-import { Segmentos } from '@/componentes/Segmentos';
+import { Switch } from '@/componentes/Switch';
 import { useConfig } from '@/datos/consultas';
 import { registrarMovimiento } from '@/datos/escrituras';
 import type { Movimiento, Turno } from '@/dominio/tipos';
@@ -63,7 +63,7 @@ export function DialogoMovimiento({
       alCerrar={alCerrar}
       pie={
         <div className="flex justify-end">
-          <Boton variante="oscuro" tamano="grande" onClick={guardar}>
+          <Boton variante="primario" tamano="grande" onClick={guardar}>
             {TITULOS[tipo]}
           </Boton>
         </div>
@@ -71,7 +71,8 @@ export function DialogoMovimiento({
     >
       <div className="flex flex-col gap-4">
         {tipo === 'gasto' && categorias.length > 0 && (
-          <Segmentos
+          <Switch
+            etiquetaVisible
             etiqueta="Categoría"
             valor={categoria}
             alCambiar={setCategoria}

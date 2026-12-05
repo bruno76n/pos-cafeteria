@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Campo } from '@/componentes/Campo';
 import { Interruptor } from '@/componentes/Interruptor';
 import { Pantalla } from '@/componentes/Pantalla';
-import { Segmentos } from '@/componentes/Segmentos';
+import { Switch } from '@/componentes/Switch';
 import type { ConfigGeneral } from '@/dominio/tipos';
 import { opcionesComanda, type OpcionesComanda } from '@/impresion/comanda';
 import { BotonGuardar } from './Guardar';
@@ -66,7 +66,8 @@ function Formulario({
         />
         {comanda.imprimir && (
           <>
-            <Segmentos
+            <Switch
+              etiquetaVisible
               etiqueta="Orden de impresión"
               valor={comanda.orden}
               alCambiar={(orden) => cambiarComanda({ orden })}
@@ -75,7 +76,8 @@ function Formulario({
                 { valor: 'cliente', texto: 'Cliente primero' },
               ]}
             />
-            <Segmentos
+            <Switch
+              etiquetaVisible
               etiqueta="Copias de la comanda"
               valor={String(comanda.copias) as '1' | '2' | '3'}
               alCambiar={(n) => cambiarComanda({ copias: Number(n) })}

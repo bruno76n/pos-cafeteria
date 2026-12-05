@@ -78,7 +78,7 @@ export function NuevaVenta() {
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-4 p-8 text-center">
         <p className="text-seccion font-semibold">Abre la caja para empezar a vender.</p>
-        <Boton variante="oscuro" tamano="grande" onClick={() => setAbriendo(true)}>
+        <Boton variante="primario" tamano="grande" onClick={() => setAbriendo(true)}>
           Abrir caja
         </Boton>
         {abriendo && (
@@ -96,7 +96,7 @@ export function NuevaVenta() {
         <p className="text-seccion font-semibold">Aún no hay productos.</p>
         {puede('crearProductos') && (
           <div className="flex flex-wrap justify-center gap-2">
-            <Link to="/menu/productos/nuevo" className={clasesBoton('oscuro', 'grande')}>
+            <Link to="/menu/productos/nuevo" className={clasesBoton('primario', 'grande')}>
               Agregar producto
             </Link>
             <Boton tamano="grande" onClick={() => void cargarMenuDeEjemplo()}>
@@ -192,7 +192,7 @@ export function NuevaVenta() {
           Ver venta ({cantidadDeProductos(carrito) + enviadas.reduce((n, l) => n + l.cantidad, 0)})
         </Boton>
         <Boton
-          variante="oscuro"
+          variante="primario"
           tamano="grande"
           disabled={carrito.lineas.length === 0 || enviando}
           onClick={() => void acciones.enviarACocina()}
@@ -219,7 +219,7 @@ export function NuevaVenta() {
           titulo={`¿Marcar ${disponibilidad.nombre} como ${disponibilidad.disponible ? 'no disponible' : 'disponible'}?`}
           textoAccion={disponibilidad.disponible ? 'Marcar no disponible' : 'Marcar disponible'}
           textoCancelar="Volver"
-          variante="oscuro"
+          variante="primario"
           alCancelar={() => setDisponibilidad(null)}
           alConfirmar={async () => {
             const producto = disponibilidad;

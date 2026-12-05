@@ -13,7 +13,7 @@ import {
 async function venderEnEfectivo(page: Page, productos: string[]) {
   await page
     .getByRole('navigation', { name: 'Secciones' })
-    .getByRole('link', { name: 'Venta', exact: true })
+    .getByRole('link', { name: 'Orden', exact: true })
     .click();
   await page.getByRole('tab', { name: 'Postres' }).click();
   for (const p of productos) await page.getByRole('button', { name: new RegExp(`^${p}`) }).click();

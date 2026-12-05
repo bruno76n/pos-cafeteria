@@ -45,7 +45,7 @@ export function AvisosSync() {
           </p>
           {esAdmin && (
             <Boton
-              variante="claro"
+              variante="secundario"
               disabled={reintentando === 'sync'}
               onClick={() => reintentar('sync', () => motorSync.sincronizar({ forzar: true }))}
             >
@@ -67,7 +67,7 @@ export function AvisosSync() {
               <span className="text-etiqueta text-secundario">{e.motivo}</span>
             </p>
             <Boton
-              variante="claro"
+              variante="secundario"
               disabled={reintentando === e.id}
               onClick={() => reintentar(e.id, () => reintentarErrorSync(e.id))}
             >

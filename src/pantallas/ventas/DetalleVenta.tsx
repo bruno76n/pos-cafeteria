@@ -7,7 +7,7 @@ import { Campo } from '@/componentes/Campo';
 import { Hoja } from '@/componentes/Hoja';
 import { Insignia } from '@/componentes/Insignia';
 import { Pantalla } from '@/componentes/Pantalla';
-import { Segmentos } from '@/componentes/Segmentos';
+import { Switch } from '@/componentes/Switch';
 import {
   useConfig,
   useCuenta,
@@ -42,7 +42,7 @@ import {
   opcionesComanda,
   trabajosDePedido,
 } from '@/impresion/comanda';
-import { VistaTicket } from '@/impresion/html';
+import { VistaTicket } from '@/componentes/VistaTicket';
 import { ticketATexto, ticketDeVenta } from '@/impresion/ticket';
 import { useImpresora } from '@/impresion/usarImpresora';
 import { InsigniaPorSubir, TONO_ESTADO } from './Historial';
@@ -158,7 +158,7 @@ function DialogoDevolucion({
             Reembolso:{' '}
             <span className="cifras font-bold">{formatearDinero(reembolso.ok ? reembolso.monto : 0)}</span>
           </p>
-          <Boton variante="oscuro" tamano="grande" onClick={devolver} disabled={!reembolso.ok}>
+          <Boton variante="primario" tamano="grande" onClick={devolver} disabled={!reembolso.ok}>
             Devolver
           </Boton>
         </div>
@@ -207,7 +207,8 @@ function DialogoDevolucion({
             );
           })}
         </ul>
-        <Segmentos
+        <Switch
+          etiquetaVisible
           etiqueta="Reembolso en"
           valor={metodo}
           alCambiar={setMetodo}
@@ -280,7 +281,7 @@ export function DetalleVenta() {
     <Pantalla
       titulo={`Venta ${venta.folio}`}
       acciones={
-        <Link to="/ventas" className={clasesBoton('claro')}>
+        <Link to="/ventas" className={clasesBoton('secundario')}>
           <ArrowLeft aria-hidden /> Historial
         </Link>
       }
@@ -352,7 +353,7 @@ export function DetalleVenta() {
               className="flex flex-wrap items-center gap-3 rounded-boton border border-aviso/30 bg-aviso-fondo p-3"
             >
               <p className="flex-1">Esta venta ya se mandó a cocina. Avisa en barra que no la preparen.</p>
-              <Boton variante="oscuro" disabled={imprimiendo} onClick={imprimirComanda}>
+              <Boton variante="primario" disabled={imprimiendo} onClick={imprimirComanda}>
                 <ChefHat aria-hidden /> Imprimir aviso a cocina
               </Boton>
             </div>
@@ -365,7 +366,10 @@ export function DetalleVenta() {
             </p>
           )}
           {devoluciones.length > 0 && (
-            <section className="rounded-panel border border-borde bg-superficie p-4" aria-label="Devoluciones">
+            <section
+              className="rounded-panel border border-borde bg-superficie p-4"
+              aria-label="Devoluciones"
+            >
               <h2 className="mb-2 text-seccion font-semibold">Devoluciones</h2>
               <ul className="flex flex-col gap-2">
                 {devoluciones.map((d) => (

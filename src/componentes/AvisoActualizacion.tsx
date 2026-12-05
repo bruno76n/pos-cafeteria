@@ -19,7 +19,7 @@ export function AvisoActualizacion() {
       className="fixed right-4 bottom-4 z-50 flex items-center gap-3 rounded-panel bg-tinta px-4 py-3 text-superficie shadow-xl portrait:bottom-24"
     >
       <span>Hay una versión nueva.</span>
-      <Boton variante="claro" onClick={() => void updateServiceWorker(true)}>
+      <Boton variante="secundario" onClick={() => void updateServiceWorker(true)}>
         Actualizar
       </Boton>
     </div>

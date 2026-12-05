@@ -64,7 +64,7 @@ export function Acceso() {
             {error}
           </p>
         )}
-        <Boton type="submit" variante="oscuro" tamano="grande" disabled={enviando}>
+        <Boton type="submit" variante="primario" tamano="grande" disabled={enviando}>
           {enviando ? 'Entrando…' : 'Entrar'}
         </Boton>
       </form>

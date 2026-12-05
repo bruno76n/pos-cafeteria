@@ -26,7 +26,7 @@ export function FormularioAbrirCaja({ alAbrir }: { alAbrir?: () => void }) {
   return (
     <form onSubmit={abrir} className="flex w-full max-w-sm flex-col gap-4">
       <CampoDinero etiqueta="Fondo inicial" valor={fondo} alCambiar={setFondo} error={error} />
-      <Boton type="submit" variante="oscuro" tamano="grande">
+      <Boton type="submit" variante="primario" tamano="grande">
         Abrir caja
       </Boton>
     </form>

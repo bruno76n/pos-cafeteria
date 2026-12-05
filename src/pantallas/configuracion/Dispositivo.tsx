@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Insignia } from '@/componentes/Insignia';
 import { Interruptor } from '@/componentes/Interruptor';
 import { Pantalla } from '@/componentes/Pantalla';
-import { Segmentos } from '@/componentes/Segmentos';
+import { Switch } from '@/componentes/Switch';
 import { guardarMeta } from '@/datos/bd';
 import { useDispositivoActual, useDispositivos, useMeta } from '@/datos/consultas';
 import { guardar } from '@/datos/escrituras';
@@ -40,7 +40,7 @@ function OtrosDispositivos({ miId }: { miId: string }) {
                 {d.tipo === 'caja' ? `Folios ${d.prefijo}-…, último ${d.ultimoFolio}` : 'Solo consulta'}
               </span>
             </span>
-            {!d.activo && <Insignia tono="ambar">Desactivada</Insignia>}
+            {!d.activo && <Insignia tono="aviso">Desactivada</Insignia>}
             <span className="flex items-center gap-2 text-etiqueta text-secundario">
               Activa
               <Interruptor
@@ -87,7 +87,8 @@ export function ConfigDispositivo() {
         className="flex flex-col gap-3 rounded-panel border border-borde bg-superficie p-5"
         aria-label="Bloqueo automático"
       >
-        <Segmentos
+        <Switch
+          etiquetaVisible
           etiqueta="Bloqueo automático por inactividad"
           valor={String(bloqueo ?? 0) as (typeof MINUTOS)[number]}
           alCambiar={(m) => void guardarMeta('bloqueoMinutos', Number(m))}
@@ -95,7 +96,8 @@ export function ConfigDispositivo() {
         />
       </section>
       <section className="rounded-panel border border-borde bg-superficie p-5" aria-label="Tema">
-        <Segmentos
+        <Switch
+          etiquetaVisible
           etiqueta="Tema"
           valor={tema ?? 'claro'}
           alCambiar={(t) => void guardarMeta('tema', t)}

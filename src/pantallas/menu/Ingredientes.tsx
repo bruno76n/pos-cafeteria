@@ -31,7 +31,7 @@ function FormularioIngrediente({ inicial, alCerrar }: { inicial: SinFecha; alCer
       pie={
         <div className="flex justify-end">
           <Boton
-            variante="oscuro"
+            variante="primario"
             tamano="grande"
             onClick={async () => {
               if (!nombre.trim()) return setError('Escribe el nombre.');
@@ -142,7 +142,7 @@ export function Ingredientes() {
             placeholder="Dulces, Salados…"
             onChange={(e) => setGrupo(e.target.value)}
           />
-          <Boton type="submit" variante="oscuro" disabled={!nombre.trim()}>
+          <Boton type="submit" variante="primario" disabled={!nombre.trim()}>
             <Plus aria-hidden /> Agregar
           </Boton>
         </form>

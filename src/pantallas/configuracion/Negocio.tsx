@@ -41,7 +41,7 @@ function Formulario({
         />
         <div className="flex flex-wrap items-center gap-3">
           {negocio.logo && <img src={negocio.logo} alt="Logo" className="h-16 max-w-40 object-contain" />}
-          <label className={clasesBoton('claro')}>
+          <label className={clasesBoton('secundario')}>
             <ImagePlus aria-hidden /> {negocio.logo ? 'Cambiar logo' : 'Agregar logo'}
             <input
               type="file"

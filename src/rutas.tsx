@@ -3,7 +3,6 @@ import { createBrowserRouter, Navigate, Outlet, useLocation } from 'react-router
 import { Boton } from '@/componentes/Boton';
 import { Cargando } from '@/componentes/Cargando';
 import { Pestanas, type Pestana } from '@/componentes/Pestanas';
-import { Shell } from '@/componentes/Shell';
 import { SinAcceso } from '@/componentes/SinAcceso';
 import { useBaseBloqueada, useConfig, useDispositivoActual, useMeta } from '@/datos/consultas';
 import { useEstadoSync } from '@/datos/estadoSync';
@@ -40,6 +39,7 @@ import { Devoluciones } from '@/pantallas/ventas/Devoluciones';
 import { TicketPublico } from '@/pantallas/ticket/TicketPublico';
 import { Historial } from '@/pantallas/ventas/Historial';
 import { seccion, type IdSeccion } from '@/secciones';
+import { Marco } from './Marco';
 
 type EstadoAcceso =
   'cargando' | 'acceso' | 'descargando' | 'dispositivo' | 'bienvenida' | 'bloqueo' | 'listo';
@@ -84,7 +84,7 @@ function Esperando() {
       <p className="max-w-sm text-secundario">
         Cierra las otras pestañas o ventanas de la app (incluida la app instalada) y vuelve a abrir esta.
       </p>
-      <Boton variante="oscuro" onClick={() => location.reload()}>
+      <Boton variante="primario" onClick={() => location.reload()}>
         Recargar
       </Boton>
     </Cargando>
@@ -98,7 +98,7 @@ function Descargando() {
       {error && (
         <>
           <p className="text-error">{error}</p>
-          <Boton variante="oscuro" onClick={() => void motorSync.sincronizar({ forzar: true })}>
+          <Boton variante="primario" onClick={() => void motorSync.sincronizar({ forzar: true })}>
             Reintentar
           </Boton>
         </>
@@ -150,6 +150,15 @@ function ConPestanas({ pestanas }: { pestanas: Pestana[] }) {
 export const router = createBrowserRouter([
   // Ticket digital público (QR): no pide sesión.
   { path: '/t/:id', element: <TicketPublico /> },
+  // Muestrario de componentes (solo en desarrollo; no entra al build de producción).
+  ...(import.meta.env.DEV
+    ? [
+        {
+          path: '/componentes',
+          lazy: async () => ({ Component: (await import('@/componentes/muestrario/Muestrario')).Muestrario }),
+        },
+      ]
+    : []),
   {
     element: <Guardian />,
     children: [
@@ -158,7 +167,7 @@ export const router = createBrowserRouter([
       { path: '/bienvenida', element: <Bienvenida /> },
       { path: '/bloqueo', element: <Bloqueo /> },
       {
-        element: <Shell />,
+        element: <Marco />,
         children: [
           { index: true, element: <Navigate to="/inicio" replace /> },
           { path: 'inicio', element: <Inicio /> },

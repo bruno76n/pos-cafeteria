@@ -165,9 +165,7 @@ function tablaDe(pestana: Exclude<Pestana, 'resumen'>, r: Reporte, orden: 'impor
               `${t.abiertoPor.nombre} / ${t.cerradoPor?.nombre ?? ''}`,
               formatearDinero(t.resumen?.totalVendido ?? 0),
               <span
-                className={
-                  dif.tono === 'faltante' ? 'text-error' : dif.tono === 'cafeto' ? 'text-pantano' : ''
-                }
+                className={dif.tono === 'error' ? 'text-error' : dif.tono === 'exito' ? 'text-pantano' : ''}
               >
                 {dif.texto}
               </span>,

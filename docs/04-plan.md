@@ -205,8 +205,8 @@ Interfaz nueva con la dirección B de `docs/diseno/direccion-b.html` (solo la B)
 
 - [x] 21.0a Análisis en `docs/diseno/analisis-b.md` (< 80 líneas): tokens exactos de B, reglas de composición, inventario de componentes y cómo se aplica B fuera de Orden. → Archivo escrito.
 - [x] 21.0b Tokens de B en `src/estilos/global.css` (fondo, superficies, bordes, textos, verde pantano, ámbar), paleta por grupo (fondo/texto) que el grupo del menú guarda y sus productos heredan (también en Favoritos), Plus Jakarta Sans autoalojada 400–800 con cifras tabulares, radios 12/16/18. → typecheck, lint, test y e2e.
-- [ ] 21.0c Componentes compartidos en `src/componentes/` con pruebas (Shell, PestanaCuenta, BloqueColor, Panel, Boton, Switch, Tabla, Fila, Interruptor, Insignia, TecladoNumerico, Campo, VistaTicket, CuentaPanel), solo props y sin `src/datos/`; página `/componentes` solo en desarrollo. → Pruebas pasan.
-- [ ] 21.0d Shell aplicado a toda la app (riel de 84 px y barra de 64 px), todas las rutas funcionando con su aspecto viejo. Commit "fase 21.0: base visual B". → typecheck, lint, test y e2e.
+- [x] 21.0c Componentes compartidos en `src/componentes/` con pruebas (Shell, PestanaCuenta, BloqueColor, Panel, Boton, Switch, Tabla, Fila, Interruptor, Insignia, TecladoNumerico, Campo, VistaTicket, CuentaPanel), solo props y sin `src/datos/`; página `/componentes` solo en desarrollo. → Pruebas pasan.
+- [x] 21.0d Shell aplicado a toda la app (riel de 84 px y barra de 64 px), todas las rutas funcionando con su aspecto viejo. Commit "fase 21.0: base visual B". → typecheck, lint, test y e2e.
 - [ ] 21.0e Reparto en `docs/diseno/reparto.md`: una fila por agente con pantallas, carpetas permitidas, archivos prohibidos y criterios de aceptación; ningún archivo en dos agentes. → Archivo escrito.
 - [ ] 21.1 Ocho subagentes en paralelo, cada uno en su worktree y rama `rediseno/<área>` desde el commit de 21.0. → Ocho reportes recibidos.
 - [ ] 21.2.1 Integrar 1 (Orden y Opciones de producto). → Todo en verde.

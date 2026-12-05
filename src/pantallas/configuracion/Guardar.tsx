@@ -15,7 +15,7 @@ export function BotonGuardar({ alGuardar }: { alGuardar: () => Promise<string | 
         </p>
       )}
       <Boton
-        variante="oscuro"
+        variante="primario"
         tamano="grande"
         onClick={async () => {
           const error = await alGuardar();

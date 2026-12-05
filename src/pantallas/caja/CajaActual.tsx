@@ -3,7 +3,7 @@ import { Boton } from '@/componentes/Boton';
 import { clasesEntrada } from '@/componentes/Campo';
 import { CampoDinero } from '@/componentes/CampoDinero';
 import { Pantalla } from '@/componentes/Pantalla';
-import { Segmentos } from '@/componentes/Segmentos';
+import { Switch } from '@/componentes/Switch';
 import { TablaCifras } from '@/componentes/TablaCifras';
 import {
   useCuentasAbiertas,
@@ -100,7 +100,8 @@ function CajaAbierta({ turno, alCerrar }: { turno: Turno; alCerrar: (cerrado: Tu
           <h2 className="text-seccion font-semibold">Cerrar caja · Contar efectivo</h2>
           {puedeCerrar ? (
             <>
-              <Segmentos
+              <Switch
+                etiquetaVisible
                 etiqueta="Cómo contar"
                 valor={modo}
                 alCambiar={setModo}
@@ -124,7 +125,7 @@ function CajaAbierta({ turno, alCerrar }: { turno: Turno; alCerrar: (cerrado: Tu
             <div className="flex flex-col items-start gap-3">
               <p className="text-secundario">Tu usuario no puede cerrar caja.</p>
               <Boton
-                variante="oscuro"
+                variante="primario"
                 onClick={async () => setAutorizado(Boolean(await autorizar('cerrarCaja')))}
               >
                 Pedir autorización para cerrar caja
@@ -158,9 +159,9 @@ function CajaAbierta({ turno, alCerrar }: { turno: Turno; alCerrar: (cerrado: Tu
                 className={`cifras py-1 text-center text-[36px] leading-none font-extrabold ${
                   !yaContado
                     ? 'text-secundario'
-                    : diferencia.tono === 'faltante'
+                    : diferencia.tono === 'error'
                       ? 'text-error'
-                      : diferencia.tono === 'cafeto'
+                      : diferencia.tono === 'exito'
                         ? 'text-pantano'
                         : ''
                 }`}
@@ -181,7 +182,7 @@ function CajaAbierta({ turno, alCerrar }: { turno: Turno; alCerrar: (cerrado: Tu
                   Hay {porSubir} {porSubir === 1 ? 'venta' : 'ventas'} por subir; se subirán solas.
                 </p>
               )}
-              <Boton variante="oscuro" tamano="grande" disabled={!yaContado || guardando} onClick={cerrar}>
+              <Boton variante="primario" tamano="grande" disabled={!yaContado || guardando} onClick={cerrar}>
                 Cerrar caja
               </Boton>
             </>

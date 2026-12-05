@@ -5,7 +5,7 @@ import { Campo } from '@/componentes/Campo';
 import { CampoDinero } from '@/componentes/CampoDinero';
 import { Casilla } from '@/componentes/Casilla';
 import { Interruptor } from '@/componentes/Interruptor';
-import { Segmentos } from '@/componentes/Segmentos';
+import { Switch } from '@/componentes/Switch';
 import type { Armado, Ingrediente, Producto } from '@/dominio/tipos';
 
 const ARMADO_NUEVO: Armado = { incluidos: 0, precioExtra: 0, min: 1, max: null, permitidos: null };
@@ -131,7 +131,8 @@ export function ArmadoProducto({
         </p>
       ) : (
         <>
-          <Segmentos
+          <Switch
+            etiquetaVisible
             etiqueta="Ingredientes permitidos"
             valor={armado.permitidos === null ? 'todos' : 'eleccion'}
             alCambiar={(v) => editaMenu && cambiar({ permitidos: v === 'todos' ? null : [] })}
@@ -143,7 +144,8 @@ export function ArmadoProducto({
           {armado.permitidos !== null && (
             <div className="flex flex-col gap-3 rounded-boton border border-borde p-3">
               {grupos.length > 1 && (
-                <Segmentos
+                <Switch
+                  etiquetaVisible
                   etiqueta="Grupo"
                   valor={filtro}
                   alCambiar={setFiltro}

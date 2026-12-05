@@ -46,7 +46,7 @@ export function DialogoNuevaCuenta({
           error={error}
           onChange={(e) => setNombre(e.target.value)}
         />
-        <Boton type="submit" variante="oscuro" tamano="grande" disabled={abriendo}>
+        <Boton type="submit" variante="primario" tamano="grande" disabled={abriendo}>
           Abrir cuenta
         </Boton>
       </form>

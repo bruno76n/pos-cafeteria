@@ -30,7 +30,7 @@ for (const t of TAMANOS) {
       .getByRole('button', { name: /^Agregar/ })
       .click();
     expect(await sinDesborde(page)).toBe(true);
-    for (const ruta of ['Inicio', 'Ventas', 'Caja']) {
+    for (const ruta of ['Resumen', 'Ventas', 'Caja']) {
       await page
         .getByRole('navigation', { name: 'Secciones' })
         .filter({ visible: true })

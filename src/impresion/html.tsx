@@ -7,7 +7,7 @@ const escapar = (t: string) =>
   t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /** Estilos del ticket: monoespaciado, `columnas` caracteres de ancho. */
-function estilosTicket(doc: TicketDocumento, selector = '.ticket') {
+export function estilosTicket(doc: TicketDocumento, selector = '.ticket') {
   return `
 ${selector} { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; width: ${doc.columnas}ch;
   line-height: 1.25; color: #000; background: #fff; }
@@ -51,24 +51,3 @@ ${estilosTicket(doc)}
 }
 
 /** Vista previa del ticket en pantalla. */
-export function VistaTicket({
-  doc,
-  className = '',
-  etiqueta = 'Vista previa del ticket',
-}: {
-  doc: TicketDocumento;
-  className?: string;
-  etiqueta?: string;
-}) {
-  return (
-    <div className={`overflow-x-auto rounded-boton border border-borde bg-white p-4 shadow-sm ${className}`}>
-      <style>{estilosTicket(doc, '.vista-ticket')}</style>
-      <div
-        className="vista-ticket mx-auto text-[13px]"
-        role="document"
-        aria-label={etiqueta}
-        dangerouslySetInnerHTML={{ __html: ticketAHTML(doc) }}
-      />
-    </div>
-  );
-}

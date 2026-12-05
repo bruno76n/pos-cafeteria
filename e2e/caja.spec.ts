@@ -11,7 +11,7 @@ import {
 test('sin caja abierta no se vende; al abrirla el turno llega a la base', async ({ page, request }) => {
   await prepararDispositivo(page, 'C');
   await entrarCon(page, PIN.cajero);
-  await page.getByRole('link', { name: 'Venta', exact: true }).click();
+  await page.getByRole('link', { name: 'Orden', exact: true }).click();
   await expect(page.getByText('Abre la caja para empezar a vender.')).toBeVisible();
   await page.getByRole('button', { name: 'Abrir caja' }).click();
   await page.getByLabel('Fondo inicial').fill('500');

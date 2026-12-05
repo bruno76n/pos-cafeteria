@@ -48,7 +48,7 @@ test('al cobrar salen comanda y ticket como dos trabajos, en el orden configurad
   const trabajos = await capturarTrabajos(page);
   await prepararDispositivo(page, 'C', 'Caja cocina');
   await entrarCon(page, PIN.dueno);
-  await irA(page, 'Configuración', 'Impresora');
+  await irA(page, 'Ajustes', 'Impresora');
   const alCobrar = page.getByRole('switch', { name: 'Imprimir automáticamente' });
   await alCobrar.click();
   await expect(alCobrar).toHaveAttribute('aria-checked', 'true');
@@ -67,7 +67,7 @@ test('al cobrar salen comanda y ticket como dos trabajos, en el orden configurad
   expect(ticket).toContain('Crepa dulce Chica');
 
   // Cliente primero, con la vista previa de la comanda en Configuración › Ticket.
-  await irA(page, 'Configuración', 'Ticket');
+  await irA(page, 'Ajustes', 'Ticket');
   await expect(page.getByRole('document', { name: 'Vista previa de la comanda' })).toContainText('COCINA');
   await page.getByRole('button', { name: 'Cliente primero' }).click();
   await page.getByRole('button', { name: 'Guardar cambios' }).click();

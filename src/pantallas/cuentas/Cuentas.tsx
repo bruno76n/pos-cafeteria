@@ -35,7 +35,7 @@ export function Cuentas() {
     <Pantalla
       titulo={cuentas.length > 0 ? `Cuentas abiertas (${cuentas.length})` : 'Cuentas abiertas'}
       acciones={
-        <Boton variante="oscuro" tamano="grande" disabled={!turno} onClick={() => setAbriendo(true)}>
+        <Boton variante="primario" tamano="grande" disabled={!turno} onClick={() => setAbriendo(true)}>
           <Plus aria-hidden /> Nueva cuenta
         </Boton>
       }

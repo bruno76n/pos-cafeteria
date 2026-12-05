@@ -46,7 +46,7 @@ export function Cortes() {
                       {formatearDinero(t.resumen?.totalVendido ?? 0)}
                     </td>
                     <td
-                      className={`cifras px-4 text-right font-semibold ${dif.tono === 'faltante' ? 'text-error' : dif.tono === 'cafeto' ? 'text-pantano' : ''}`}
+                      className={`cifras px-4 text-right font-semibold ${dif.tono === 'error' ? 'text-error' : dif.tono === 'exito' ? 'text-pantano' : ''}`}
                     >
                       {dif.texto}
                     </td>

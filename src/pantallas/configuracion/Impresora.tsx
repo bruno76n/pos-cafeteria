@@ -4,7 +4,7 @@ import { Boton } from '@/componentes/Boton';
 import { Insignia } from '@/componentes/Insignia';
 import { Interruptor } from '@/componentes/Interruptor';
 import { Pantalla } from '@/componentes/Pantalla';
-import { Segmentos } from '@/componentes/Segmentos';
+import { Switch } from '@/componentes/Switch';
 import { useConfig } from '@/datos/consultas';
 import { cambiarConfigImpresora, useConfigImpresora } from '@/datos/impresora';
 import {
@@ -30,10 +30,10 @@ const NOMBRE_TIPO: Record<TipoImpresora, string> = {
   sistema: 'Sistema',
 };
 
-const INSIGNIA_ESTADO: Record<EstadoConexion, { tono: 'cafeto' | 'neutro' | 'ambar'; texto: string }> = {
-  conectada: { tono: 'cafeto', texto: 'Conectada' },
+const INSIGNIA_ESTADO: Record<EstadoConexion, { tono: 'exito' | 'neutro' | 'aviso'; texto: string }> = {
+  conectada: { tono: 'exito', texto: 'Conectada' },
   desconectada: { tono: 'neutro', texto: 'Desconectada' },
-  buscando: { tono: 'ambar', texto: 'Buscando' },
+  buscando: { tono: 'aviso', texto: 'Buscando' },
 };
 
 const numeros = (desde: number, hasta: number) =>
@@ -108,7 +108,7 @@ function PanelBluetooth({ config, alAvisar }: { config: Config; alAvisar: (a: Av
         )}
       </div>
       <div className="flex flex-wrap gap-2">
-        <Boton variante="oscuro" disabled={estado === 'buscando'} onClick={buscar}>
+        <Boton variante="primario" disabled={estado === 'buscando'} onClick={buscar}>
           <Search aria-hidden /> Buscar impresora
         </Boton>
         {config.dispositivo && estado !== 'conectada' && (
@@ -169,7 +169,8 @@ export function ConfigImpresora() {
         Se guarda solo en esta tablet. Cada tablet puede tener su propia impresora.
       </p>
       <Tarjeta titulo="Conexión">
-        <Segmentos
+        <Switch
+          etiquetaVisible
           etiqueta="Tipo de conexión"
           valor={tipo}
           alCambiar={(t) => {
@@ -196,7 +197,8 @@ export function ConfigImpresora() {
       </Tarjeta>
 
       <Tarjeta titulo="Papel">
-        <Segmentos
+        <Switch
+          etiquetaVisible
           etiqueta="Ancho de papel"
           valor={String(config.ancho) as '58' | '80'}
           alCambiar={(a) => cambiar({ ancho: a === '80' ? 80 : 58 })}
@@ -210,7 +212,8 @@ export function ConfigImpresora() {
       <Tarjeta titulo="Opciones">
         {esEscPos && (
           <>
-            <Segmentos
+            <Switch
+              etiquetaVisible
               etiqueta="Densidad (qué tan oscuro imprime)"
               valor={config.densidad}
               alCambiar={(densidad: Densidad) => cambiar({ densidad })}
@@ -223,7 +226,8 @@ export function ConfigImpresora() {
             <p className="-mt-2 text-etiqueta text-secundario">
               Si la impresión sale igual o con signos raros, déjala en Normal.
             </p>
-            <Segmentos
+            <Switch
+              etiquetaVisible
               etiqueta="Líneas de avance al final"
               valor={String(config.avance)}
               alCambiar={(n) => cambiar({ avance: Number(n) })}
@@ -235,7 +239,8 @@ export function ConfigImpresora() {
               activo={config.cortar}
               alCambiar={(cortar) => cambiar({ cortar })}
             />
-            <Segmentos
+            <Switch
+              etiquetaVisible
               etiqueta="Copias"
               valor={String(config.copias)}
               alCambiar={(n) => cambiar({ copias: Number(n) })}
@@ -253,7 +258,12 @@ export function ConfigImpresora() {
 
       <div className="flex flex-col gap-2">
         <div>
-          <Boton variante="oscuro" tamano="grande" disabled={!configNegocio || imprimiendo} onClick={prueba}>
+          <Boton
+            variante="primario"
+            tamano="grande"
+            disabled={!configNegocio || imprimiendo}
+            onClick={prueba}
+          >
             <Printer aria-hidden /> {fallo ? 'Reintentar' : 'Imprimir prueba'}
           </Boton>
         </div>

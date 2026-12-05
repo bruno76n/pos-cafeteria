@@ -103,7 +103,7 @@ function DialogoNota({ linea, alCerrar }: { linea: LineaCarrito; alCerrar: () =>
       alCerrar={alCerrar}
       pie={
         <div className="flex justify-end">
-          <Boton variante="oscuro" tamano="grande" onClick={guardar}>
+          <Boton variante="primario" tamano="grande" onClick={guardar}>
             Guardar nota
           </Boton>
         </div>
@@ -284,7 +284,7 @@ export function PanelVenta({
 
       <div className="flex flex-col gap-2 p-4">
         {aviso}
-        <Boton variante="oscuro" tamano="grande" disabled={vacio || enviando} onClick={alEnviar}>
+        <Boton variante="primario" tamano="grande" disabled={vacio || enviando} onClick={alEnviar}>
           <ChefHat aria-hidden /> Enviar a cocina{productos > 0 && ` (${productos})`}
         </Boton>
         <button

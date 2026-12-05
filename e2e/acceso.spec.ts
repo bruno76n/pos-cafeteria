@@ -47,16 +47,16 @@ test('cambio de usuario: el cajero no ve Reportes ni Configuración', async ({ p
   await entrarCon(page, PIN.dueno);
   const secciones = page.getByRole('navigation', { name: 'Secciones' });
   await expect(secciones.getByRole('link', { name: 'Reportes' })).toBeVisible();
-  await expect(secciones.getByRole('link', { name: 'Configuración' })).toBeVisible();
+  await expect(secciones.getByRole('link', { name: 'Ajustes' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Dueño' }).click();
   await page.getByRole('menuitem', { name: 'Cambiar usuario' }).click();
   await entrarCon(page, PIN.cajero);
   await expect(page.getByRole('banner')).toContainText('Cajero');
-  await expect(secciones.getByRole('link', { name: 'Venta', exact: true })).toBeVisible();
+  await expect(secciones.getByRole('link', { name: 'Orden', exact: true })).toBeVisible();
   await expect(secciones.getByRole('link', { name: 'Caja' })).toBeVisible();
   await expect(secciones.getByRole('link', { name: 'Reportes' })).toHaveCount(0);
-  await expect(secciones.getByRole('link', { name: 'Configuración' })).toHaveCount(0);
+  await expect(secciones.getByRole('link', { name: 'Ajustes' })).toHaveCount(0);
   await expect(secciones.getByRole('link', { name: 'Usuarios' })).toHaveCount(0);
 
   await page.goto('/reportes');

@@ -152,7 +152,7 @@ export function CobroListo({
             )}
           </div>
           <Boton
-            variante="oscuro"
+            variante="primario"
             className="min-h-[84px]! text-seccion"
             disabled={!ticket || ocupada}
             onClick={() => ticket && void imprimir('ticket', trabajosDeCobro(ticket))}

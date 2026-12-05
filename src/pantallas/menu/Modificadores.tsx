@@ -8,7 +8,7 @@ import { Hoja } from '@/componentes/Hoja';
 import { Interruptor } from '@/componentes/Interruptor';
 import { Pantalla } from '@/componentes/Pantalla';
 import { RequierePermiso } from '@/componentes/RequierePermiso';
-import { Segmentos } from '@/componentes/Segmentos';
+import { Switch } from '@/componentes/Switch';
 import { useGruposModificadores, useProductos } from '@/datos/consultas';
 import { borrar, guardar, guardarVarios } from '@/datos/escrituras';
 import { esquemaGrupoModificadores } from '@/dominio/esquemas';
@@ -84,7 +84,7 @@ function FormularioGrupo({ inicial, alCerrar }: { inicial: Grupo; alCerrar: () =
               {error}
             </p>
           )}
-          <Boton variante="oscuro" tamano="grande" onClick={guardarGrupo}>
+          <Boton variante="primario" tamano="grande" onClick={guardarGrupo}>
             Guardar
           </Boton>
         </div>
@@ -99,7 +99,8 @@ function FormularioGrupo({ inicial, alCerrar }: { inicial: Grupo; alCerrar: () =
           onChange={(e) => cambiar({ nombre: e.target.value })}
         />
         <div className="flex flex-wrap items-end gap-6">
-          <Segmentos
+          <Switch
+            etiquetaVisible
             etiqueta="Tipo"
             valor={grupo.tipo}
             alCambiar={(tipo) => cambiar({ tipo, max: tipo === 'unico' ? 1 : Math.max(grupo.max, 2) })}
@@ -230,7 +231,7 @@ export function Modificadores() {
         titulo="Modificadores"
         acciones={
           <Boton
-            variante="oscuro"
+            variante="primario"
             onClick={() =>
               setEditando({
                 id: crypto.randomUUID(),

@@ -1,11 +1,11 @@
 import {
-  BookOpen,
   ChartColumn,
   ClipboardList,
+  Coffee,
   House,
+  LayoutGrid,
   ReceiptText,
   Settings,
-  ShoppingBag,
   Users,
   Wallet,
   type LucideIcon,
@@ -36,7 +36,7 @@ export const SECCIONES: Seccion[] = [
   {
     id: 'inicio',
     ruta: '/inicio',
-    nombre: 'Inicio',
+    nombre: 'Resumen',
     icono: House,
     accion: 'ver el inicio',
     visible: () => true,
@@ -44,8 +44,8 @@ export const SECCIONES: Seccion[] = [
   {
     id: 'venta',
     ruta: '/venta',
-    nombre: 'Venta',
-    icono: ShoppingBag,
+    nombre: 'Orden',
+    icono: Coffee,
     accion: 'vender',
     visible: (c) => c.esCaja && c.puede('vender'),
   },
@@ -69,7 +69,7 @@ export const SECCIONES: Seccion[] = [
     id: 'menu',
     ruta: '/menu/productos',
     nombre: 'Menú',
-    icono: BookOpen,
+    icono: LayoutGrid,
     accion: 'editar el menú',
     visible: (c) => c.puede('crearProductos') || c.puede('modificarPrecios'),
   },
@@ -101,7 +101,7 @@ export const SECCIONES: Seccion[] = [
   {
     id: 'configuracion',
     ruta: '/configuracion/negocio',
-    nombre: 'Configuración',
+    nombre: 'Ajustes',
     icono: Settings,
     accion: 'cambiar la configuración',
     visible: (c) => c.esAdmin,
@@ -110,5 +110,5 @@ export const SECCIONES: Seccion[] = [
 
 export const seccion = (id: IdSeccion) => SECCIONES.find((s) => s.id === id)!;
 
-/** En vertical y celular: cinco accesos abajo; el resto va en "Más". */
+/** En vertical y celular: cinco accesos abajo; el resto va en "Más" (nombres de la dirección B: Resumen, Orden, Ajustes). */
 export const SECCIONES_BARRA_INFERIOR: IdSeccion[] = ['inicio', 'venta', 'cuentas', 'ventas', 'caja'];

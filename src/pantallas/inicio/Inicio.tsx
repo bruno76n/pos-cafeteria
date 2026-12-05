@@ -73,7 +73,7 @@ export function Inicio() {
   const aviso = turno ? avisoCajaAbierta(turno.dia, hoy) : null;
   const esCaja = dispositivo?.tipo === 'caja';
   const accionPrincipal = esCaja && (
-    <Link to="/venta" className={`${clasesBoton('oscuro', 'enorme')} w-full`}>
+    <Link to="/venta" className={`${clasesBoton('primario', 'enorme')} w-full`}>
       {turno ? 'Nueva venta' : 'Abrir caja'}
     </Link>
   );
@@ -103,7 +103,10 @@ export function Inicio() {
     <Pantalla titulo="Hoy">
       {avisoCaja}
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <section className="rounded-panel border border-borde bg-superficie px-6 py-3" aria-label="Ventas de hoy">
+        <section
+          className="rounded-panel border border-borde bg-superficie px-6 py-3"
+          aria-label="Ventas de hoy"
+        >
           <Renglon etiqueta="Total vendido" valor={formatearDinero(r.totalVendido)} grande />
           <Renglon etiqueta="Ventas" valor={String(r.numeroVentas)} />
           <Renglon etiqueta="Ticket promedio" valor={formatearDinero(r.ticketPromedio)} />
@@ -121,7 +124,10 @@ export function Inicio() {
             {cuentasAbiertas}
             {accionPrincipal}
           </section>
-          <section className="rounded-panel border border-borde bg-superficie p-5" aria-label="Más vendidos hoy">
+          <section
+            className="rounded-panel border border-borde bg-superficie p-5"
+            aria-label="Más vendidos hoy"
+          >
             <h2 className="mb-2 text-seccion font-semibold">Más vendidos hoy</h2>
             {r.productos.length === 0 ? (
               <p className="text-secundario">Todavía no hay ventas hoy.</p>

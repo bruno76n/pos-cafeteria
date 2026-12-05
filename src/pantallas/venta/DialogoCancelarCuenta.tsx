@@ -43,7 +43,7 @@ export function DialogoCancelarCuenta({
             Cancelar cuenta
           </Boton>
           {ofreceAviso && (
-            <Boton tamano="grande" variante="oscuro" onClick={() => cancelar(true)}>
+            <Boton tamano="grande" variante="primario" onClick={() => cancelar(true)}>
               Cancelar y avisar a cocina
             </Boton>
           )}

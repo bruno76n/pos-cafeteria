@@ -3,7 +3,7 @@ import { Boton } from '@/componentes/Boton';
 import { Campo } from '@/componentes/Campo';
 import { CampoDinero } from '@/componentes/CampoDinero';
 import { Hoja } from '@/componentes/Hoja';
-import { Segmentos } from '@/componentes/Segmentos';
+import { Switch } from '@/componentes/Switch';
 import {
   importeDescuento,
   validarDescuento,
@@ -69,14 +69,15 @@ export function DialogoDescuento({
               Quitar descuento
             </Boton>
           )}
-          <Boton variante="oscuro" tamano="grande" onClick={aplicar} disabled={valor <= 0}>
+          <Boton variante="primario" tamano="grande" onClick={aplicar} disabled={valor <= 0}>
             Aplicar <span className="cifras">−{formatearDinero(importe)}</span>
           </Boton>
         </div>
       }
     >
       <div className="flex flex-col gap-4">
-        <Segmentos
+        <Switch
+          etiquetaVisible
           etiqueta="Tipo"
           valor={tipo}
           alCambiar={(t) => {

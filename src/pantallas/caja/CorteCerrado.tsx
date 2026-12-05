@@ -3,7 +3,7 @@ import { Boton } from '@/componentes/Boton';
 import { Pantalla } from '@/componentes/Pantalla';
 import { useConfig } from '@/datos/consultas';
 import type { Turno } from '@/dominio/tipos';
-import { VistaTicket } from '@/impresion/html';
+import { VistaTicket } from '@/componentes/VistaTicket';
 import { construirTicketCorte } from '@/impresion/ticket';
 import { useImpresora } from '@/impresion/usarImpresora';
 import { textoDiferencia } from './diferencia';
@@ -20,7 +20,7 @@ export function CorteCerrado({ turno, alSalir }: { turno: Turno; alSalir: () => 
       <p className="text-seccion" role="status">
         Caja cerrada. Diferencia:{' '}
         <span
-          className={`font-bold ${diferencia.tono === 'faltante' ? 'text-error' : diferencia.tono === 'cafeto' ? 'text-pantano' : ''}`}
+          className={`font-bold ${diferencia.tono === 'error' ? 'text-error' : diferencia.tono === 'exito' ? 'text-pantano' : ''}`}
         >
           {diferencia.texto.toLocaleLowerCase('es-MX')}
         </span>
@@ -28,7 +28,7 @@ export function CorteCerrado({ turno, alSalir }: { turno: Turno; alSalir: () => 
       </p>
       <div className="flex flex-wrap gap-2">
         <Boton
-          variante="oscuro"
+          variante="primario"
           tamano="grande"
           disabled={!doc || imprimiendo}
           onClick={() => doc && imprimir(doc)}
