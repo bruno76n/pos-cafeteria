@@ -219,14 +219,14 @@ export async function simularBluetooth(page: Page) {
     page.evaluate(() => String.fromCharCode(...(window as unknown as { escritosBT: number[] }).escritosBT));
 }
 
-/** Configuración › Impresora: Bluetooth (simulado), conectada y con impresión automática. */
-export async function conectarBluetoothAutomatico(page: Page) {
+/** Configuración › Impresora: Bluetooth (simulado) conectada; por defecto, con impresión automática. */
+export async function conectarBluetooth(page: Page, { automatica = true } = {}) {
   await page.getByRole('link', { name: 'Configuración' }).click();
   await page.getByRole('link', { name: 'Impresora' }).click();
   await page.getByRole('button', { name: 'Bluetooth', exact: true }).click();
   await page.getByRole('button', { name: 'Buscar impresora' }).click();
   await expect(page.getByText('Conectada', { exact: true })).toBeVisible();
-  const automatica = page.getByRole('switch', { name: 'Imprimir automáticamente' });
-  await automatica.click();
-  await expect(automatica).toHaveAttribute('aria-checked', 'true');
+  const interruptor = page.getByRole('switch', { name: 'Imprimir automáticamente' });
+  if ((await interruptor.getAttribute('aria-checked')) !== String(automatica)) await interruptor.click();
+  await expect(interruptor).toHaveAttribute('aria-checked', String(automatica));
 }
