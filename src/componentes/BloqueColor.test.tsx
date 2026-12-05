@@ -33,6 +33,19 @@ describe('BloqueColor', () => {
     expect(b.className).toContain('inset_0_0_0_3px');
   });
 
+  test('un bloque neutro elegido cambia el anillo gris por el negro (no se tapan)', () => {
+    const { contenedor } = dibujar(
+      <>
+        <BloqueColor forma="categoria" titulo="Todos" elegido />
+        <BloqueColor forma="categoria" titulo="Otro" />
+      </>,
+    );
+    const elegido = boton(contenedor, 'Todos').className;
+    expect(elegido).toContain('inset_0_0_0_3px');
+    expect(elegido).not.toContain('shadow-anillo');
+    expect(boton(contenedor, 'Otro').className).toContain('shadow-anillo');
+  });
+
   test('neutro y dinero no usan colores de grupo', () => {
     const { contenedor } = dibujar(
       <>

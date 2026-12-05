@@ -54,10 +54,16 @@ export function BloqueColor({
   };
   const tono =
     color === 'neutro'
-      ? 'bg-superficie text-tinta shadow-anillo'
+      ? 'bg-superficie text-tinta'
       : color === 'dinero'
         ? 'bg-pantano text-white'
         : '';
+  // Una sola sombra: el anillo negro de elegido reemplaza al anillo gris del bloque neutro.
+  const sombra = elegido
+    ? 'shadow-[inset_0_0_0_3px_var(--color-tinta)]'
+    : color === 'neutro'
+      ? 'shadow-anillo'
+      : '';
   const estiloColor = typeof color === 'object' ? { background: color.fondo, color: color.texto } : undefined;
   return (
     <button
@@ -85,7 +91,7 @@ export function BloqueColor({
         if (mantenido.current) return void (mantenido.current = false);
         if (!apagado) onClick?.(e);
       }}
-      className={`relative select-none rounded-bloque transition-transform duration-100 active:scale-[0.98] disabled:opacity-40 ${FORMAS[forma]} ${tono} ${elegido ? 'shadow-[inset_0_0_0_3px_var(--color-tinta)]' : ''} ${apagado ? 'opacity-45' : ''} ${className}`}
+      className={`relative select-none rounded-bloque transition-transform duration-100 active:scale-[0.98] disabled:opacity-40 ${FORMAS[forma]} ${tono} ${sombra} ${apagado ? 'opacity-45' : ''} ${className}`}
     >
       {forma === 'producto' ? (
         <>

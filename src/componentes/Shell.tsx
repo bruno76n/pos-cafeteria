@@ -130,7 +130,7 @@ export function Shell({
   return (
     <HuecoBarra.Provider value={hueco}>
       <div className="flex h-full flex-col bg-fondo">
-        <header className="flex h-16 shrink-0 items-center gap-3 border-b border-borde bg-superficie px-4">
+        <header className="relative flex h-16 shrink-0 items-center gap-3 border-b border-borde bg-superficie px-4">
           <Marca nombre={negocio} />
           <span className="sr-only">{negocio}</span>
           <div ref={setHueco} className="flex h-full min-w-0 flex-1 items-center gap-2" />
@@ -146,7 +146,7 @@ export function Shell({
               <Enlace key={e.a} e={e} />
             ))}
           </nav>
-          <main className="flex min-h-0 min-w-0 flex-1 flex-col">{children}</main>
+          <main className="relative flex min-h-0 min-w-0 flex-1 flex-col">{children}</main>
         </div>
         <BarraInferior enlaces={enlaces} />
       </div>
