@@ -83,21 +83,23 @@ export function Productos() {
                 aria-pressed={categoriaId === c.id}
                 onClick={() => setCategoriaId(c.id)}
                 className={`min-h-12 rounded-boton border px-4 font-semibold ${
-                  categoriaId === c.id ? 'border-grafito bg-grafito text-papel' : 'border-linea bg-papel'
+                  categoriaId === c.id
+                    ? 'border-tinta bg-tinta text-superficie'
+                    : 'border-borde bg-superficie'
                 }`}
               >
                 {c.nombre}
               </button>
             ))}
           </div>
-          <ul className="flex flex-col rounded-hoja border border-linea bg-papel">
+          <ul className="flex flex-col rounded-panel border border-borde bg-superficie">
             {visibles.map((p) => {
               const hermanos = deSuCategoria(p.categoriaId).sort((a, b) => a.orden - b.orden);
               const posicion = hermanos.findIndex((x) => x.id === p.id);
               return (
                 <li
                   key={p.id}
-                  className="flex min-h-16 flex-wrap items-center gap-3 border-b border-linea px-4 py-2 last:border-b-0"
+                  className="flex min-h-16 flex-wrap items-center gap-3 border-b border-borde px-4 py-2 last:border-b-0"
                 >
                   {p.imagen ? (
                     <img src={p.imagen} alt="" className="size-12 rounded-boton object-cover" />
@@ -110,12 +112,12 @@ export function Productos() {
                   )}
                   <span className="min-w-0 flex-1">
                     <span className="block font-semibold">{p.nombre}</span>
-                    <span className="text-etiqueta text-grafito-suave">
+                    <span className="text-etiqueta text-secundario">
                       {categoria(p.categoriaId)?.nombre ?? 'Sin categoría'}
                     </span>
                   </span>
                   <span className="cifras w-32 text-right font-semibold">{textoPrecio(p)}</span>
-                  <span className="flex items-center gap-2 text-etiqueta text-grafito-suave">
+                  <span className="flex items-center gap-2 text-etiqueta text-secundario">
                     Disponible
                     <Interruptor
                       soloInterruptor
@@ -155,7 +157,7 @@ export function Productos() {
                   {editaMenu && (
                     <Boton
                       variante="fantasma"
-                      className="w-12 px-0 text-faltante"
+                      className="w-12 px-0 text-error"
                       aria-label={`Eliminar ${p.nombre}`}
                       onClick={() => setEliminando(p)}
                     >
@@ -166,7 +168,7 @@ export function Productos() {
               );
             })}
             {visibles.length === 0 && (
-              <li className="p-8 text-center text-grafito-suave">No hay productos con ese filtro.</li>
+              <li className="p-8 text-center text-secundario">No hay productos con ese filtro.</li>
             )}
           </ul>
         </>

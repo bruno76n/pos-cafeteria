@@ -19,7 +19,7 @@ export function Bloqueo() {
   return (
     <main className="flex h-full flex-col items-center justify-center gap-2 overflow-y-auto p-4">
       <p className="text-seccion font-semibold">{config?.negocio.nombre}</p>
-      <p className="text-grafito-suave">{dispositivo?.nombre}</p>
+      <p className="text-secundario">{dispositivo?.nombre}</p>
       <h1 className="mt-6 text-pantalla font-bold">Escribe tu PIN</h1>
       <TecladoPin verificar={verificar} />
     </main>

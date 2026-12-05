@@ -44,13 +44,13 @@ type Aviso = { tipo: 'ok' | 'error'; mensaje: string; ayuda?: string | undefined
 function Mensaje({ aviso }: { aviso: Aviso }) {
   if (!aviso) return null;
   return aviso.tipo === 'ok' ? (
-    <p className="font-semibold text-cafeto" role="status">
+    <p className="font-semibold text-pantano" role="status">
       {aviso.mensaje}
     </p>
   ) : (
     <div role="alert" className="flex flex-col gap-1">
-      <p className="font-semibold text-faltante">{aviso.mensaje}</p>
-      {aviso.ayuda && <p className="text-grafito-suave">{aviso.ayuda}</p>}
+      <p className="font-semibold text-error">{aviso.mensaje}</p>
+      {aviso.ayuda && <p className="text-secundario">{aviso.ayuda}</p>}
     </div>
   );
 }
@@ -58,7 +58,7 @@ function Mensaje({ aviso }: { aviso: Aviso }) {
 function Tarjeta({ titulo, children }: { titulo: string; children: React.ReactNode }) {
   return (
     <section
-      className="flex flex-col gap-4 rounded-hoja border border-linea bg-papel p-5"
+      className="flex flex-col gap-4 rounded-panel border border-borde bg-superficie p-5"
       aria-label={titulo}
     >
       <h2 className="text-seccion font-semibold">{titulo}</h2>
@@ -94,10 +94,10 @@ function PanelBluetooth({ config, alAvisar }: { config: Config; alAvisar: (a: Av
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-3">
-        <Bluetooth aria-hidden className="text-grafito-suave" />
+        <Bluetooth aria-hidden className="text-secundario" />
         <span className="min-w-0 flex-1">
           <span className="block font-semibold">{config.dispositivo?.nombre ?? 'Sin impresora elegida'}</span>
-          <span className="text-etiqueta text-grafito-suave">
+          <span className="text-etiqueta text-secundario">
             Solo impresoras Bluetooth Low Energy, en Chrome (Android o computadora) con HTTPS.
           </span>
         </span>
@@ -128,7 +128,7 @@ function PanelBluetooth({ config, alAvisar }: { config: Config; alAvisar: (a: Av
 
 function NotaRawBT() {
   return (
-    <div className="flex flex-col gap-1 text-grafito-suave">
+    <div className="flex flex-col gap-1 text-secundario">
       <p>
         RawBT es una app de Android que imprime en impresoras Bluetooth clásico (las que el navegador no ve).
         El POS le manda el ticket y RawBT lo imprime.
@@ -165,7 +165,7 @@ export function ConfigImpresora() {
 
   return (
     <Pantalla titulo="Impresora">
-      <p className="text-grafito-suave">
+      <p className="text-secundario">
         Se guarda solo en esta tablet. Cada tablet puede tener su propia impresora.
       </p>
       <Tarjeta titulo="Conexión">
@@ -179,7 +179,7 @@ export function ConfigImpresora() {
           opciones={disponibles.map((d) => ({ valor: d.tipo, texto: NOMBRE_TIPO[d.tipo] }))}
         />
         {!hayDirectas && (
-          <p className="text-grafito-suave">
+          <p className="text-secundario">
             Este navegador no puede conectarse directo a una impresora: Bluetooth necesita Chrome en Android o
             computadora con HTTPS, y RawBT solo existe en Android. Se imprime con el diálogo de impresión del
             sistema.
@@ -188,7 +188,7 @@ export function ConfigImpresora() {
         {tipo === 'bluetooth' && <PanelBluetooth config={config} alAvisar={setAviso} />}
         {tipo === 'rawbt' && <NotaRawBT />}
         {tipo === 'sistema' && hayDirectas && (
-          <p className="text-grafito-suave">
+          <p className="text-secundario">
             Abre el diálogo de impresión del navegador. Ahí se eligen la impresora y las copias.
           </p>
         )}
@@ -220,7 +220,7 @@ export function ConfigImpresora() {
                 { valor: 'alta', texto: 'Alta' },
               ]}
             />
-            <p className="-mt-2 text-etiqueta text-grafito-suave">
+            <p className="-mt-2 text-etiqueta text-secundario">
               Si la impresión sale igual o con signos raros, déjala en Normal.
             </p>
             <Segmentos
@@ -259,7 +259,7 @@ export function ConfigImpresora() {
         </div>
         {fallo && <Mensaje aviso={{ tipo: 'error', mensaje: fallo.mensaje, ayuda: fallo.ayuda }} />}
         {pruebaEnviada && !fallo && (
-          <p className="text-cafeto" role="status">
+          <p className="text-pantano" role="status">
             Prueba enviada a la impresora.
           </p>
         )}

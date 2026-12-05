@@ -17,7 +17,7 @@ export function ConteoPorDenominaciones({
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_280px]">
       <table className="w-full">
         <thead>
-          <tr className="text-left text-etiqueta text-grafito-suave">
+          <tr className="text-left text-etiqueta text-secundario">
             <th className="py-2 font-normal">Denominación</th>
             <th className="py-2 text-right font-normal">Piezas</th>
             <th className="py-2 text-right font-normal">Subtotal</th>
@@ -30,7 +30,7 @@ export function ConteoPorDenominaciones({
               <tr
                 key={d.clave}
                 onClick={() => setFila(d.clave)}
-                className={`cursor-pointer border-t border-linea ${fila === d.clave ? 'bg-acero' : ''}`}
+                className={`cursor-pointer border-t border-borde ${fila === d.clave ? 'bg-fondo' : ''}`}
               >
                 <td className="py-1">
                   <button
@@ -45,7 +45,7 @@ export function ConteoPorDenominaciones({
                   <input
                     aria-label={`Piezas de ${d.nombre}`}
                     inputMode="numeric"
-                    className={`${clasesEntrada} cifras w-24 text-right ${fila === d.clave ? 'border-grafito' : ''}`}
+                    className={`${clasesEntrada} cifras w-24 text-right ${fila === d.clave ? 'border-tinta' : ''}`}
                     value={piezas || ''}
                     placeholder="0"
                     onFocus={() => setFila(d.clave)}
@@ -64,7 +64,7 @@ export function ConteoPorDenominaciones({
         </tbody>
       </table>
       <div className="flex flex-col gap-3 xl:sticky xl:top-0 xl:self-start">
-        <p className="text-grafito-suave">
+        <p className="text-secundario">
           {DENOMINACIONES.find((d) => d.clave === fila)?.nombre}: {conteo[fila] ?? 0} piezas
         </p>
         <TecladoNumerico

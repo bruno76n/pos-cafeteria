@@ -31,8 +31,8 @@ function Formulario({
     cambiar({ cuentas: pagos.cuentas.map((c) => (c.id === id ? { ...c, ...cambios } : c)) });
 
   return (
-    <div className="flex max-w-3xl flex-col gap-4 rounded-hoja border border-linea bg-papel p-5">
-      <p className="text-grafito-suave">El efectivo siempre está activo.</p>
+    <div className="flex max-w-3xl flex-col gap-4 rounded-panel border border-borde bg-superficie p-5">
+      <p className="text-secundario">El efectivo siempre está activo.</p>
       <Interruptor
         etiqueta="Tarjeta"
         descripcion="Cobro en terminal externa."
@@ -55,7 +55,7 @@ function Formulario({
           />
           <h2 className="mt-2 text-seccion font-semibold">Cuentas para transferencia</h2>
           {pagos.cuentas.map((c, i) => (
-            <fieldset key={c.id} className="grid gap-3 rounded-boton border border-linea p-4 sm:grid-cols-2">
+            <fieldset key={c.id} className="grid gap-3 rounded-boton border border-borde p-4 sm:grid-cols-2">
               <legend className="px-1 font-semibold">Cuenta {i + 1}</legend>
               <Campo
                 etiqueta="Alias"

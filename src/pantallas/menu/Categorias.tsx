@@ -11,7 +11,7 @@ import { useCategorias, useProductos } from '@/datos/consultas';
 import { borrar, guardar, guardarVarios } from '@/datos/escrituras';
 import { mover, siguienteOrden } from '@/dominio/orden';
 import type { Categoria } from '@/dominio/tipos';
-import { COLORES_CATEGORIA } from './colores';
+import { COLORES_CATEGORIA, colorParaGrupoNuevo } from './colores';
 
 type SinFecha = Omit<Categoria, 'actualizadoEn'>;
 
@@ -57,7 +57,7 @@ function FormularioCategoria({
           error={error}
         />
         <fieldset>
-          <legend className="mb-2 text-etiqueta text-grafito-suave">Color</legend>
+          <legend className="mb-2 text-etiqueta text-secundario">Color</legend>
           <div className="grid grid-cols-4 gap-2">
             {COLORES_CATEGORIA.map((c) => (
               <button
@@ -66,7 +66,7 @@ function FormularioCategoria({
                 aria-pressed={color === c.valor}
                 onClick={() => setColor(c.valor)}
                 className={`flex min-h-12 items-center gap-2 rounded-boton border px-2 ${
-                  color === c.valor ? 'border-grafito ring-2 ring-grafito' : 'border-linea'
+                  color === c.valor ? 'border-tinta ring-2 ring-tinta' : 'border-borde'
                 }`}
               >
                 <span aria-hidden className="size-5 rounded-full" style={{ background: c.valor }} />
@@ -100,7 +100,7 @@ export function Categorias() {
               setEditando({
                 id: crypto.randomUUID(),
                 nombre: '',
-                color: COLORES_CATEGORIA[categorias.length % COLORES_CATEGORIA.length]!.valor,
+                color: colorParaGrupoNuevo(categorias.length).fondo,
                 orden: siguienteOrden(categorias),
                 activa: true,
               })
@@ -111,18 +111,18 @@ export function Categorias() {
         }
       >
         {categorias.length === 0 ? (
-          <p className="p-8 text-center text-grafito-suave">Aún no hay categorías.</p>
+          <p className="p-8 text-center text-secundario">Aún no hay categorías.</p>
         ) : (
-          <ul className="flex flex-col rounded-hoja border border-linea bg-papel">
+          <ul className="flex flex-col rounded-panel border border-borde bg-superficie">
             {categorias.map((c, i) => (
               <li
                 key={c.id}
-                className="flex min-h-16 flex-wrap items-center gap-3 border-b border-linea px-4 py-2 last:border-b-0"
+                className="flex min-h-16 flex-wrap items-center gap-3 border-b border-borde px-4 py-2 last:border-b-0"
               >
                 <span aria-hidden className="h-10 w-1.5 rounded-full" style={{ background: c.color }} />
                 <span className="min-w-0 flex-1">
                   <span className="text-producto font-semibold">{c.nombre}</span>
-                  <span className="ml-2 text-etiqueta text-grafito-suave">
+                  <span className="ml-2 text-etiqueta text-secundario">
                     {cuantos(c.id)} {cuantos(c.id) === 1 ? 'producto' : 'productos'}
                   </span>
                 </span>
@@ -153,7 +153,7 @@ export function Categorias() {
                 </Boton>
                 <Boton
                   variante="fantasma"
-                  className="w-12 px-0 text-faltante"
+                  className="w-12 px-0 text-error"
                   aria-label={`Eliminar ${c.nombre}`}
                   onClick={() => setEliminando(c)}
                 >

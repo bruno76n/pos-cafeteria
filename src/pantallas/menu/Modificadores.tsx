@@ -80,7 +80,7 @@ function FormularioGrupo({ inicial, alCerrar }: { inicial: Grupo; alCerrar: () =
       pie={
         <div className="flex items-center justify-end gap-4">
           {error && (
-            <p className="text-faltante" role="alert">
+            <p className="text-error" role="alert">
               {error}
             </p>
           )}
@@ -136,7 +136,7 @@ function FormularioGrupo({ inicial, alCerrar }: { inicial: Grupo; alCerrar: () =
         </div>
         <table className="w-full">
           <thead>
-            <tr className="text-left text-etiqueta text-grafito-suave">
+            <tr className="text-left text-etiqueta text-secundario">
               <th className="py-2 font-normal">Opción</th>
               <th className="py-2 font-normal">Precio extra</th>
               <th className="py-2 font-normal">Por defecto</th>
@@ -146,7 +146,7 @@ function FormularioGrupo({ inicial, alCerrar }: { inicial: Grupo; alCerrar: () =
           </thead>
           <tbody>
             {grupo.opciones.map((o, i) => (
-              <tr key={o.id} className="border-t border-linea">
+              <tr key={o.id} className="border-t border-borde">
                 <td className="py-1 pr-2">
                   <input
                     aria-label={`Nombre de la opción ${i + 1}`}
@@ -249,22 +249,20 @@ export function Modificadores() {
         }
       >
         {grupos.length === 0 ? (
-          <p className="p-8 text-center text-grafito-suave">Aún no hay grupos de modificadores.</p>
+          <p className="p-8 text-center text-secundario">Aún no hay grupos de modificadores.</p>
         ) : (
-          <ul className="flex flex-col rounded-hoja border border-linea bg-papel">
+          <ul className="flex flex-col rounded-panel border border-borde bg-superficie">
             {grupos.map((g, i) => (
               <li
                 key={g.id}
-                className="flex min-h-16 flex-wrap items-center gap-3 border-b border-linea px-4 py-2 last:border-b-0"
+                className="flex min-h-16 flex-wrap items-center gap-3 border-b border-borde px-4 py-2 last:border-b-0"
               >
                 <span className="min-w-0 flex-1">
                   <span className="text-producto font-semibold">{g.nombre}</span>{' '}
-                  <span className="text-grafito-suave">{indicacionGrupo(g)}</span>
-                  <span className="block truncate text-etiqueta text-grafito-suave">
-                    {resumenOpciones(g)}
-                  </span>
+                  <span className="text-secundario">{indicacionGrupo(g)}</span>
+                  <span className="block truncate text-etiqueta text-secundario">{resumenOpciones(g)}</span>
                 </span>
-                <span className="text-etiqueta text-grafito-suave">
+                <span className="text-etiqueta text-secundario">
                   En {usanGrupo(g.id).length} {usanGrupo(g.id).length === 1 ? 'producto' : 'productos'}
                 </span>
                 <Boton
@@ -288,7 +286,7 @@ export function Modificadores() {
                 </Boton>
                 <Boton
                   variante="fantasma"
-                  className="w-12 px-0 text-faltante"
+                  className="w-12 px-0 text-error"
                   aria-label={`Eliminar ${g.nombre}`}
                   onClick={() => setEliminando(g)}
                 >

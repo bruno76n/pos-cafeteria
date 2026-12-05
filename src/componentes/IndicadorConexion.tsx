@@ -32,8 +32,8 @@ export function IndicadorConexion() {
         conexion === 'en-linea'
           ? 'text-white/70'
           : conexion === 'sin-conexion'
-            ? 'rounded-boton bg-ambar-fondo px-3 py-1 font-semibold text-ambar'
-            : 'rounded-boton bg-papel px-3 py-1 font-semibold text-faltante'
+            ? 'rounded-boton bg-aviso-fondo px-3 py-1 font-semibold text-aviso'
+            : 'rounded-boton bg-superficie px-3 py-1 font-semibold text-error'
       }`}
     >
       <Icono aria-hidden size={18} />

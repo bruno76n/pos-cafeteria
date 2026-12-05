@@ -34,11 +34,11 @@ export function Bienvenida() {
     <main className="flex h-full justify-center overflow-y-auto p-4">
       <form
         onSubmit={empezar}
-        className="flex w-full max-w-2xl flex-col gap-5 self-start rounded-hoja border border-linea bg-papel p-6"
+        className="flex w-full max-w-2xl flex-col gap-5 self-start rounded-panel border border-borde bg-superficie p-6"
       >
         <div>
           <h1 className="text-pantalla font-bold">Bienvenida</h1>
-          <p className="text-grafito-suave">Tres datos y listo para vender.</p>
+          <p className="text-secundario">Tres datos y listo para vender.</p>
         </div>
         <Campo etiqueta="Nombre del negocio" value={negocio} onChange={(e) => setNegocio(e.target.value)} />
         <h2 className="text-seccion font-semibold">Administrador</h2>
@@ -68,7 +68,7 @@ export function Bienvenida() {
           alCambiar={setCargarMenu}
         />
         {error && (
-          <p className="text-faltante" role="alert">
+          <p className="text-error" role="alert">
             {error}
           </p>
         )}

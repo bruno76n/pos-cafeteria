@@ -74,14 +74,14 @@ export function CapaCobro({
       role="dialog"
       aria-modal="true"
       aria-label="Cobro"
-      className="fixed inset-0 z-30 flex flex-col overflow-y-auto bg-papel"
+      className="fixed inset-0 z-30 flex flex-col overflow-y-auto bg-superficie"
     >
-      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-linea bg-papel px-4 py-3">
+      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-borde bg-superficie px-4 py-3">
         <Boton tamano="grande" onClick={alVolver} disabled={confirmando}>
           <ArrowLeft aria-hidden /> Volver a la venta
         </Boton>
         <div className="flex items-baseline gap-4">
-          <span className="text-seccion text-grafito-suave">Total a cobrar</span>
+          <span className="text-seccion text-secundario">Total a cobrar</span>
           <span className="cifras text-total font-extrabold">{formatearDinero(total)}</span>
         </div>
       </header>
@@ -99,7 +99,7 @@ export function CapaCobro({
             Confirmar
           </Boton>
           {error && (
-            <p className="text-faltante" role="alert">
+            <p className="text-error" role="alert">
               {error}
             </p>
           )}
@@ -107,7 +107,7 @@ export function CapaCobro({
       ) : (
         <div className="grid flex-1 gap-4 p-4 lg:grid-cols-[minmax(0,1fr)_320px] portrait:grid-cols-1">
           <section
-            className="flex min-w-0 flex-col gap-4 rounded-hoja border border-linea bg-papel p-4"
+            className="flex min-w-0 flex-col gap-4 rounded-panel border border-borde bg-superficie p-4"
             aria-label="Método de pago"
           >
             <div
@@ -129,7 +129,7 @@ export function CapaCobro({
                       setError(null);
                     }}
                     className={`flex min-h-16 items-center justify-center gap-2 rounded-boton border text-producto font-semibold disabled:opacity-40 max-sm:flex-col max-sm:gap-0 max-sm:text-etiqueta ${
-                      metodo === m ? 'border-grafito bg-grafito text-papel' : 'border-linea bg-papel'
+                      metodo === m ? 'border-tinta bg-tinta text-superficie' : 'border-borde bg-superficie'
                     }`}
                   >
                     <Icono aria-hidden /> {NOMBRE_METODO[m]}
@@ -138,7 +138,7 @@ export function CapaCobro({
               })}
             </div>
             {error && (
-              <p className="text-faltante" role="alert">
+              <p className="text-error" role="alert">
                 {error}
               </p>
             )}
@@ -156,27 +156,27 @@ export function CapaCobro({
           </section>
 
           <aside
-            className="flex flex-col gap-3 rounded-hoja border border-linea bg-papel p-4"
+            className="flex flex-col gap-3 rounded-panel border border-borde bg-superficie p-4"
             aria-label="Pagos"
           >
             <h2 className="text-seccion font-semibold">Pagos</h2>
             {pagos.length === 0 ? (
-              <p className="text-grafito-suave">Ninguno todavía.</p>
+              <p className="text-secundario">Ninguno todavía.</p>
             ) : (
               <ul className="flex flex-col gap-2">
                 {pagos.map((p) => (
-                  <li key={p.metodo} className="flex items-center gap-2 border-b border-linea pb-2">
+                  <li key={p.metodo} className="flex items-center gap-2 border-b border-borde pb-2">
                     <div className="flex flex-1 flex-col">
                       <span className="flex justify-between font-semibold">
                         {NOMBRE_METODO[p.metodo]} <span className="cifras">{formatearDinero(p.monto)}</span>
                       </span>
                       {p.recibido !== undefined && p.recibido !== p.monto && (
-                        <span className="cifras text-etiqueta text-grafito-suave">
+                        <span className="cifras text-etiqueta text-secundario">
                           Recibido {formatearDinero(p.recibido)}
                         </span>
                       )}
                       {p.referencia && (
-                        <span className="text-etiqueta text-grafito-suave">Ref. {p.referencia}</span>
+                        <span className="text-etiqueta text-secundario">Ref. {p.referencia}</span>
                       )}
                     </div>
                     <Boton variante="fantasma" onClick={() => setPagos(quitarPago(pagos, p.metodo))}>
@@ -186,7 +186,7 @@ export function CapaCobro({
                 ))}
               </ul>
             )}
-            <div className="mt-auto flex items-baseline justify-between border-t border-linea pt-3">
+            <div className="mt-auto flex items-baseline justify-between border-t border-borde pt-3">
               <span className="text-seccion">Pendiente</span>
               <span className="cifras text-pantalla font-bold">{formatearDinero(porCobrar)}</span>
             </div>

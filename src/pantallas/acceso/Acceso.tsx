@@ -29,18 +29,18 @@ export function Acceso() {
     <main className="flex h-full items-center justify-center overflow-y-auto p-4">
       <form
         onSubmit={entrar}
-        className="flex w-full max-w-md flex-col gap-4 rounded-hoja border border-linea bg-papel p-6"
+        className="flex w-full max-w-md flex-col gap-4 rounded-panel border border-borde bg-superficie p-6"
       >
         <div className="flex items-center gap-3">
           <Coffee aria-hidden size={32} />
           <h1 className="text-pantalla font-bold">POS Cafetería</h1>
         </div>
         {sesion?.expirada ? (
-          <p className="rounded-boton bg-ambar-fondo p-3 text-ambar" role="alert">
+          <p className="rounded-boton bg-aviso-fondo p-3 text-aviso" role="alert">
             {MENSAJE_SESION_EXPIRADA} Las ventas guardadas en esta tablet se subirán al entrar.
           </p>
         ) : (
-          <p className="text-grafito-suave">Inicia sesión con la cuenta de la cafetería.</p>
+          <p className="text-secundario">Inicia sesión con la cuenta de la cafetería.</p>
         )}
         <Campo
           etiqueta="Correo"
@@ -60,7 +60,7 @@ export function Acceso() {
           onChange={(e) => setContrasena(e.target.value)}
         />
         {error && (
-          <p className="text-faltante" role="alert">
+          <p className="text-error" role="alert">
             {error}
           </p>
         )}

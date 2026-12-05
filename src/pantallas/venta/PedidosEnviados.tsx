@@ -37,12 +37,12 @@ export function PedidosEnviados({
         const hora = formatearHora(pedido.fecha, zona);
         if (pedido.tipo === 'anulacion') {
           return (
-            <li key={pedido.id} className="border-b border-linea bg-faltante/5 px-4 py-2 text-etiqueta">
-              <p className="font-semibold text-faltante">
+            <li key={pedido.id} className="border-b border-borde bg-error/5 px-4 py-2 text-etiqueta">
+              <p className="font-semibold text-error">
                 {etiquetaComanda(pedido.numero)} · anulación · {hora}
               </p>
               {pedido.lineas.map((l) => (
-                <p key={l.id} className="text-grafito-suave line-through">
+                <p key={l.id} className="text-secundario line-through">
                   {l.cantidad} {nombreLinea(l)}
                 </p>
               ))}
@@ -60,9 +60,9 @@ export function PedidosEnviados({
         }
         if (suyas.length === 0) return null;
         return (
-          <li key={pedido.id} className="border-b border-linea">
-            <div className="flex items-center gap-2 bg-acero py-1 pr-2 pl-4">
-              <p className="flex-1 text-etiqueta font-semibold text-grafito-suave">
+          <li key={pedido.id} className="border-b border-borde">
+            <div className="flex items-center gap-2 bg-fondo py-1 pr-2 pl-4">
+              <p className="flex-1 text-etiqueta font-semibold text-secundario">
                 {etiquetaComanda(pedido.numero)} · en cocina {hora}
               </p>
               <Boton
@@ -96,16 +96,16 @@ function LineaEnviada({ linea, alAnular }: { linea: LineaVenta; alAnular: () => 
         <div className="flex items-baseline gap-3">
           <span className="cifras w-6 shrink-0 text-right font-semibold">{linea.cantidad}</span>
           <span className="min-w-0 flex-1 font-semibold">{nombre}</span>
-          <span className="cifras text-grafito-suave">{formatearDinero(linea.importe)}</span>
+          <span className="cifras text-secundario">{formatearDinero(linea.importe)}</span>
         </div>
-        <div className="ml-9 flex flex-col text-etiqueta text-grafito-suave">
+        <div className="ml-9 flex flex-col text-etiqueta text-secundario">
           {resumen && <span>{resumen}</span>}
           {linea.nota && <span>Nota: {linea.nota}</span>}
         </div>
       </div>
       <Boton
         variante="fantasma"
-        className="min-h-10 px-2 text-etiqueta text-faltante"
+        className="min-h-10 px-2 text-etiqueta text-error"
         aria-label={`Anular ${nombre}`}
         onClick={alAnular}
       >

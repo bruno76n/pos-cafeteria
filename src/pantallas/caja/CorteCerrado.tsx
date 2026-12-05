@@ -20,7 +20,7 @@ export function CorteCerrado({ turno, alSalir }: { turno: Turno; alSalir: () => 
       <p className="text-seccion" role="status">
         Caja cerrada. Diferencia:{' '}
         <span
-          className={`font-bold ${diferencia.tono === 'faltante' ? 'text-faltante' : diferencia.tono === 'cafeto' ? 'text-cafeto' : ''}`}
+          className={`font-bold ${diferencia.tono === 'faltante' ? 'text-error' : diferencia.tono === 'cafeto' ? 'text-pantano' : ''}`}
         >
           {diferencia.texto.toLocaleLowerCase('es-MX')}
         </span>
@@ -40,7 +40,7 @@ export function CorteCerrado({ turno, alSalir }: { turno: Turno; alSalir: () => 
         </Boton>
       </div>
       {error && (
-        <p className="text-faltante" role="alert">
+        <p className="text-error" role="alert">
           {error}
         </p>
       )}

@@ -9,7 +9,7 @@ export function TicketPublico() {
   const estado = useTicketPublico(id);
   return (
     <main className="flex min-h-full flex-col items-center gap-4 overflow-y-auto p-4">
-      {estado.tipo === 'cargando' && <p className="text-grafito-suave">Cargando ticket…</p>}
+      {estado.tipo === 'cargando' && <p className="text-secundario">Cargando ticket…</p>}
       {estado.tipo === 'error' && <p className="text-seccion">{estado.mensaje}</p>}
       {estado.tipo === 'listo' && (
         <>

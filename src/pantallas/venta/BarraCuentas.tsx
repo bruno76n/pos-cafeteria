@@ -23,7 +23,7 @@ export function BarraCuentas() {
   return (
     <nav
       aria-label="Cuentas abiertas"
-      className="flex shrink-0 gap-2 overflow-x-auto border-b border-linea px-4 py-2"
+      className="flex shrink-0 gap-2 overflow-x-auto border-b border-borde px-4 py-2"
     >
       {cuentas.map(({ cuenta, lineas }) => {
         const activa = cuenta.id === cuentaActivaId;
@@ -36,20 +36,20 @@ export function BarraCuentas() {
             aria-current={activa ? 'true' : undefined}
             aria-label={`Cuenta ${nombre}, ${total}`}
             onClick={() => activarCuenta(cuenta.id)}
-            className={`${BOTON} flex-col items-start justify-center text-left ${activa ? 'bg-grafito text-papel' : 'border border-linea bg-papel active:bg-acero'}`}
+            className={`${BOTON} flex-col items-start justify-center text-left ${activa ? 'bg-tinta text-superficie' : 'border border-borde bg-superficie active:bg-fondo'}`}
           >
             <span className="max-w-48 truncate font-semibold">
               {nombre}
               {variasCajas && (
                 <span
-                  className={`text-etiqueta font-normal ${activa ? 'text-papel/70' : 'text-grafito-suave'}`}
+                  className={`text-etiqueta font-normal ${activa ? 'text-superficie/70' : 'text-secundario'}`}
                 >
                   {' '}
                   · {cuenta.dispositivoNombre}
                 </span>
               )}
             </span>
-            <span className={`cifras text-etiqueta ${activa ? 'text-papel/80' : 'text-grafito-suave'}`}>
+            <span className={`cifras text-etiqueta ${activa ? 'text-superficie/80' : 'text-secundario'}`}>
               {total}
             </span>
           </button>
@@ -60,7 +60,7 @@ export function BarraCuentas() {
         aria-current={cuentaActivaId === null ? 'true' : undefined}
         onClick={() => activarCuenta(null)}
         className={`${BOTON} items-center gap-2 border-2 border-dashed font-semibold ${
-          cuentaActivaId === null ? 'border-grafito bg-acero' : 'border-linea bg-papel active:bg-acero'
+          cuentaActivaId === null ? 'border-tinta bg-fondo' : 'border-borde bg-superficie active:bg-fondo'
         }`}
       >
         <Plus aria-hidden size={20} /> Nueva cuenta

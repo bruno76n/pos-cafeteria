@@ -57,8 +57,8 @@ export function BotonProducto({
         if (producto.disponible) alTocar();
       }}
       style={{ borderLeftColor: color }}
-      className={`relative flex h-26 select-none flex-col justify-between overflow-hidden rounded-boton border border-l-6 border-linea bg-papel p-3 text-left transition-transform duration-100 [-webkit-touch-callout:none] ${
-        producto.disponible ? 'active:scale-[0.98] active:bg-acero' : 'opacity-40'
+      className={`relative flex h-26 select-none flex-col justify-between overflow-hidden rounded-boton border border-l-6 border-borde bg-superficie p-3 text-left transition-transform duration-100 [-webkit-touch-callout:none] ${
+        producto.disponible ? 'active:scale-[0.98] active:bg-fondo' : 'opacity-40'
       }`}
     >
       <span className="flex gap-2">
@@ -69,7 +69,7 @@ export function BotonProducto({
           <img src={producto.imagen} alt="" className="size-10 shrink-0 rounded-md object-cover" />
         )}
       </span>
-      <span className="cifras text-grafito-suave">
+      <span className="cifras text-secundario">
         {producto.disponible ? textoPrecio(producto) : 'No disponible'}
       </span>
     </button>
@@ -124,7 +124,7 @@ export function Catalogo({
                   setBusqueda('');
                 }}
                 className={`min-h-14 shrink-0 rounded-boton border px-5 text-producto font-semibold ${
-                  actual ? 'border-grafito bg-grafito text-papel' : 'border-linea bg-papel text-grafito'
+                  actual ? 'border-tinta bg-tinta text-superficie' : 'border-borde bg-superficie text-tinta'
                 }`}
               >
                 {c.nombre}
@@ -133,21 +133,21 @@ export function Catalogo({
           })}
         </div>
         <label className="relative flex w-52 shrink-0 items-center max-sm:order-first max-sm:w-full">
-          <Search aria-hidden size={20} className="pointer-events-none absolute left-3 text-grafito-suave" />
+          <Search aria-hidden size={20} className="pointer-events-none absolute left-3 text-secundario" />
           <input
             type="search"
             aria-label="Buscar producto"
             placeholder="Buscar…"
             value={busqueda}
             onChange={(e) => setBusqueda(e.target.value)}
-            className="min-h-14 w-full rounded-boton border border-linea bg-papel pr-12 pl-10 focus:border-grafito [&::-webkit-search-cancel-button]:hidden"
+            className="min-h-14 w-full rounded-boton border border-borde bg-superficie pr-12 pl-10 focus:border-tinta [&::-webkit-search-cancel-button]:hidden"
           />
           {busqueda && (
             <button
               type="button"
               aria-label="Borrar búsqueda"
               onClick={() => setBusqueda('')}
-              className="absolute right-1 flex size-12 items-center justify-center text-grafito-suave"
+              className="absolute right-1 flex size-12 items-center justify-center text-secundario"
             >
               <X aria-hidden size={20} />
             </button>
@@ -159,13 +159,13 @@ export function Catalogo({
           <BotonProducto
             key={p.id}
             producto={p}
-            color={porId.get(p.categoriaId)?.color ?? '#5E6B73'}
+            color={porId.get(p.categoriaId)?.color ?? '#e3e6ea'}
             alTocar={() => alTocarProducto(p)}
             alMantener={alMantenerProducto && (() => alMantenerProducto(p))}
           />
         ))}
         {visibles.length === 0 && (
-          <p className="col-span-full p-8 text-center text-grafito-suave">
+          <p className="col-span-full p-8 text-center text-secundario">
             {busqueda.trim()
               ? `No hay productos que digan «${busqueda.trim()}».`
               : 'Aún no hay productos en esta categoría.'}

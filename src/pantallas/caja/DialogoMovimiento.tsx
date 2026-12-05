@@ -87,7 +87,7 @@ export function DialogoMovimiento({
         />
         <CampoDinero etiqueta="Monto" valor={monto} alCambiar={setMonto} />
         {error && (
-          <p className="text-faltante" role="alert">
+          <p className="text-error" role="alert">
             {error}
           </p>
         )}

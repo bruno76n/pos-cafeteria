@@ -79,12 +79,12 @@ function CajaAbierta({ turno, alCerrar }: { turno: Turno; alCerrar: (cerrado: Tu
       }
     >
       {aviso && (
-        <p className="rounded-boton bg-ambar-fondo p-3 text-ambar" role="alert">
+        <p className="rounded-boton bg-aviso-fondo p-3 text-aviso" role="alert">
           {aviso}
         </p>
       )}
       {avisoCuentas && (
-        <p className="rounded-boton bg-ambar-fondo p-3 text-ambar" role="status">
+        <p className="rounded-boton bg-aviso-fondo p-3 text-aviso" role="status">
           {avisoCuentas}
         </p>
       )}
@@ -94,7 +94,7 @@ function CajaAbierta({ turno, alCerrar }: { turno: Turno; alCerrar: (cerrado: Tu
       </p>
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
         <section
-          className="flex flex-col gap-4 rounded-hoja border border-linea bg-papel p-5"
+          className="flex flex-col gap-4 rounded-panel border border-borde bg-superficie p-5"
           aria-label="Contar efectivo"
         >
           <h2 className="text-seccion font-semibold">Cerrar caja · Contar efectivo</h2>
@@ -122,7 +122,7 @@ function CajaAbierta({ turno, alCerrar }: { turno: Turno; alCerrar: (cerrado: Tu
             </>
           ) : (
             <div className="flex flex-col items-start gap-3">
-              <p className="text-grafito-suave">Tu usuario no puede cerrar caja.</p>
+              <p className="text-secundario">Tu usuario no puede cerrar caja.</p>
               <Boton
                 variante="oscuro"
                 onClick={async () => setAutorizado(Boolean(await autorizar('cerrarCaja')))}
@@ -133,7 +133,7 @@ function CajaAbierta({ turno, alCerrar }: { turno: Turno; alCerrar: (cerrado: Tu
           )}
         </section>
         <section
-          className="flex flex-col gap-3 rounded-hoja border border-linea bg-papel px-5 py-3 lg:sticky lg:top-0"
+          className="flex flex-col gap-3 rounded-panel border border-borde bg-superficie px-5 py-3 lg:sticky lg:top-0"
           aria-label="Resumen del turno"
         >
           {(puedeCerrar || puede('verReportes')) && (
@@ -157,18 +157,18 @@ function CajaAbierta({ turno, alCerrar }: { turno: Turno; alCerrar: (cerrado: Tu
                 aria-label="Diferencia"
                 className={`cifras py-1 text-center text-[36px] leading-none font-extrabold ${
                   !yaContado
-                    ? 'text-grafito-suave'
+                    ? 'text-secundario'
                     : diferencia.tono === 'faltante'
-                      ? 'text-faltante'
+                      ? 'text-error'
                       : diferencia.tono === 'cafeto'
-                        ? 'text-cafeto'
+                        ? 'text-pantano'
                         : ''
                 }`}
               >
                 {yaContado ? diferencia.texto : 'Cuenta el efectivo'}
               </p>
               <label className="flex flex-col gap-1">
-                <span className="text-etiqueta text-grafito-suave">Nota (opcional)</span>
+                <span className="text-etiqueta text-secundario">Nota (opcional)</span>
                 <input
                   className={clasesEntrada}
                   value={nota}
@@ -177,7 +177,7 @@ function CajaAbierta({ turno, alCerrar }: { turno: Turno; alCerrar: (cerrado: Tu
                 />
               </label>
               {porSubir > 0 && (
-                <p className="rounded-boton bg-ambar-fondo p-3 text-ambar">
+                <p className="rounded-boton bg-aviso-fondo p-3 text-aviso">
                   Hay {porSubir} {porSubir === 1 ? 'venta' : 'ventas'} por subir; se subirán solas.
                 </p>
               )}
@@ -186,7 +186,7 @@ function CajaAbierta({ turno, alCerrar }: { turno: Turno; alCerrar: (cerrado: Tu
               </Boton>
             </>
           )}
-          <h3 className="mt-2 border-t border-linea pt-3 font-semibold">Totales del turno</h3>
+          <h3 className="mt-2 border-t border-borde pt-3 font-semibold">Totales del turno</h3>
           <TablaCifras filas={filasTotalesTurno(resumen)} />
         </section>
       </div>
@@ -207,7 +207,7 @@ export function CajaActual() {
   if (dispositivo && (dispositivo.tipo === 'consulta' || !dispositivo.activo)) {
     return (
       <Pantalla titulo="Caja actual">
-        <p className="text-grafito-suave">
+        <p className="text-secundario">
           {dispositivo.activo
             ? 'Este dispositivo es de consulta: no tiene caja. Revisa los cortes de caja.'
             : 'Esta tablet está desactivada: no vende ni abre caja. Actívala desde otra tablet en Configuración › Dispositivo.'}
@@ -219,7 +219,7 @@ export function CajaActual() {
   if (!turno) {
     return (
       <Pantalla titulo="Caja actual">
-        <div className="flex flex-col gap-4 rounded-hoja border border-linea bg-papel p-6">
+        <div className="flex flex-col gap-4 rounded-panel border border-borde bg-superficie p-6">
           <h2 className="text-seccion font-semibold">La caja está cerrada</h2>
           <FormularioAbrirCaja />
         </div>

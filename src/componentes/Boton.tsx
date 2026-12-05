@@ -5,11 +5,11 @@ type TamanoBoton = 'normal' | 'grande' | 'enorme';
 
 const VARIANTES: Record<VarianteBoton, string> = {
   // Cafeto: solo acciones de dinero y confirmación.
-  dinero: 'bg-cafeto text-papel active:bg-cafeto-oscuro',
-  oscuro: 'bg-grafito text-papel active:bg-black',
-  claro: 'bg-papel text-grafito border border-linea active:bg-acero',
-  peligro: 'bg-papel text-faltante border border-faltante/40 active:bg-faltante/10',
-  fantasma: 'bg-transparent text-grafito active:bg-linea/60',
+  dinero: 'bg-pantano text-superficie active:bg-pantano-oscuro',
+  oscuro: 'bg-tinta text-superficie active:bg-black',
+  claro: 'bg-superficie text-tinta border border-borde active:bg-fondo',
+  peligro: 'bg-superficie text-error border border-error/40 active:bg-error/10',
+  fantasma: 'bg-transparent text-tinta active:bg-borde/60',
 };
 
 const TAMANOS: Record<TamanoBoton, string> = {

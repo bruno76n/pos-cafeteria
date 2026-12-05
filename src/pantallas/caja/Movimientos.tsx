@@ -30,7 +30,7 @@ export function Movimientos() {
   if (!turno) {
     return (
       <Pantalla titulo="Movimientos">
-        <p className="text-grafito-suave">La caja está cerrada. Ábrela para registrar movimientos.</p>
+        <p className="text-secundario">La caja está cerrada. Ábrela para registrar movimientos.</p>
       </Pantalla>
     );
   }
@@ -54,21 +54,21 @@ export function Movimientos() {
       }
     >
       {movimientos.length === 0 ? (
-        <p className="p-8 text-center text-grafito-suave">Todavía no hay movimientos en este turno.</p>
+        <p className="p-8 text-center text-secundario">Todavía no hay movimientos en este turno.</p>
       ) : (
-        <ul className="flex flex-col rounded-hoja border border-linea bg-papel">
+        <ul className="flex flex-col rounded-panel border border-borde bg-superficie">
           {movimientos.map((m) => (
             <li
               key={m.id}
-              className="flex min-h-14 flex-wrap items-center gap-3 border-b border-linea px-4 py-2 last:border-b-0"
+              className="flex min-h-14 flex-wrap items-center gap-3 border-b border-borde px-4 py-2 last:border-b-0"
             >
-              <span className="cifras w-14 text-grafito-suave">{formatearHora(m.fecha)}</span>
+              <span className="cifras w-14 text-secundario">{formatearHora(m.fecha)}</span>
               <Insignia tono={m.tipo === 'entrada' ? 'cafeto' : 'neutro'}>{NOMBRE_TIPO[m.tipo]}</Insignia>
-              <span className={`min-w-0 flex-1 ${m.anulado ? 'text-grafito-suave line-through' : ''}`}>
+              <span className={`min-w-0 flex-1 ${m.anulado ? 'text-secundario line-through' : ''}`}>
                 {[m.categoria, m.concepto].filter(Boolean).join(' · ') || NOMBRE_TIPO[m.tipo]}
-                <span className="ml-2 text-etiqueta text-grafito-suave no-underline">{m.usuario.nombre}</span>
+                <span className="ml-2 text-etiqueta text-secundario no-underline">{m.usuario.nombre}</span>
               </span>
-              <span className={`cifras font-semibold ${m.anulado ? 'text-grafito-suave line-through' : ''}`}>
+              <span className={`cifras font-semibold ${m.anulado ? 'text-secundario line-through' : ''}`}>
                 {m.tipo === 'entrada' ? '+' : '−'}
                 {formatearDinero(m.monto)}
               </span>

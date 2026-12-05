@@ -12,12 +12,12 @@ export function Cortes() {
   return (
     <Pantalla titulo="Cortes de caja">
       {cortes.length === 0 ? (
-        <p className="p-8 text-center text-grafito-suave">Todavía no hay cortes de caja.</p>
+        <p className="p-8 text-center text-secundario">Todavía no hay cortes de caja.</p>
       ) : (
-        <div className="overflow-x-auto rounded-hoja border border-linea bg-papel">
+        <div className="overflow-x-auto rounded-panel border border-borde bg-superficie">
           <table className="w-full min-w-[720px]">
             <thead>
-              <tr className="border-b border-linea text-left text-etiqueta text-grafito-suave">
+              <tr className="border-b border-borde text-left text-etiqueta text-secundario">
                 <th className="px-4 py-3 font-normal">Cierre</th>
                 <th className="px-4 py-3 font-normal">Dispositivo</th>
                 <th className="px-4 py-3 font-normal">Abrió / cerró</th>
@@ -29,7 +29,7 @@ export function Cortes() {
               {cortes.map((t) => {
                 const dif = textoDiferencia(t.resumen?.diferencia ?? 0);
                 return (
-                  <tr key={t.id} className="h-14 border-b border-linea last:border-b-0 active:bg-acero">
+                  <tr key={t.id} className="h-14 border-b border-borde last:border-b-0 active:bg-fondo">
                     <td className="px-4">
                       <Link
                         to={`/caja/cortes/${t.id}`}
@@ -39,14 +39,14 @@ export function Cortes() {
                       </Link>
                     </td>
                     <td className="px-4">{t.dispositivoNombre}</td>
-                    <td className="px-4 text-grafito-suave">
+                    <td className="px-4 text-secundario">
                       {t.abiertoPor.nombre} / {t.cerradoPor?.nombre ?? '—'}
                     </td>
                     <td className="cifras px-4 text-right">
                       {formatearDinero(t.resumen?.totalVendido ?? 0)}
                     </td>
                     <td
-                      className={`cifras px-4 text-right font-semibold ${dif.tono === 'faltante' ? 'text-faltante' : dif.tono === 'cafeto' ? 'text-cafeto' : ''}`}
+                      className={`cifras px-4 text-right font-semibold ${dif.tono === 'faltante' ? 'text-error' : dif.tono === 'cafeto' ? 'text-pantano' : ''}`}
                     >
                       {dif.texto}
                     </td>

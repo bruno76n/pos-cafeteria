@@ -28,11 +28,11 @@ import type { Categoria, GrupoModificadores, Ingrediente, Producto } from '@/dom
 
 const clasesOpcion = (elegida: boolean) =>
   `flex min-h-14 items-center gap-2 rounded-boton border px-4 font-semibold active:scale-[0.98] disabled:opacity-40 ${
-    elegida ? 'border-grafito bg-grafito text-papel' : 'border-linea bg-papel text-grafito'
+    elegida ? 'border-tinta bg-tinta text-superficie' : 'border-borde bg-superficie text-tinta'
   }`;
 
 const clasesPrecioOpcion = (elegida: boolean) =>
-  `cifras font-normal ${elegida ? 'text-papel/80' : 'text-grafito-suave'}`;
+  `cifras font-normal ${elegida ? 'text-superficie/80' : 'text-secundario'}`;
 
 /** Ingredientes agrupados por su grupo, en el orden del catálogo. */
 function porGrupo(ingredientes: Ingrediente[]): [string | null, Ingrediente[]][] {
@@ -84,7 +84,7 @@ export function HojaPersonalizacion({
     <Hoja
       titulo={producto.nombre}
       encabezado={
-        <span className="cifras text-producto text-grafito-suave">
+        <span className="cifras text-producto text-secundario">
           {formatearDinero(precioBaseDe(producto, tamanoId))}
         </span>
       }
@@ -92,7 +92,7 @@ export function HojaPersonalizacion({
       pie={
         <div className="flex flex-wrap items-center gap-4">
           <div className="flex items-center gap-2" role="group" aria-label="Cantidad">
-            <span className="text-grafito-suave">Cantidad</span>
+            <span className="text-secundario">Cantidad</span>
             <Boton
               aria-label="Menos"
               onClick={() => setCantidad((n) => Math.max(1, n - 1))}
@@ -149,15 +149,15 @@ export function HojaPersonalizacion({
           <fieldset className="flex flex-col gap-3">
             <legend className="mb-1 text-producto font-semibold">Ingredientes</legend>
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              {indicacion && <p className="text-grafito-suave">{indicacion}</p>}
+              {indicacion && <p className="text-secundario">{indicacion}</p>}
               <p className="cifras font-semibold" aria-live="polite">
                 {contadorIngredientes(ingredientesIds.length, incluidosDe(producto, tamanoId))}
               </p>
             </div>
-            {posibles.length === 0 && <p className="text-grafito-suave">No hay ingredientes para elegir.</p>}
+            {posibles.length === 0 && <p className="text-secundario">No hay ingredientes para elegir.</p>}
             {porGrupo(posibles).map(([grupo, lista]) => (
               <div key={grupo ?? ''} className="flex flex-col gap-2">
-                {grupo && <p className="text-etiqueta text-grafito-suave">{grupo}</p>}
+                {grupo && <p className="text-etiqueta text-secundario">{grupo}</p>}
                 <div className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-2">
                   {lista.map((i) => {
                     const elegido = ingredientesIds.includes(i.id);
@@ -187,7 +187,7 @@ export function HojaPersonalizacion({
           return (
             <fieldset key={g.id} className="flex flex-col gap-2">
               <legend className="mb-2 text-producto font-semibold">
-                {g.nombre} <span className="font-normal text-grafito-suave">{indicacionGrupo(g)}</span>
+                {g.nombre} <span className="font-normal text-secundario">{indicacionGrupo(g)}</span>
               </legend>
               <div className="flex flex-wrap gap-2">
                 {g.opciones.map((o) => {
@@ -215,7 +215,7 @@ export function HojaPersonalizacion({
           );
         })}
         <label className="flex flex-col gap-1">
-          <span className="text-etiqueta text-grafito-suave">Nota</span>
+          <span className="text-etiqueta text-secundario">Nota</span>
           <input
             className={clasesEntrada}
             value={nota}

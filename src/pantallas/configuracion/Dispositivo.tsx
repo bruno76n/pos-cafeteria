@@ -22,26 +22,26 @@ function OtrosDispositivos({ miId }: { miId: string }) {
 
   return (
     <section
-      className="flex flex-col gap-3 rounded-hoja border border-linea bg-papel p-5"
+      className="flex flex-col gap-3 rounded-panel border border-borde bg-superficie p-5"
       aria-label="Otros dispositivos"
     >
       <h2 className="text-seccion font-semibold">Otros dispositivos</h2>
-      <p className="text-etiqueta text-grafito-suave">
+      <p className="text-etiqueta text-secundario">
         Una tablet desactivada deja de vender y de abrir caja. Sus ventas y cortes se conservan.
       </p>
       <ul className="flex flex-col">
         {otros.map((d) => (
-          <li key={d.id} className="flex flex-wrap items-center gap-3 border-t border-linea py-3">
+          <li key={d.id} className="flex flex-wrap items-center gap-3 border-t border-borde py-3">
             <span className="min-w-0 flex-1">
               <span className={`text-producto font-semibold ${d.activo ? '' : 'opacity-50'}`}>
                 {d.nombre}
               </span>
-              <span className="block text-etiqueta text-grafito-suave">
+              <span className="block text-etiqueta text-secundario">
                 {d.tipo === 'caja' ? `Folios ${d.prefijo}-…, último ${d.ultimoFolio}` : 'Solo consulta'}
               </span>
             </span>
             {!d.activo && <Insignia tono="ambar">Desactivada</Insignia>}
-            <span className="flex items-center gap-2 text-etiqueta text-grafito-suave">
+            <span className="flex items-center gap-2 text-etiqueta text-secundario">
               Activa
               <Interruptor
                 soloInterruptor
@@ -69,7 +69,7 @@ export function ConfigDispositivo() {
 
   return (
     <Pantalla titulo="Dispositivo">
-      <section className="rounded-hoja border border-linea bg-papel p-5" aria-label="Este dispositivo">
+      <section className="rounded-panel border border-borde bg-superficie p-5" aria-label="Este dispositivo">
         <FormularioDispositivo
           key={dispositivo.actualizadoEn}
           actual={dispositivo}
@@ -77,14 +77,14 @@ export function ConfigDispositivo() {
           alGuardar={() => setGuardado(true)}
         />
         {guardado && (
-          <p className="mt-2 text-cafeto" role="status">
+          <p className="mt-2 text-pantano" role="status">
             Dispositivo guardado.
           </p>
         )}
       </section>
       {esAdmin && <OtrosDispositivos miId={dispositivo.id} />}
       <section
-        className="flex flex-col gap-3 rounded-hoja border border-linea bg-papel p-5"
+        className="flex flex-col gap-3 rounded-panel border border-borde bg-superficie p-5"
         aria-label="Bloqueo automático"
       >
         <Segmentos
@@ -94,7 +94,7 @@ export function ConfigDispositivo() {
           opciones={MINUTOS.map((m) => ({ valor: m, texto: m === '0' ? 'Nunca' : `${m} min` }))}
         />
       </section>
-      <section className="rounded-hoja border border-linea bg-papel p-5" aria-label="Tema">
+      <section className="rounded-panel border border-borde bg-superficie p-5" aria-label="Tema">
         <Segmentos
           etiqueta="Tema"
           valor={tema ?? 'claro'}
@@ -106,9 +106,9 @@ export function ConfigDispositivo() {
           ]}
         />
       </section>
-      <section className="rounded-hoja border border-linea bg-papel p-5" aria-label="Almacenamiento">
+      <section className="rounded-panel border border-borde bg-superficie p-5" aria-label="Almacenamiento">
         <h2 className="mb-1 text-seccion font-semibold">Almacenamiento</h2>
-        <p className={persistente ? 'text-cafeto' : 'text-ambar'}>
+        <p className={persistente ? 'text-pantano' : 'text-aviso'}>
           {persistente
             ? 'Persistente: el navegador no borrará las ventas guardadas en esta tablet.'
             : 'No persistente: si falta espacio, el navegador podría borrar los datos locales. Instala la app para protegerlos.'}

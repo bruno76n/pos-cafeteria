@@ -14,7 +14,7 @@ export function TecladoNumerico({ alTecla }: { alTecla: (tecla: TeclaNumerica) =
           type="button"
           aria-label={t === 'borrar' ? 'Borrar' : t}
           onClick={() => alTecla(t)}
-          className="flex min-h-16 items-center justify-center rounded-boton border border-linea bg-papel text-pantalla font-semibold active:scale-[0.98] active:bg-acero"
+          className="flex min-h-16 items-center justify-center rounded-boton border border-borde bg-superficie text-pantalla font-semibold active:scale-[0.98] active:bg-fondo"
         >
           {t === 'borrar' ? <Delete aria-hidden /> : t}
         </button>

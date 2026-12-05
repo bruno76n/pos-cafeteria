@@ -30,18 +30,18 @@ export function AvisosSync() {
   return (
     <div aria-live="polite">
       {conexion === 'sin-conexion' && (
-        <p className="flex items-center gap-2 border-b border-linea bg-ambar-fondo px-4 py-2 text-etiqueta text-ambar">
+        <p className="flex items-center gap-2 border-b border-borde bg-aviso-fondo px-4 py-2 text-etiqueta text-aviso">
           <CloudOff aria-hidden size={18} />
           Sin conexión. Las ventas se guardan en esta tablet y se suben solas.
         </p>
       )}
       {conexion === 'error' && (
-        <div className="flex flex-wrap items-center gap-3 border-b border-linea bg-papel px-4 py-2 text-etiqueta text-faltante">
+        <div className="flex flex-wrap items-center gap-3 border-b border-borde bg-superficie px-4 py-2 text-etiqueta text-error">
           <CloudAlert aria-hidden size={18} />
           <p className="flex-1">
             <span className="font-semibold">Error de sincronización.</span> Las ventas se guardan en esta
             tablet y se vuelve a intentar sola.
-            {esAdmin && detalle && <span className="block text-grafito-suave">{detalle}</span>}
+            {esAdmin && detalle && <span className="block text-secundario">{detalle}</span>}
           </p>
           {esAdmin && (
             <Boton
@@ -59,12 +59,12 @@ export function AvisosSync() {
           <div
             key={e.id}
             role="alert"
-            className="flex flex-wrap items-center gap-3 border-b border-linea bg-papel px-4 py-2 text-faltante"
+            className="flex flex-wrap items-center gap-3 border-b border-borde bg-superficie px-4 py-2 text-error"
           >
             <CircleAlert aria-hidden size={20} />
             <p className="flex-1">
               <span className="font-semibold">{describirError(e)} no se pudo subir.</span>{' '}
-              <span className="text-etiqueta text-grafito-suave">{e.motivo}</span>
+              <span className="text-etiqueta text-secundario">{e.motivo}</span>
             </p>
             <Boton
               variante="claro"

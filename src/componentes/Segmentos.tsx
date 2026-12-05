@@ -17,7 +17,7 @@ export function Segmentos<T extends string>({
 }) {
   return (
     <fieldset className="flex flex-col gap-1">
-      <legend className="mb-1 text-etiqueta text-grafito-suave">{etiqueta}</legend>
+      <legend className="mb-1 text-etiqueta text-secundario">{etiqueta}</legend>
       <div className="flex flex-wrap gap-2">
         {opciones.map((o) => (
           <button
@@ -27,8 +27,8 @@ export function Segmentos<T extends string>({
             onClick={() => alCambiar(o.valor)}
             className={`min-h-12 rounded-boton border px-4 font-semibold ${
               o.valor === valor
-                ? 'border-grafito bg-grafito text-papel'
-                : 'border-linea bg-papel text-grafito'
+                ? 'border-tinta bg-tinta text-superficie'
+                : 'border-borde bg-superficie text-tinta'
             }`}
           >
             {o.texto}

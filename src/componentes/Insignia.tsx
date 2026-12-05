@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
 
 const TONOS = {
-  neutro: 'bg-acero text-grafito-suave border-linea',
-  ambar: 'bg-ambar-fondo text-ambar border-ambar/20',
-  faltante: 'bg-faltante/10 text-faltante border-faltante/20',
-  cafeto: 'bg-cafeto/10 text-cafeto border-cafeto/20',
+  neutro: 'bg-fondo text-secundario border-borde',
+  ambar: 'bg-aviso-fondo text-aviso border-aviso/20',
+  faltante: 'bg-error/10 text-error border-error/20',
+  cafeto: 'bg-pantano/10 text-pantano border-pantano/20',
 };
 
 export function Insignia({ tono = 'neutro', children }: { tono?: keyof typeof TONOS; children: ReactNode }) {

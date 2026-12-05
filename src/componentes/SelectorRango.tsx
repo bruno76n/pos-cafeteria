@@ -60,7 +60,7 @@ export function SelectorRango({
             })
           }
           className={`min-h-12 rounded-boton border px-4 font-semibold ${
-            valor.tipo === p.tipo ? 'border-grafito bg-grafito text-papel' : 'border-linea bg-papel'
+            valor.tipo === p.tipo ? 'border-tinta bg-tinta text-superficie' : 'border-borde bg-superficie'
           }`}
         >
           {p.texto}
@@ -68,7 +68,7 @@ export function SelectorRango({
       ))}
       {valor.tipo === 'personalizado' && (
         <>
-          <label className="flex flex-col gap-1 text-etiqueta text-grafito-suave">
+          <label className="flex flex-col gap-1 text-etiqueta text-secundario">
             Desde
             <input
               type="date"
@@ -78,7 +78,7 @@ export function SelectorRango({
               onChange={(e) => cambiarDia('desde', e.target.value)}
             />
           </label>
-          <label className="flex flex-col gap-1 text-etiqueta text-grafito-suave">
+          <label className="flex flex-col gap-1 text-etiqueta text-secundario">
             Hasta
             <input
               type="date"

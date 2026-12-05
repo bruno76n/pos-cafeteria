@@ -40,9 +40,9 @@ export function Cuentas() {
         </Boton>
       }
     >
-      {!turno && <p className="text-grafito-suave">Abre la caja para abrir cuentas y cobrarlas.</p>}
+      {!turno && <p className="text-secundario">Abre la caja para abrir cuentas y cobrarlas.</p>}
       {cuentas.length === 0 ? (
-        <p className="p-8 text-center text-grafito-suave">No hay cuentas abiertas.</p>
+        <p className="p-8 text-center text-secundario">No hay cuentas abiertas.</p>
       ) : (
         <ul className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-3">
           {cuentas.map(({ cuenta, lineas, comandas }) => (
@@ -50,13 +50,13 @@ export function Cuentas() {
               <button
                 type="button"
                 onClick={() => abrir(cuenta.id)}
-                className="flex min-h-40 w-full flex-col items-start gap-1 rounded-hoja border border-linea bg-papel p-4 text-left active:bg-acero"
+                className="flex min-h-40 w-full flex-col items-start gap-1 rounded-panel border border-borde bg-superficie p-4 text-left active:bg-fondo"
               >
                 <span className="text-pantalla leading-none font-bold">Cuenta {cuenta.numero}</span>
-                <span className={cuenta.nombre ? 'text-producto font-semibold' : 'text-grafito-suave'}>
+                <span className={cuenta.nombre ? 'text-producto font-semibold' : 'text-secundario'}>
                   {cuenta.nombre ?? 'Sin nombre'}
                 </span>
-                <span className="text-etiqueta text-grafito-suave">
+                <span className="text-etiqueta text-secundario">
                   {comandas === 1 ? '1 comanda' : `${comandas} comandas`} ·{' '}
                   {formatearHora(cuenta.fecha, config.zonaHoraria)}
                   {variasCajas && ` · ${cuenta.dispositivoNombre}`}

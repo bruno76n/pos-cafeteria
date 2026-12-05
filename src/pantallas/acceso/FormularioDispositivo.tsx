@@ -61,7 +61,7 @@ export function FormularioDispositivo({
       />
       {tipo === 'caja' && (
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-1 text-etiqueta text-grafito-suave">
+          <legend className="mb-1 text-etiqueta text-secundario">
             Letra de los folios (A-000123). Cada caja usa una distinta.
           </legend>
           <div className="grid grid-cols-[repeat(auto-fill,minmax(52px,1fr))] gap-2">
@@ -77,10 +77,10 @@ export function FormularioDispositivo({
                   onClick={() => setPrefijo(l)}
                   className={`min-h-12 rounded-boton border text-producto font-semibold ${
                     prefijo === l
-                      ? 'border-grafito bg-grafito text-papel'
+                      ? 'border-tinta bg-tinta text-superficie'
                       : otro
-                        ? 'border-dashed border-linea bg-acero text-grafito-suave'
-                        : 'border-linea bg-papel'
+                        ? 'border-dashed border-borde bg-fondo text-secundario'
+                        : 'border-borde bg-superficie'
                   }`}
                 >
                   {l}
@@ -89,7 +89,7 @@ export function FormularioDispositivo({
             })}
           </div>
           {enUso && (
-            <p className="rounded-boton bg-ambar-fondo p-3 text-ambar" role="alert">
+            <p className="rounded-boton bg-aviso-fondo p-3 text-aviso" role="alert">
               La letra {prefijo} ya la usa «{enUso.nombre}». Úsala solo si esta tablet reemplaza a esa caja;
               si no, los folios se repetirán.
             </p>
@@ -97,7 +97,7 @@ export function FormularioDispositivo({
         </fieldset>
       )}
       {error && (
-        <p className="text-faltante" role="alert">
+        <p className="text-error" role="alert">
           {error}
         </p>
       )}

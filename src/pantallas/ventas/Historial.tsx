@@ -115,10 +115,10 @@ export function Historial() {
           )}
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-hoja border border-linea bg-papel">
+        <div className="overflow-x-auto rounded-panel border border-borde bg-superficie">
           <table className="w-full min-w-[860px]">
             <thead>
-              <tr className="border-b border-linea text-left text-etiqueta text-grafito-suave">
+              <tr className="border-b border-borde text-left text-etiqueta text-secundario">
                 <th className="px-4 py-3 font-normal">Folio</th>
                 <th className="px-4 py-3 font-normal">{variosDias ? 'Fecha' : 'Hora'}</th>
                 <th className="px-4 py-3 font-normal">Productos</th>
@@ -133,7 +133,7 @@ export function Historial() {
                 <tr
                   key={v.id}
                   onClick={() => navegar(`/ventas/${v.id}`)}
-                  className="h-14 cursor-pointer border-b border-linea last:border-b-0 active:bg-acero"
+                  className="h-14 cursor-pointer border-b border-borde last:border-b-0 active:bg-fondo"
                 >
                   <td className="px-4">
                     <Link
@@ -144,17 +144,17 @@ export function Historial() {
                       {v.folio}
                     </Link>
                   </td>
-                  <td className="cifras px-4 text-grafito-suave">
+                  <td className="cifras px-4 text-secundario">
                     {variosDias
                       ? `${formatearFecha(v.fecha).slice(0, 5)} ${formatearHora(v.fecha)}`
                       : formatearHora(v.fecha)}
                   </td>
                   <td className="max-w-72 truncate px-4">{resumenProductos(v)}</td>
                   <td className="cifras px-4 text-right font-semibold">{formatearDinero(v.total)}</td>
-                  <td className="px-4 text-grafito-suave">
+                  <td className="px-4 text-secundario">
                     {v.pagos.length ? v.pagos.map((p) => NOMBRE_METODO[p.metodo]).join(' + ') : '—'}
                   </td>
-                  <td className="px-4 text-grafito-suave">{v.cajero.nombre}</td>
+                  <td className="px-4 text-secundario">{v.cajero.nombre}</td>
                   <td className="px-4">
                     <span className="flex flex-wrap gap-1">
                       {v.estado !== 'pagada' && (

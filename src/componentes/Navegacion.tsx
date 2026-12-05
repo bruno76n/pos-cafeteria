@@ -22,7 +22,7 @@ function Enlace({ s, alTocar }: { s: Seccion; alTocar?: () => void }) {
         {insignia > 0 && (
           <span
             aria-label={insignia === 1 ? '1 cuenta abierta' : `${insignia} cuentas abiertas`}
-            className="absolute -top-1.5 -right-3 min-w-5 rounded-full bg-cafeto px-1 text-center text-[11px] leading-5 font-bold text-papel"
+            className="absolute -top-1.5 -right-3 min-w-5 rounded-full bg-pantano px-1 text-center text-[11px] leading-5 font-bold text-superficie"
           >
             {insignia}
           </span>

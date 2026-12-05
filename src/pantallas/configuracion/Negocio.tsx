@@ -32,7 +32,7 @@ function Formulario({
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_auto]">
-      <div className="flex flex-col gap-4 rounded-hoja border border-linea bg-papel p-5">
+      <div className="flex flex-col gap-4 rounded-panel border border-borde bg-superficie p-5">
         <Campo
           etiqueta="Nombre del negocio"
           value={negocio.nombre}
@@ -64,7 +64,7 @@ function Formulario({
               Quitar logo
             </Boton>
           )}
-          {errorLogo && <p className="text-faltante">{errorLogo}</p>}
+          {errorLogo && <p className="text-error">{errorLogo}</p>}
         </div>
         <Campo
           etiqueta="Dirección"
@@ -93,13 +93,13 @@ function Formulario({
             {categorias.map((c) => (
               <span
                 key={c}
-                className="inline-flex min-h-12 items-center gap-1 rounded-boton border border-linea pl-3"
+                className="inline-flex min-h-12 items-center gap-1 rounded-boton border border-borde pl-3"
               >
                 {c}
                 <button
                   type="button"
                   aria-label={`Quitar ${c}`}
-                  className="flex size-11 items-center justify-center text-grafito-suave"
+                  className="flex size-11 items-center justify-center text-secundario"
                   onClick={() => setCategorias(categorias.filter((x) => x !== c))}
                 >
                   <X aria-hidden size={18} />

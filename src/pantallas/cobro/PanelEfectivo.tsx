@@ -25,7 +25,7 @@ export function PanelEfectivo({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-baseline justify-between gap-4">
-        <span className="text-seccion text-grafito-suave">Recibido</span>
+        <span className="text-seccion text-secundario">Recibido</span>
         <span className="cifras text-total font-extrabold" aria-live="polite">
           {recibido === null ? '—' : formatearDinero(recibido)}
         </span>
@@ -55,7 +55,7 @@ export function PanelEfectivo({
           }}
         />
         <div className="flex flex-col items-center gap-1 text-center">
-          <span className="text-seccion text-grafito-suave">Cambio</span>
+          <span className="text-seccion text-secundario">Cambio</span>
           <span className="cifras text-[48px] leading-none font-extrabold" aria-live="polite">
             {formatearDinero(cambio)}
           </span>

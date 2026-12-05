@@ -35,17 +35,17 @@ export function BarraSuperior() {
             <div className="fixed inset-0 z-30" onPointerDown={() => setMenuAbierto(false)} />
             <div
               role="menu"
-              className="absolute right-0 top-full z-40 mt-1 w-56 overflow-hidden rounded-boton border border-linea bg-papel text-grafito shadow-lg"
+              className="absolute right-0 top-full z-40 mt-1 w-56 overflow-hidden rounded-boton border border-borde bg-superficie text-tinta shadow-lg"
             >
               {usuario && (
-                <p className="border-b border-linea px-4 py-3 text-etiqueta text-grafito-suave">
+                <p className="border-b border-borde px-4 py-3 text-etiqueta text-secundario">
                   {usuario.nombre} · {NOMBRE_ROL[usuario.rol]}
                 </p>
               )}
               <button
                 type="button"
                 role="menuitem"
-                className="flex min-h-12 w-full items-center gap-3 px-4 text-left active:bg-acero"
+                className="flex min-h-12 w-full items-center gap-3 px-4 text-left active:bg-fondo"
                 onClick={bloquear}
               >
                 <UserRound aria-hidden size={20} /> Cambiar usuario
@@ -53,7 +53,7 @@ export function BarraSuperior() {
               <button
                 type="button"
                 role="menuitem"
-                className="flex min-h-12 w-full items-center gap-3 px-4 text-left active:bg-acero"
+                className="flex min-h-12 w-full items-center gap-3 px-4 text-left active:bg-fondo"
                 onClick={bloquear}
               >
                 <Lock aria-hidden size={20} /> Bloquear

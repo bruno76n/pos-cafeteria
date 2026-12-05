@@ -61,7 +61,7 @@ export function VistaTicket({
   etiqueta?: string;
 }) {
   return (
-    <div className={`overflow-x-auto rounded-boton border border-linea bg-white p-4 shadow-sm ${className}`}>
+    <div className={`overflow-x-auto rounded-boton border border-borde bg-white p-4 shadow-sm ${className}`}>
       <style>{estilosTicket(doc, '.vista-ticket')}</style>
       <div
         className="vista-ticket mx-auto text-[13px]"

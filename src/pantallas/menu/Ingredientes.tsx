@@ -118,7 +118,7 @@ export function Ingredientes() {
           ))}
         </datalist>
         <form
-          className="mb-4 flex flex-wrap items-end gap-3 rounded-hoja border border-linea bg-papel p-4"
+          className="mb-4 flex flex-wrap items-end gap-3 rounded-panel border border-borde bg-superficie p-4"
           onSubmit={(e) => {
             e.preventDefault();
             void agregar();
@@ -147,13 +147,13 @@ export function Ingredientes() {
           </Boton>
         </form>
         {ingredientes.length === 0 ? (
-          <p className="p-8 text-center text-grafito-suave">Aún no hay ingredientes.</p>
+          <p className="p-8 text-center text-secundario">Aún no hay ingredientes.</p>
         ) : (
-          <ul className="flex flex-col rounded-hoja border border-linea bg-papel">
+          <ul className="flex flex-col rounded-panel border border-borde bg-superficie">
             {ingredientes.map((ing, i) => (
               <li
                 key={ing.id}
-                className="flex min-h-16 flex-wrap items-center gap-3 border-b border-linea px-4 py-2 last:border-b-0"
+                className="flex min-h-16 flex-wrap items-center gap-3 border-b border-borde px-4 py-2 last:border-b-0"
               >
                 <span className="min-w-0 flex-1">
                   <span className={`text-producto font-semibold ${ing.disponible ? '' : 'opacity-50'}`}>
@@ -165,7 +165,7 @@ export function Ingredientes() {
                     </span>
                   )}
                 </span>
-                <span className="flex items-center gap-2 text-etiqueta text-grafito-suave">
+                <span className="flex items-center gap-2 text-etiqueta text-secundario">
                   Disponible
                   <Interruptor
                     soloInterruptor
@@ -199,7 +199,7 @@ export function Ingredientes() {
                 </Boton>
                 <Boton
                   variante="fantasma"
-                  className="w-12 px-0 text-faltante"
+                  className="w-12 px-0 text-error"
                   aria-label={`Eliminar ${ing.nombre}`}
                   onClick={() => setEliminando(ing)}
                 >

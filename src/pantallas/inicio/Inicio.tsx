@@ -18,8 +18,8 @@ import { useUsuarioActivo } from '@/estado/sesion';
 
 function Renglon({ etiqueta, valor, grande }: { etiqueta: string; valor: string; grande?: boolean }) {
   return (
-    <div className="flex items-baseline justify-between gap-4 border-b border-linea py-3 last:border-b-0">
-      <span className={grande ? 'text-seccion' : 'text-producto text-grafito-suave'}>{etiqueta}</span>
+    <div className="flex items-baseline justify-between gap-4 border-b border-borde py-3 last:border-b-0">
+      <span className={grande ? 'text-seccion' : 'text-producto text-secundario'}>{etiqueta}</span>
       <span className={`cifras ${grande ? 'text-pantalla font-bold' : 'text-seccion font-semibold'}`}>
         {valor}
       </span>
@@ -38,7 +38,7 @@ function EstadoCaja({ turno, conMontos }: { turno: Turno | null; conMontos: bool
         Abierta por <strong>{turno.abiertoPor.nombre}</strong> desde las {formatearHora(turno.abiertoEn)}
         {turno.dia !== diaLocal() && ` del ${formatearFecha(turno.abiertoEn)}`}
       </p>
-      <p className="text-grafito-suave">
+      <p className="text-secundario">
         {resumen.ventas} {resumen.ventas === 1 ? 'venta' : 'ventas'} en este turno
       </p>
       {conMontos && (
@@ -79,7 +79,7 @@ export function Inicio() {
   );
   const cuentasAbiertas = esCaja && puede('vender') && <CuentasAbiertas />;
   const avisoCaja = aviso && (
-    <p className="rounded-boton bg-ambar-fondo p-3 text-ambar" role="alert">
+    <p className="rounded-boton bg-aviso-fondo p-3 text-aviso" role="alert">
       {aviso}
     </p>
   );
@@ -88,7 +88,7 @@ export function Inicio() {
     return (
       <Pantalla titulo={`Hola, ${usuario.nombre}`}>
         {avisoCaja}
-        <div className="flex max-w-xl flex-col gap-4 rounded-hoja border border-linea bg-papel p-6">
+        <div className="flex max-w-xl flex-col gap-4 rounded-panel border border-borde bg-superficie p-6">
           <h2 className="text-seccion font-semibold">Caja</h2>
           <EstadoCaja turno={turno} conMontos={false} />
           {cuentasAbiertas}
@@ -103,7 +103,7 @@ export function Inicio() {
     <Pantalla titulo="Hoy">
       {avisoCaja}
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <section className="rounded-hoja border border-linea bg-papel px-6 py-3" aria-label="Ventas de hoy">
+        <section className="rounded-panel border border-borde bg-superficie px-6 py-3" aria-label="Ventas de hoy">
           <Renglon etiqueta="Total vendido" valor={formatearDinero(r.totalVendido)} grande />
           <Renglon etiqueta="Ventas" valor={String(r.numeroVentas)} />
           <Renglon etiqueta="Ticket promedio" valor={formatearDinero(r.ticketPromedio)} />
@@ -113,7 +113,7 @@ export function Inicio() {
         </section>
         <div className="flex flex-col gap-4">
           <section
-            className="flex flex-col gap-3 rounded-hoja border border-linea bg-papel p-5"
+            className="flex flex-col gap-3 rounded-panel border border-borde bg-superficie p-5"
             aria-label="Caja actual"
           >
             <h2 className="text-seccion font-semibold">Caja actual</h2>
@@ -121,22 +121,22 @@ export function Inicio() {
             {cuentasAbiertas}
             {accionPrincipal}
           </section>
-          <section className="rounded-hoja border border-linea bg-papel p-5" aria-label="Más vendidos hoy">
+          <section className="rounded-panel border border-borde bg-superficie p-5" aria-label="Más vendidos hoy">
             <h2 className="mb-2 text-seccion font-semibold">Más vendidos hoy</h2>
             {r.productos.length === 0 ? (
-              <p className="text-grafito-suave">Todavía no hay ventas hoy.</p>
+              <p className="text-secundario">Todavía no hay ventas hoy.</p>
             ) : (
               <ol className="flex flex-col">
                 {r.productos.slice(0, 5).map((p, i) => (
                   <li
                     key={p.productoId}
-                    className="flex justify-between gap-3 border-b border-linea py-2 last:border-b-0"
+                    className="flex justify-between gap-3 border-b border-borde py-2 last:border-b-0"
                   >
                     <span>
-                      <span className="cifras mr-2 text-grafito-suave">{i + 1}.</span>
+                      <span className="cifras mr-2 text-secundario">{i + 1}.</span>
                       {p.nombre}
                     </span>
-                    <span className="cifras text-grafito-suave">
+                    <span className="cifras text-secundario">
                       {p.cantidad} · {formatearDinero(p.importe)}
                     </span>
                   </li>
@@ -145,7 +145,7 @@ export function Inicio() {
             )}
           </section>
           <section
-            className="rounded-hoja border border-linea bg-papel px-5 py-2"
+            className="rounded-panel border border-borde bg-superficie px-5 py-2"
             aria-label="Resumen del día"
           >
             <TablaCifras

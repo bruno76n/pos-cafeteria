@@ -97,7 +97,7 @@ function Formulario({
       }
     >
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_260px]">
-        <div className="flex flex-col gap-5 rounded-hoja border border-linea bg-papel p-5">
+        <div className="flex flex-col gap-5 rounded-panel border border-borde bg-superficie p-5">
           <Campo
             etiqueta="Nombre"
             value={p.nombre}
@@ -177,7 +177,7 @@ function Formulario({
               </Boton>
             )}
             {errorImagen && (
-              <p className="text-faltante" role="alert">
+              <p className="text-error" role="alert">
                 {errorImagen}
               </p>
             )}
@@ -205,7 +205,7 @@ function Formulario({
             alCambiar={(gruposIds) => cambiar({ gruposIds })}
           />
           {error && (
-            <p className="text-faltante" role="alert">
+            <p className="text-error" role="alert">
               {error}
             </p>
           )}
@@ -228,10 +228,10 @@ function Formulario({
           </div>
         </div>
         <aside className="flex flex-col gap-2" aria-label="Vista previa">
-          <p className="text-etiqueta text-grafito-suave">Así se verá en Nueva venta</p>
+          <p className="text-etiqueta text-secundario">Así se verá en Nueva venta</p>
           <BotonProducto
             producto={{ ...p, nombre: p.nombre || 'Producto', actualizadoEn: '' }}
-            color={categoria?.color ?? '#5E6B73'}
+            color={categoria?.color ?? '#e3e6ea'}
             alTocar={() => {}}
           />
         </aside>
@@ -269,7 +269,7 @@ export function EditarProducto() {
   if (!esNuevo && !existente) {
     return (
       <Pantalla titulo="Producto">
-        <p className="text-grafito-suave">Este producto ya no existe.</p>
+        <p className="text-secundario">Este producto ya no existe.</p>
       </Pantalla>
     );
   }

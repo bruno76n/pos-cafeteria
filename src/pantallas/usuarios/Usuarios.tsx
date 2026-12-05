@@ -118,7 +118,7 @@ function FormularioUsuario({
           alCambiar={(activo) => cambiar({ activo })}
         />
         {error && (
-          <p className="text-faltante" role="alert">
+          <p className="text-error" role="alert">
             {error}
           </p>
         )}
@@ -150,16 +150,16 @@ export function Usuarios() {
         </Boton>
       }
     >
-      <ul className="flex flex-col rounded-hoja border border-linea bg-papel">
+      <ul className="flex flex-col rounded-panel border border-borde bg-superficie">
         {ordenados.map((u) => (
           <li
             key={u.id}
-            className="flex min-h-16 items-center gap-3 border-b border-linea px-4 py-2 last:border-b-0"
+            className="flex min-h-16 items-center gap-3 border-b border-borde px-4 py-2 last:border-b-0"
           >
-            <span className={`flex-1 text-producto font-semibold ${u.activo ? '' : 'text-grafito-suave'}`}>
+            <span className={`flex-1 text-producto font-semibold ${u.activo ? '' : 'text-secundario'}`}>
               {u.nombre}
             </span>
-            <span className="w-32 text-grafito-suave">{NOMBRE_ROL[u.rol]}</span>
+            <span className="w-32 text-secundario">{NOMBRE_ROL[u.rol]}</span>
             <span className="w-24">
               {u.activo ? <Insignia tono="cafeto">Activo</Insignia> : <Insignia>Inactivo</Insignia>}
             </span>

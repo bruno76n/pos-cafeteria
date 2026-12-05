@@ -103,7 +103,7 @@ export function CobroListo({
       role="dialog"
       aria-modal="true"
       aria-label="Cobro listo"
-      className="fixed inset-0 z-30 flex flex-col overflow-y-auto bg-papel"
+      className="fixed inset-0 z-30 flex flex-col overflow-y-auto bg-superficie"
     >
       <header className="flex flex-wrap items-baseline gap-x-6 gap-y-1 bg-black px-6 py-4 text-white">
         <h1 className="text-pantalla font-bold">Cobro listo</h1>
@@ -119,7 +119,7 @@ export function CobroListo({
       <div className="grid flex-1 gap-6 p-6 landscape:grid-cols-[minmax(0,1fr)_440px] max-sm:p-4">
         <section aria-label="Cambio" className="flex min-w-0 flex-col justify-center gap-6">
           <div>
-            <p className="text-seccion text-grafito-suave">Cambio</p>
+            <p className="text-seccion text-secundario">Cambio</p>
             <p
               className="cifras leading-none font-extrabold"
               // 132 px en tablet; más chico si no cabe (vertical o celular).
@@ -142,9 +142,9 @@ export function CobroListo({
           <div role="status" className="flex min-h-16 flex-col justify-center text-producto">
             {impresion?.estado === 'error' ? (
               <>
-                <p className="font-semibold text-faltante">{impresion.fallo?.mensaje}</p>
+                <p className="font-semibold text-error">{impresion.fallo?.mensaje}</p>
                 {impresion.fallo?.ayuda && (
-                  <p className="text-etiqueta text-grafito-suave">{impresion.fallo.ayuda}</p>
+                  <p className="text-etiqueta text-secundario">{impresion.fallo.ayuda}</p>
                 )}
               </>
             ) : (
@@ -180,7 +180,7 @@ export function CobroListo({
           </div>
           <Boton
             tamano="grande"
-            className="mt-auto min-h-[76px]! border-2 border-grafito! text-seccion"
+            className="mt-auto min-h-[76px]! border-2 border-tinta! text-seccion"
             onClick={alTerminar}
           >
             Nueva venta

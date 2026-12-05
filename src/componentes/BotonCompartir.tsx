@@ -53,7 +53,7 @@ export function BotonCompartir({
               <Copy aria-hidden /> Copiar texto
             </Boton>
             <a
-              className="inline-flex min-h-16 items-center justify-center gap-2 rounded-boton border border-linea bg-papel px-5 text-producto font-semibold active:bg-acero"
+              className="inline-flex min-h-16 items-center justify-center gap-2 rounded-boton border border-borde bg-superficie px-5 text-producto font-semibold active:bg-fondo"
               href={`https://wa.me/?text=${encodeURIComponent(texto)}`}
               target="_blank"
               rel="noreferrer"

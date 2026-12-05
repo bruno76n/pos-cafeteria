@@ -37,9 +37,9 @@ export function TamanosProducto({
     <fieldset className="flex flex-col gap-2">
       <legend className="mb-1 text-producto font-semibold">Tamaños</legend>
       {tamanos.length === 0 ? (
-        <p className="text-grafito-suave">Sin tamaños: se vende al precio base.</p>
+        <p className="text-secundario">Sin tamaños: se vende al precio base.</p>
       ) : (
-        <p className="text-etiqueta text-grafito-suave">El primero es el que viene elegido en la venta.</p>
+        <p className="text-etiqueta text-secundario">El primero es el que viene elegido en la venta.</p>
       )}
       {tamanos.map((t, i) => (
         <div key={t.id} className="flex flex-wrap items-center gap-2">
@@ -109,17 +109,17 @@ export function TamanosProducto({
         <Hoja titulo="Copiar tamaños de…" centrada ancho="max-w-lg" alCerrar={() => setCopiando(false)}>
           <ul className="flex flex-col">
             {conTamanos.map((p) => (
-              <li key={p.id} className="border-b border-linea last:border-b-0">
+              <li key={p.id} className="border-b border-borde last:border-b-0">
                 <button
                   type="button"
-                  className="flex min-h-14 w-full flex-col justify-center px-2 py-2 text-left active:bg-acero"
+                  className="flex min-h-14 w-full flex-col justify-center px-2 py-2 text-left active:bg-fondo"
                   onClick={() => {
                     alCambiar(p.tamanos.map((t) => ({ ...t, id: crypto.randomUUID() })));
                     setCopiando(false);
                   }}
                 >
                   <span className="font-semibold">{p.nombre}</span>
-                  <span className="cifras text-etiqueta text-grafito-suave">
+                  <span className="cifras text-etiqueta text-secundario">
                     {p.tamanos.map((t) => `${t.nombre} ${formatearDineroCorto(t.precio)}`).join(' · ')}
                   </span>
                 </button>

@@ -90,7 +90,7 @@ function DialogoCancelar({
       }
     >
       <div className="flex flex-col gap-3">
-        <p className="text-grafito-suave">
+        <p className="text-secundario">
           El dinero se devuelve en este momento y la venta deja de contar en la caja.
         </p>
         <Campo
@@ -174,10 +174,10 @@ function DialogoDevolucion({
             const disponible = l.cantidad - (devueltas.get(l.id) ?? 0);
             const n = cantidad(l.id);
             return (
-              <li key={l.id} className="flex items-center gap-3 border-b border-linea py-2">
+              <li key={l.id} className="flex items-center gap-3 border-b border-borde py-2">
                 <span className="flex-1">
                   <span className="font-semibold">{nombreLinea(l)}</span>
-                  <span className="ml-2 text-etiqueta text-grafito-suave">
+                  <span className="ml-2 text-etiqueta text-secundario">
                     {disponible} de {l.cantidad} por devolver · {formatearDinero(l.precioUnitario)} c/u
                   </span>
                 </span>
@@ -214,11 +214,11 @@ function DialogoDevolucion({
           opciones={metodos.map((m) => ({ valor: m, texto: NOMBRE_METODO[m] }))}
         />
         {metodo === 'efectivo' && !turno && (
-          <p className="text-ambar">Para devolver en efectivo abre la caja de este dispositivo.</p>
+          <p className="text-aviso">Para devolver en efectivo abre la caja de este dispositivo.</p>
         )}
         <Campo etiqueta="Motivo" value={motivo} maxLength={120} onChange={(e) => setMotivo(e.target.value)} />
         {error && (
-          <p className="text-faltante" role="alert">
+          <p className="text-error" role="alert">
             {error}
           </p>
         )}
@@ -246,7 +246,7 @@ export function DetalleVenta() {
   if (!venta || !config) {
     return (
       <Pantalla titulo="Venta">
-        <p className="text-grafito-suave">Esta venta no está en la tablet.</p>
+        <p className="text-secundario">Esta venta no está en la tablet.</p>
       </Pantalla>
     );
   }
@@ -291,7 +291,7 @@ export function DetalleVenta() {
           <div className="flex flex-wrap items-center gap-2">
             <Insignia tono={TONO_ESTADO[venta.estado]}>{NOMBRE_ESTADO[venta.estado]}</Insignia>
             {pendientes?.has(venta.id) && <InsigniaPorSubir />}
-            <span className="text-grafito-suave">
+            <span className="text-secundario">
               {formatearFechaHora(venta.fecha)} · {venta.dispositivoNombre} · {venta.cajero.nombre}
               {venta.cuentaNumero && ` · Cuenta ${venta.cuentaNumero}`}
             </span>
@@ -342,14 +342,14 @@ export function DetalleVenta() {
           </div>
           {error && (
             <div role="alert">
-              <p className="text-faltante">{error}</p>
-              {fallo?.ayuda && <p className="text-grafito-suave">{fallo.ayuda}</p>}
+              <p className="text-error">{error}</p>
+              {fallo?.ayuda && <p className="text-secundario">{fallo.ayuda}</p>}
             </div>
           )}
           {avisarCocina && comanda && (
             <div
               role="status"
-              className="flex flex-wrap items-center gap-3 rounded-boton border border-ambar/30 bg-ambar-fondo p-3"
+              className="flex flex-wrap items-center gap-3 rounded-boton border border-aviso/30 bg-aviso-fondo p-3"
             >
               <p className="flex-1">Esta venta ya se mandó a cocina. Avisa en barra que no la preparen.</p>
               <Boton variante="oscuro" disabled={imprimiendo} onClick={imprimirComanda}>
@@ -358,24 +358,24 @@ export function DetalleVenta() {
             </div>
           )}
           {venta.cancelacion && (
-            <p className="rounded-boton bg-faltante/10 p-3 text-faltante">
+            <p className="rounded-boton bg-error/10 p-3 text-error">
               Cancelada por {venta.cancelacion.usuario.nombre}
               {venta.cancelacion.autorizadoPor ? ` (autorizó ${venta.cancelacion.autorizadoPor.nombre})` : ''}
               : {venta.cancelacion.motivo}
             </p>
           )}
           {devoluciones.length > 0 && (
-            <section className="rounded-hoja border border-linea bg-papel p-4" aria-label="Devoluciones">
+            <section className="rounded-panel border border-borde bg-superficie p-4" aria-label="Devoluciones">
               <h2 className="mb-2 text-seccion font-semibold">Devoluciones</h2>
               <ul className="flex flex-col gap-2">
                 {devoluciones.map((d) => (
                   <li
                     key={d.id}
-                    className="flex flex-wrap justify-between gap-2 border-b border-linea pb-2 last:border-b-0"
+                    className="flex flex-wrap justify-between gap-2 border-b border-borde pb-2 last:border-b-0"
                   >
                     <span>
                       {formatearFechaHora(d.fecha)} · {NOMBRE_METODO[d.metodo]} · {d.motivo}
-                      <span className="block text-etiqueta text-grafito-suave">
+                      <span className="block text-etiqueta text-secundario">
                         {d.usuario.nombre}
                         {d.autorizadoPor ? ` (autorizó ${d.autorizadoPor.nombre})` : ''}
                       </span>

@@ -17,7 +17,7 @@ export function PanelTarjeta({
   const [referencia, setReferencia] = useState('');
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-grafito-suave">Cobra en la terminal y confirma aquí.</p>
+      <p className="text-secundario">Cobra en la terminal y confirma aquí.</p>
       <CampoDinero etiqueta="Monto" valor={monto} alCambiar={setMonto} />
       <Campo
         etiqueta="Referencia (opcional)"

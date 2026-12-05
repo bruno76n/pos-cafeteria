@@ -22,7 +22,7 @@ export function DetalleCorte() {
   if (!turno?.resumen || !config) {
     return (
       <Pantalla titulo="Corte de caja">
-        <p className="text-grafito-suave">Este corte no está en la tablet.</p>
+        <p className="text-secundario">Este corte no está en la tablet.</p>
       </Pantalla>
     );
   }
@@ -45,17 +45,17 @@ export function DetalleCorte() {
       }
     >
       {error && (
-        <p className="text-faltante" role="alert">
+        <p className="text-error" role="alert">
           {error}
         </p>
       )}
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_auto]">
         <div className="flex flex-col gap-4">
-          <p className="text-grafito-suave">
+          <p className="text-secundario">
             Abrió {turno.abiertoPor.nombre} el {formatearFechaHora(turno.abiertoEn)} · Cerró{' '}
             {turno.cerradoPor?.nombre} el {turno.cerradoEn && formatearFechaHora(turno.cerradoEn)}
           </p>
-          <div className="rounded-hoja border border-linea bg-papel px-5 py-3">
+          <div className="rounded-panel border border-borde bg-superficie px-5 py-3">
             <TablaCifras
               filas={[
                 ...filasTotalesTurno(r),

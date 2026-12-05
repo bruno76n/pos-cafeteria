@@ -38,26 +38,26 @@ export function PanelTransferencia({
         />
       )}
       {cuenta ? (
-        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 rounded-boton border border-linea bg-papel p-4">
-          <dt className="text-grafito-suave">Banco</dt>
+        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 rounded-boton border border-borde bg-superficie p-4">
+          <dt className="text-secundario">Banco</dt>
           <dd className="font-semibold">{cuenta.banco}</dd>
-          <dt className="text-grafito-suave">Titular</dt>
+          <dt className="text-secundario">Titular</dt>
           <dd className="font-semibold">{cuenta.titular}</dd>
           {cuenta.clabe && (
             <>
-              <dt className="text-grafito-suave">CLABE</dt>
+              <dt className="text-secundario">CLABE</dt>
               <dd className="cifras text-seccion font-semibold tracking-wide">{enGrupos(cuenta.clabe)}</dd>
             </>
           )}
           {cuenta.cuenta && (
             <>
-              <dt className="text-grafito-suave">Cuenta o tarjeta</dt>
+              <dt className="text-secundario">Cuenta o tarjeta</dt>
               <dd className="cifras text-seccion font-semibold tracking-wide">{enGrupos(cuenta.cuenta)}</dd>
             </>
           )}
         </dl>
       ) : (
-        <p className="rounded-boton bg-ambar-fondo p-3 text-ambar">
+        <p className="rounded-boton bg-aviso-fondo p-3 text-aviso">
           No hay cuentas bancarias configuradas. Agrégalas en Configuración › Pagos.
         </p>
       )}

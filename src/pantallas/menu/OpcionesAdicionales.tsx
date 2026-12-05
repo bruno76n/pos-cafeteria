@@ -31,7 +31,7 @@ export function OpcionesAdicionales({
     <fieldset className="flex flex-col gap-2">
       <legend className="mb-1 text-producto font-semibold">Opciones adicionales</legend>
       {grupos.length === 0 ? (
-        <p className="text-grafito-suave">
+        <p className="text-secundario">
           Aún no hay extras ni modificadores.{' '}
           <Link to="/menu/modificadores" className="font-semibold underline">
             Créalos en Modificadores
@@ -39,14 +39,14 @@ export function OpcionesAdicionales({
           .
         </p>
       ) : (
-        <p className="text-etiqueta text-grafito-suave">
+        <p className="text-etiqueta text-secundario">
           Marca los que se ofrecen con este producto; se muestran en la venta en este orden.
         </p>
       )}
       {ordenados.map((g) => {
         const i = asignados.indexOf(g.id);
         return (
-          <div key={g.id} className="flex items-center gap-2 rounded-boton border border-linea px-3 py-1">
+          <div key={g.id} className="flex items-center gap-2 rounded-boton border border-borde px-3 py-1">
             <Casilla
               marcada={i >= 0}
               deshabilitada={!editaMenu}
@@ -55,8 +55,8 @@ export function OpcionesAdicionales({
               }
             >
               <span className="font-semibold">{g.nombre}</span>{' '}
-              <span className="text-grafito-suave">{indicacionGrupo(g)}</span>
-              <span className="block truncate text-etiqueta text-grafito-suave">{resumenOpciones(g)}</span>
+              <span className="text-secundario">{indicacionGrupo(g)}</span>
+              <span className="block truncate text-etiqueta text-secundario">{resumenOpciones(g)}</span>
             </Casilla>
             {editaMenu && i >= 0 && (
               <>

@@ -33,7 +33,7 @@ export function Interruptor({
         <span className="flex flex-1 flex-col">
           <span className="font-semibold">{etiqueta}</span>
           {descripcion && (
-            <span id={id} className="text-etiqueta text-grafito-suave">
+            <span id={id} className="text-etiqueta text-secundario">
               {descripcion}
             </span>
           )}
@@ -41,10 +41,10 @@ export function Interruptor({
       )}
       <span
         aria-hidden
-        className={`relative inline-flex h-8 w-14 shrink-0 rounded-full transition-colors ${activo ? 'bg-grafito' : 'bg-linea'}`}
+        className={`relative inline-flex h-8 w-14 shrink-0 rounded-full transition-colors ${activo ? 'bg-tinta' : 'bg-borde'}`}
       >
         <span
-          className={`absolute top-1 size-6 rounded-full bg-papel transition-transform ${activo ? 'translate-x-7' : 'translate-x-1'}`}
+          className={`absolute top-1 size-6 rounded-full bg-superficie transition-transform ${activo ? 'translate-x-7' : 'translate-x-1'}`}
         />
       </span>
     </button>

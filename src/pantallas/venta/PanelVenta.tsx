@@ -14,7 +14,7 @@ import { PedidosEnviados } from './PedidosEnviados';
 
 function Fila({ etiqueta, valor, fuerte }: { etiqueta: ReactNode; valor: string; fuerte?: boolean }) {
   return (
-    <div className={`flex justify-between gap-2 ${fuerte ? 'font-semibold' : 'text-grafito-suave'}`}>
+    <div className={`flex justify-between gap-2 ${fuerte ? 'font-semibold' : 'text-secundario'}`}>
       <span>{etiqueta}</span>
       <span className="cifras">{valor}</span>
     </div>
@@ -36,20 +36,20 @@ function Linea({
   const nombre = nombreLinea(linea);
   const resumen = detalleLinea(linea);
   return (
-    <li className={`border-b border-linea px-4 py-3 ${resaltada ? 'animate-resaltar' : ''}`}>
+    <li className={`border-b border-borde px-4 py-3 ${resaltada ? 'animate-resaltar' : ''}`}>
       <div className="flex items-baseline gap-3">
         <span className="cifras w-6 shrink-0 text-right text-producto font-semibold">{linea.cantidad}</span>
         <span className="min-w-0 flex-1 text-producto font-semibold">{nombre}</span>
         <span className="cifras font-semibold">{formatearDinero(linea.importe)}</span>
       </div>
-      <div className="ml-9 flex flex-col text-etiqueta text-grafito-suave">
+      <div className="ml-9 flex flex-col text-etiqueta text-secundario">
         {linea.cantidad > 1 && (
           <span className="cifras">
             {linea.cantidad} × {formatearDinero(linea.precioUnitario)}
           </span>
         )}
         {resumen && <span>{resumen}</span>}
-        {linea.nota && <span className="text-grafito">Nota: {linea.nota}</span>}
+        {linea.nota && <span className="text-tinta">Nota: {linea.nota}</span>}
       </div>
       <div className="mt-2 flex gap-1">
         <Boton
@@ -78,7 +78,7 @@ function Linea({
         </Boton>
         <Boton
           variante="fantasma"
-          className="ml-auto w-12 px-0 text-faltante"
+          className="ml-auto w-12 px-0 text-error"
           aria-label={`Eliminar ${nombre}`}
           onClick={() => eliminar(linea.id)}
         >
@@ -182,8 +182,8 @@ export function PanelVenta({
   const productos = cantidadDeProductos(carrito);
 
   return (
-    <aside aria-label="Venta actual" className="flex min-h-0 flex-1 flex-col bg-papel">
-      <div className="flex flex-col gap-2 border-b border-linea p-4">
+    <aside aria-label="Venta actual" className="flex min-h-0 flex-1 flex-col bg-superficie">
+      <div className="flex flex-col gap-2 border-b border-borde p-4">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <h2 className="truncate text-seccion font-semibold">
@@ -192,7 +192,7 @@ export function PanelVenta({
                 : 'Venta actual'}
             </h2>
             {cuenta && (
-              <p className="text-etiqueta text-grafito-suave">
+              <p className="text-etiqueta text-secundario">
                 Abierta {formatearHora(cuenta.fecha, zona)} por {cuenta.abiertaPor.nombre}
               </p>
             )}
@@ -200,7 +200,7 @@ export function PanelVenta({
           {cuenta && (
             <Boton
               variante="fantasma"
-              className="min-h-10 shrink-0 px-2 text-faltante"
+              className="min-h-10 shrink-0 px-2 text-error"
               onClick={alCancelarCuenta}
             >
               Cancelar cuenta
@@ -209,7 +209,7 @@ export function PanelVenta({
         </div>
         {!cuenta?.nombre && (
           <label className="flex items-center gap-2">
-            <span className="text-grafito-suave">Para:</span>
+            <span className="text-secundario">Para:</span>
             <input
               className={clasesEntrada}
               placeholder="Nombre del cliente"
@@ -223,7 +223,7 @@ export function PanelVenta({
 
       <div className="min-h-0 flex-1 overflow-y-auto">
         {sinNada ? (
-          <p className="p-8 text-center text-grafito-suave">Toca un producto para empezar.</p>
+          <p className="p-8 text-center text-secundario">Toca un producto para empezar.</p>
         ) : (
           <>
             {pedidos.length > 0 && (
@@ -238,7 +238,7 @@ export function PanelVenta({
               />
             )}
             {!vacio && (
-              <section className="m-3 overflow-hidden rounded-boton border-2 border-grafito">
+              <section className="m-3 overflow-hidden rounded-boton border-2 border-tinta">
                 <h3 className="px-4 pt-2 text-etiqueta font-semibold">Por enviar</h3>
                 <ul aria-label="Por enviar" className="[&>li:last-child]:border-b-0">
                   {carrito.lineas.map((l) => (
@@ -258,7 +258,7 @@ export function PanelVenta({
       </div>
 
       {!sinNada && (
-        <div className="flex flex-col gap-1 border-t border-linea px-4 pt-3">
+        <div className="flex flex-col gap-1 border-t border-borde px-4 pt-3">
           <Fila etiqueta="Subtotal" valor={formatearDinero(totales.subtotal)} />
           {totales.descuento > 0 && (
             <Fila etiqueta={etiquetaDescuento} valor={`−${formatearDinero(totales.descuento)}`} />
@@ -291,7 +291,7 @@ export function PanelVenta({
           type="button"
           disabled={sinNada || enviando}
           onClick={alCobrar}
-          className="flex min-h-[76px] w-full items-center justify-between rounded-boton bg-cafeto px-5 text-papel transition-transform duration-100 active:scale-[0.98] active:bg-cafeto-oscuro disabled:opacity-40"
+          className="flex min-h-[76px] w-full items-center justify-between rounded-boton bg-pantano px-5 text-superficie transition-transform duration-100 active:scale-[0.98] active:bg-pantano-oscuro disabled:opacity-40"
         >
           <span className="text-seccion font-semibold">Cobrar</span>
           <span className="cifras text-total leading-none font-extrabold">

@@ -10,7 +10,7 @@ export interface Pestana {
 /** Subsecciones como pestañas arriba del contenido. */
 export function Pestanas({ pestanas }: { pestanas: Pestana[] }) {
   return (
-    <nav aria-label="Subsecciones" className="flex shrink-0 gap-1 overflow-x-auto border-b border-linea px-4">
+    <nav aria-label="Subsecciones" className="flex shrink-0 gap-1 overflow-x-auto border-b border-borde px-4">
       {pestanas.map((p) => (
         <NavLink
           key={p.a}
@@ -18,7 +18,7 @@ export function Pestanas({ pestanas }: { pestanas: Pestana[] }) {
           end={p.exacta}
           className={({ isActive }) =>
             `flex min-h-12 shrink-0 items-center border-b-3 px-4 font-semibold ${
-              isActive ? 'border-grafito text-grafito' : 'border-transparent text-grafito-suave'
+              isActive ? 'border-tinta text-tinta' : 'border-transparent text-secundario'
             }`
           }
         >

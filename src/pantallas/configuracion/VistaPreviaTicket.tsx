@@ -36,18 +36,18 @@ export function VistaPreviaTicket({
   return (
     <div className="flex flex-wrap items-start gap-4">
       <aside className="flex flex-col gap-2" aria-label="Vista previa del ticket">
-        <p className="text-etiqueta text-grafito-suave">
+        <p className="text-etiqueta text-secundario">
           {mostrarComanda ? 'Ticket del cliente' : 'Vista previa'}
         </p>
         <VistaTicket doc={ticketDeVenta(venta, config, { columnas })} />
       </aside>
       {mostrarComanda && (
         <aside className="flex flex-col gap-2" aria-label="Vista previa de la comanda de cocina">
-          <p className="text-etiqueta text-grafito-suave">Comanda de cocina</p>
+          <p className="text-etiqueta text-secundario">Comanda de cocina</p>
           {comanda ? (
             <VistaTicket doc={comanda} etiqueta="Vista previa de la comanda" />
           ) : (
-            <p className="max-w-[32ch] text-grafito-suave">
+            <p className="max-w-[32ch] text-secundario">
               Esta venta no tiene productos que vayan a cocina.
             </p>
           )}

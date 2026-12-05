@@ -40,17 +40,17 @@ function descargarCSV(nombre: string, contenido: string) {
 
 function Barras({ barras, porHora }: { barras: Barra[]; porHora: boolean }) {
   const maximo = Math.max(1, ...barras.map((b) => b.importe));
-  if (barras.length === 0) return <p className="text-grafito-suave">No hay ventas en estas fechas.</p>;
+  if (barras.length === 0) return <p className="text-secundario">No hay ventas en estas fechas.</p>;
   return (
     <ul className="flex flex-col gap-1" aria-label={porHora ? 'Ventas por hora' : 'Ventas por día'}>
       {barras.map((b) => (
         <li key={b.etiqueta} className="grid grid-cols-[5.5rem_minmax(0,1fr)_7rem] items-center gap-3">
-          <span className="cifras text-etiqueta text-grafito-suave">
+          <span className="cifras text-etiqueta text-secundario">
             {porHora ? b.etiqueta : formatearFecha(b.etiqueta).slice(0, 5)}
           </span>
-          <span className="h-5 rounded-sm bg-linea/60">
+          <span className="h-5 rounded-sm bg-borde/60">
             <span
-              className="block h-full rounded-sm bg-grafito"
+              className="block h-full rounded-sm bg-tinta"
               style={{ width: `${(b.importe / maximo) * 100}%` }}
             />
           </span>
@@ -63,12 +63,12 @@ function Barras({ barras, porHora }: { barras: Barra[]; porHora: boolean }) {
 
 function TablaReporte({ tabla }: { tabla: Tabla }) {
   if (tabla.filas.length === 0)
-    return <p className="p-6 text-center text-grafito-suave">No hay datos en estas fechas.</p>;
+    return <p className="p-6 text-center text-secundario">No hay datos en estas fechas.</p>;
   return (
-    <div className="overflow-x-auto rounded-hoja border border-linea bg-papel">
+    <div className="overflow-x-auto rounded-panel border border-borde bg-superficie">
       <table className="w-full min-w-[560px]">
         <thead>
-          <tr className="border-b border-linea text-left text-etiqueta text-grafito-suave">
+          <tr className="border-b border-borde text-left text-etiqueta text-secundario">
             {tabla.encabezados.map((e, i) => (
               <th
                 key={e}
@@ -83,7 +83,7 @@ function TablaReporte({ tabla }: { tabla: Tabla }) {
           {tabla.filas.map((f, i) => (
             <tr
               key={i}
-              className={`h-12 border-b border-linea last:border-b-0 ${f.destacada ? 'font-semibold' : ''}`}
+              className={`h-12 border-b border-borde last:border-b-0 ${f.destacada ? 'font-semibold' : ''}`}
             >
               {f.celdas.map((c, j) => (
                 <td key={j} className={`px-4 ${tabla.numericas.includes(j) ? 'cifras text-right' : ''}`}>
@@ -166,7 +166,7 @@ function tablaDe(pestana: Exclude<Pestana, 'resumen'>, r: Reporte, orden: 'impor
               formatearDinero(t.resumen?.totalVendido ?? 0),
               <span
                 className={
-                  dif.tono === 'faltante' ? 'text-faltante' : dif.tono === 'cafeto' ? 'text-cafeto' : ''
+                  dif.tono === 'faltante' ? 'text-error' : dif.tono === 'cafeto' ? 'text-pantano' : ''
                 }
               >
                 {dif.texto}
@@ -250,7 +250,7 @@ export function Reportes() {
       }
     >
       <SelectorRango valor={rango} alCambiar={setRango} />
-      <div role="tablist" aria-label="Reportes" className="flex gap-1 overflow-x-auto border-b border-linea">
+      <div role="tablist" aria-label="Reportes" className="flex gap-1 overflow-x-auto border-b border-borde">
         {PESTANAS.map((p) => (
           <button
             key={p.id}
@@ -259,7 +259,7 @@ export function Reportes() {
             aria-selected={pestana === p.id}
             onClick={() => setPestana(p.id)}
             className={`min-h-12 shrink-0 border-b-3 px-4 font-semibold ${
-              pestana === p.id ? 'border-grafito text-grafito' : 'border-transparent text-grafito-suave'
+              pestana === p.id ? 'border-tinta text-tinta' : 'border-transparent text-secundario'
             }`}
           >
             {p.texto}
@@ -267,25 +267,25 @@ export function Reportes() {
         ))}
       </div>
 
-      {estado.tipo === 'cargando' && <p className="text-grafito-suave">Cargando…</p>}
+      {estado.tipo === 'cargando' && <p className="text-secundario">Cargando…</p>}
       {estado.tipo === 'error' && (
-        <p className="rounded-boton bg-ambar-fondo p-3 text-ambar" role="alert">
+        <p className="rounded-boton bg-aviso-fondo p-3 text-aviso" role="alert">
           {estado.mensaje}
         </p>
       )}
       {estado.tipo === 'listo' && estado.aviso && (
-        <p className="rounded-boton bg-ambar-fondo p-3 text-ambar" role="status">
+        <p className="rounded-boton bg-aviso-fondo p-3 text-aviso" role="status">
           {estado.aviso}
         </p>
       )}
 
       {reporte && pestana === 'resumen' && (
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
-          <section className="rounded-hoja border border-linea bg-papel px-5 py-3" aria-label="Resumen">
+          <section className="rounded-panel border border-borde bg-superficie px-5 py-3" aria-label="Resumen">
             <TablaCifras filas={filasResumen(reporte)} />
           </section>
           <section
-            className="flex flex-col gap-3 rounded-hoja border border-linea bg-papel p-5"
+            className="flex flex-col gap-3 rounded-panel border border-borde bg-superficie p-5"
             aria-label="Ventas en el tiempo"
           >
             <h2 className="text-seccion font-semibold">
@@ -298,7 +298,7 @@ export function Reportes() {
       {reporte && pestana === 'productos' && (
         <div className="flex flex-col gap-3">
           <div className="flex items-center gap-2">
-            <span className="text-grafito-suave">Ordenar por</span>
+            <span className="text-secundario">Ordenar por</span>
             {(['importe', 'cantidad'] as const).map((o) => (
               <button
                 key={o}
@@ -306,7 +306,7 @@ export function Reportes() {
                 aria-pressed={orden === o}
                 onClick={() => setOrden(o)}
                 className={`min-h-12 rounded-boton border px-4 font-semibold ${
-                  orden === o ? 'border-grafito bg-grafito text-papel' : 'border-linea bg-papel'
+                  orden === o ? 'border-tinta bg-tinta text-superficie' : 'border-borde bg-superficie'
                 }`}
               >
                 {o === 'importe' ? 'Importe' : 'Cantidad'}

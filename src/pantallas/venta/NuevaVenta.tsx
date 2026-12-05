@@ -121,11 +121,11 @@ export function NuevaVenta() {
 
   const aviso: ReactNode = (errorEnvio || comandaFallida) && (
     <div role="alert" className="flex flex-col gap-1 text-etiqueta">
-      {errorEnvio && <p className="text-faltante">{errorEnvio}</p>}
+      {errorEnvio && <p className="text-error">{errorEnvio}</p>}
       {comandaFallida && (
         <>
-          <p className="text-faltante">{impresora.error}</p>
-          {impresora.fallo?.ayuda && <p className="text-grafito-suave">{impresora.fallo.ayuda}</p>}
+          <p className="text-error">{impresora.error}</p>
+          {impresora.fallo?.ayuda && <p className="text-secundario">{impresora.fallo.ayuda}</p>}
           <Boton
             disabled={impresora.imprimiendo}
             onClick={() => void impresora.imprimirTrabajos(comandaFallida)}
@@ -183,11 +183,11 @@ export function NuevaVenta() {
           alTocarProducto={tocarProducto}
           alMantenerProducto={setDisponibilidad}
         />
-        <div className="flex w-[380px] shrink-0 flex-col border-l border-linea max-[1100px]:w-[340px] portrait:hidden">
+        <div className="flex w-[380px] shrink-0 flex-col border-l border-borde max-[1100px]:w-[340px] portrait:hidden">
           {panel}
         </div>
       </div>
-      <div className="flex gap-2 border-t border-linea bg-papel p-2 landscape:hidden">
+      <div className="flex gap-2 border-t border-borde bg-superficie p-2 landscape:hidden">
         <Boton tamano="grande" className="flex-1" onClick={() => setVentaAbierta(true)}>
           Ver venta ({cantidadDeProductos(carrito) + enviadas.reduce((n, l) => n + l.cantidad, 0)})
         </Boton>

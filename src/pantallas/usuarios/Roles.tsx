@@ -19,11 +19,11 @@ export function Roles() {
 
   return (
     <Pantalla titulo="Roles y permisos">
-      <p className="text-grafito-suave">Los cambios se aplican de inmediato en todas las tablets.</p>
-      <div className="overflow-x-auto rounded-hoja border border-linea bg-papel">
+      <p className="text-secundario">Los cambios se aplican de inmediato en todas las tablets.</p>
+      <div className="overflow-x-auto rounded-panel border border-borde bg-superficie">
         <table className="w-full min-w-[640px]">
           <thead>
-            <tr className="border-b border-linea text-left text-etiqueta text-grafito-suave">
+            <tr className="border-b border-borde text-left text-etiqueta text-secundario">
               <th className="px-4 py-3 font-normal">Permiso</th>
               <th className="px-4 py-3 text-center font-normal">Administrador</th>
               <th className="px-4 py-3 text-center font-normal">Encargado</th>
@@ -32,10 +32,10 @@ export function Roles() {
           </thead>
           <tbody>
             {PERMISOS.map((p) => (
-              <tr key={p} className="border-b border-linea last:border-b-0">
+              <tr key={p} className="border-b border-borde last:border-b-0">
                 <td className="px-4 py-2">{NOMBRE_PERMISO[p]}</td>
                 <td className="px-4 py-2">
-                  <Check aria-label="Siempre" className="mx-auto text-grafito-suave" />
+                  <Check aria-label="Siempre" className="mx-auto text-secundario" />
                 </td>
                 {(['encargado', 'cajero'] as const).map((rol) => (
                   <td key={rol} className="px-4 py-2">
@@ -54,10 +54,10 @@ export function Roles() {
             <tr>
               <td className="px-4 py-2">Usuarios y Configuración</td>
               <td className="px-4 py-2">
-                <Check aria-label="Siempre" className="mx-auto text-grafito-suave" />
+                <Check aria-label="Siempre" className="mx-auto text-secundario" />
               </td>
-              <td className="px-4 py-2 text-center text-grafito-suave">—</td>
-              <td className="px-4 py-2 text-center text-grafito-suave">—</td>
+              <td className="px-4 py-2 text-center text-secundario">—</td>
+              <td className="px-4 py-2 text-center text-secundario">—</td>
             </tr>
           </tbody>
         </table>

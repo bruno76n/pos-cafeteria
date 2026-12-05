@@ -26,7 +26,7 @@ export function DialogoAutorizacion() {
     <Hoja titulo="Pedir autorización" centrada ancho="max-w-md" alCerrar={() => solicitud.resolver(null)}>
       <p className="mb-4 text-center">
         Tu usuario no puede {ACCION_PERMISO[solicitud.permiso]}.
-        <span className="block text-grafito-suave">Otro usuario con ese permiso escribe su PIN.</span>
+        <span className="block text-secundario">Otro usuario con ese permiso escribe su PIN.</span>
       </p>
       <TecladoPin verificar={verificar} />
     </Hoja>

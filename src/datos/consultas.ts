@@ -1,7 +1,8 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useSyncExternalStore } from 'react';
 import { consolidarLineas, ordenarPedidos } from '@/dominio/cuentas';
-import type { RangoDias } from '@/dominio/fechas';
+import { idsFavoritos } from '@/dominio/favoritos';
+import { diaLocal, sumarDias, type RangoDias } from '@/dominio/fechas';
 import type { Cuenta, LineaVenta, TablaSync } from '@/dominio/tipos';
 import { alCambiarBloqueo, baseBloqueada, bd, type ClaveMeta, type Meta } from './bd';
 
@@ -25,6 +26,25 @@ export function useCategorias() {
 
 export function useProductos() {
   return useLiveQuery(() => bd.productos.orderBy('orden').toArray());
+}
+
+/**
+ * Favoritos de Orden: los productos más vendidos en los últimos 14 días (datos locales) que siguen
+ * en el menú. Lista vacía si todavía no hay ventas.
+ */
+export function useFavoritos(limite = 8) {
+  return useLiveQuery(async () => {
+    const hoy = diaLocal();
+    const [ventas, productos] = await Promise.all([
+      bd.ventas.where('dia').between(sumarDias(hoy, -13), hoy, true, true).toArray(),
+      bd.productos.toArray(),
+    ]);
+    const porId = new Map(productos.map((p) => [p.id, p]));
+    return idsFavoritos(ventas, limite * 2)
+      .map((id) => porId.get(id))
+      .filter((p) => p !== undefined)
+      .slice(0, limite);
+  }, [limite]);
 }
 
 export function useGruposModificadores() {

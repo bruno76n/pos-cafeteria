@@ -19,7 +19,7 @@ export function Casilla({
     >
       <input
         type="checkbox"
-        className="size-6 shrink-0 accent-grafito"
+        className="size-6 shrink-0 accent-tinta"
         checked={marcada}
         disabled={deshabilitada}
         onChange={(e) => alCambiar(e.target.checked)}

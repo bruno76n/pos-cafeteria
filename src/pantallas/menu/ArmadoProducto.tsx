@@ -122,7 +122,7 @@ export function ArmadoProducto({
         />
       </div>
       {ingredientes.length === 0 ? (
-        <p className="text-grafito-suave">
+        <p className="text-secundario">
           Aún no hay ingredientes.{' '}
           <Link to="/menu/ingredientes" className="font-semibold underline">
             Agrégalos en Ingredientes
@@ -141,7 +141,7 @@ export function ArmadoProducto({
             ]}
           />
           {armado.permitidos !== null && (
-            <div className="flex flex-col gap-3 rounded-boton border border-linea p-3">
+            <div className="flex flex-col gap-3 rounded-boton border border-borde p-3">
               {grupos.length > 1 && (
                 <Segmentos
                   etiqueta="Grupo"
@@ -171,7 +171,7 @@ export function ArmadoProducto({
                   <Boton variante="fantasma" onClick={() => marcarVisibles(false)}>
                     Quitar todos
                   </Boton>
-                  <span className="text-etiqueta text-grafito-suave">
+                  <span className="text-etiqueta text-secundario">
                     {permitidos.length} {permitidos.length === 1 ? 'permitido' : 'permitidos'}
                   </span>
                 </div>

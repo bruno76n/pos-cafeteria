@@ -81,7 +81,7 @@ function Esperando() {
   if (!bloqueada && !tarda) return <Cargando />;
   return (
     <Cargando mensaje={bloqueada ? 'Hay que terminar de actualizar la app' : 'Esto está tardando'}>
-      <p className="max-w-sm text-grafito-suave">
+      <p className="max-w-sm text-secundario">
         Cierra las otras pestañas o ventanas de la app (incluida la app instalada) y vuelve a abrir esta.
       </p>
       <Boton variante="oscuro" onClick={() => location.reload()}>
@@ -97,7 +97,7 @@ function Descargando() {
     <Cargando mensaje="Descargando datos del servidor…">
       {error && (
         <>
-          <p className="text-faltante">{error}</p>
+          <p className="text-error">{error}</p>
           <Boton variante="oscuro" onClick={() => void motorSync.sincronizar({ forzar: true })}>
             Reintentar
           </Boton>

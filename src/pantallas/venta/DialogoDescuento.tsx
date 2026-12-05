@@ -131,7 +131,7 @@ export function DialogoDescuento({
           onChange={(e) => setMotivo(e.target.value)}
         />
         {error && (
-          <p className="text-faltante" role="alert">
+          <p className="text-error" role="alert">
             {error}
           </p>
         )}

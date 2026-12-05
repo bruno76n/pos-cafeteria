@@ -9,7 +9,7 @@ export function BotonGuardar({ alGuardar }: { alGuardar: () => Promise<string | 
       {estado && (
         <p
           role={estado.tipo === 'error' ? 'alert' : 'status'}
-          className={estado.tipo === 'error' ? 'text-faltante' : 'text-cafeto'}
+          className={estado.tipo === 'error' ? 'text-error' : 'text-pantano'}
         >
           {estado.texto}
         </p>

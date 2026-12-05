@@ -15,13 +15,13 @@ export function TablaCifras({ filas, className = '' }: { filas: FilaCifra[]; cla
       {filas.map((f, i) => (
         <div
           key={i}
-          className={`flex items-baseline justify-between gap-4 border-b border-linea py-2 last:border-b-0 ${
+          className={`flex items-baseline justify-between gap-4 border-b border-borde py-2 last:border-b-0 ${
             f.fuerte ? 'text-producto font-semibold' : ''
           }`}
         >
-          <dt className={f.fuerte ? '' : 'text-grafito-suave'}>{f.etiqueta}</dt>
+          <dt className={f.fuerte ? '' : 'text-secundario'}>{f.etiqueta}</dt>
           <dd
-            className={`cifras text-right ${f.tono === 'faltante' ? 'text-faltante' : f.tono === 'cafeto' ? 'text-cafeto' : ''}`}
+            className={`cifras text-right ${f.tono === 'faltante' ? 'text-error' : f.tono === 'cafeto' ? 'text-pantano' : ''}`}
           >
             {f.valor}
           </dd>

@@ -52,7 +52,7 @@ export function DialogoCancelarCuenta({
     >
       <div className="flex flex-col gap-3">
         {ofreceAviso && (
-          <p className="rounded-boton bg-ambar-fondo p-3 text-ambar">
+          <p className="rounded-boton bg-aviso-fondo p-3 text-aviso">
             Esta cuenta ya se mandó a cocina. Avisa en barra que no la preparen.
           </p>
         )}

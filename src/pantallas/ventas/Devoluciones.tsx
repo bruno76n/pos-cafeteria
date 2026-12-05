@@ -19,12 +19,12 @@ export function Devoluciones() {
     <Pantalla titulo="Devoluciones">
       <SelectorRango valor={rango} alCambiar={setRango} maximoDias={35} />
       {devoluciones.length === 0 ? (
-        <p className="p-8 text-center text-grafito-suave">No hay devoluciones en estas fechas.</p>
+        <p className="p-8 text-center text-secundario">No hay devoluciones en estas fechas.</p>
       ) : (
-        <div className="overflow-x-auto rounded-hoja border border-linea bg-papel">
+        <div className="overflow-x-auto rounded-panel border border-borde bg-superficie">
           <table className="w-full min-w-[760px]">
             <thead>
-              <tr className="border-b border-linea text-left text-etiqueta text-grafito-suave">
+              <tr className="border-b border-borde text-left text-etiqueta text-secundario">
                 <th className="px-4 py-3 font-normal">Fecha</th>
                 <th className="px-4 py-3 font-normal">Venta</th>
                 <th className="px-4 py-3 font-normal">Motivo</th>
@@ -35,8 +35,8 @@ export function Devoluciones() {
             </thead>
             <tbody>
               {devoluciones.map((d) => (
-                <tr key={d.id} className="h-14 border-b border-linea">
-                  <td className="cifras px-4 text-grafito-suave">{formatearFechaHora(d.fecha)}</td>
+                <tr key={d.id} className="h-14 border-b border-borde">
+                  <td className="cifras px-4 text-secundario">{formatearFechaHora(d.fecha)}</td>
                   <td className="px-4">
                     <Link
                       to={`/ventas/${d.ventaId}`}
@@ -47,7 +47,7 @@ export function Devoluciones() {
                   </td>
                   <td className="max-w-64 truncate px-4">{d.motivo}</td>
                   <td className="px-4">{NOMBRE_METODO[d.metodo]}</td>
-                  <td className="px-4 text-grafito-suave">{d.usuario.nombre}</td>
+                  <td className="px-4 text-secundario">{d.usuario.nombre}</td>
                   <td className="cifras px-4 text-right font-semibold">{formatearDinero(d.monto)}</td>
                 </tr>
               ))}
