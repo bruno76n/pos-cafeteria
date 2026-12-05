@@ -132,7 +132,7 @@ export function Historial({ ventaId }: { ventaId?: string }) {
       alinear: 'derecha',
       celda: (v) => (
         <span
-          className={`font-bold whitespace-nowrap ${v.estado === 'cancelada' ? 'text-tenue line-through' : ''}`}
+          className={`font-bold whitespace-nowrap ${v.estado === 'cancelada' ? 'text-secundario line-through' : ''}`}
         >
           {formatearDinero(v.total)}
         </span>
