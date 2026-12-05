@@ -88,7 +88,8 @@ test('Cobro listo: con impresión automática el ticket sale una vez al entrar y
   const listo = cobroListo(page);
   await expect(listo.getByRole('heading', { name: 'Cobro listo' })).toBeVisible();
   await expect(listo).toContainText(/Folio Y-\d{6}/);
-  await expect(listo).toContainText('Cuenta 1 · Itzel');
+  // La cuenta va en la tabla, como Total, Recibido y Pago: «Cuenta» y «1 · Itzel».
+  await expect(listo).toContainText('Cuenta1 · Itzel');
   await expect(listo).toContainText('Cambio$0.00');
   await expect(listo).toContainText('Total$45.00');
   await expect(listo).toContainText('Recibido$45.00');
