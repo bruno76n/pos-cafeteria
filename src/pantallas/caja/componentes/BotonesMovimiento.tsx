@@ -7,7 +7,7 @@ const ICONOS: Record<Movimiento['tipo'], LucideIcon> = { entrada: Plus, retiro: 
 
 /**
  * Entrada, Retiro y Gasto para la barra superior. Se leen "Registrar entrada"…; en pantallas
- * angostas queda solo el ícono.
+ * angostas (vertical) queda solo el ícono.
  */
 export function BotonesMovimiento({ alElegir }: { alElegir: (tipo: Movimiento['tipo']) => void }) {
   return (
@@ -15,10 +15,10 @@ export function BotonesMovimiento({ alElegir }: { alElegir: (tipo: Movimiento['t
       {(['entrada', 'retiro', 'gasto'] as const).map((tipo) => {
         const Icono = ICONOS[tipo];
         return (
-          <Boton key={tipo} className="max-sm:px-3" onClick={() => alElegir(tipo)}>
+          <Boton key={tipo} className="max-lg:px-3" onClick={() => alElegir(tipo)}>
             <Icono aria-hidden size={18} strokeWidth={2.2} />
             <span className="sr-only">Registrar </span>
-            <span className="max-sm:sr-only">{NOMBRE_TIPO[tipo]}</span>
+            <span className="max-lg:sr-only">{NOMBRE_TIPO[tipo]}</span>
           </Boton>
         );
       })}

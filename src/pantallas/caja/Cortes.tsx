@@ -16,10 +16,7 @@ export function Cortes() {
   if (!cortes) return null;
   const ruta = (t: Turno) => `/caja/cortes/${t.id}`;
   return (
-    <Pantalla
-      titulo="Cortes de caja"
-      detalle={cortes.length === 1 ? '1 corte' : `${cortes.length} cortes`}
-    >
+    <Pantalla titulo="Cortes de caja" detalle={cortes.length === 1 ? '1 corte' : `${cortes.length} cortes`}>
       <Panel sinRelleno etiqueta="Cortes de caja">
         {cortes.length === 0 ? (
           <Vacio titulo="Todavía no hay cortes de caja.">

@@ -72,7 +72,9 @@ export function ConteoPorDenominaciones({
             celda: (d) => {
               const subtotal = d.valor * (conteo[d.clave] ?? 0);
               return (
-                <span className={subtotal > 0 ? 'font-bold' : 'text-secundario'}>{formatearDinero(subtotal)}</span>
+                <span className={subtotal > 0 ? 'font-bold' : 'text-secundario'}>
+                  {formatearDinero(subtotal)}
+                </span>
               );
             },
           },

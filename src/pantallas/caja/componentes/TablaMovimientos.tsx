@@ -90,11 +90,6 @@ export function TablaMovimientos({
     });
   }
   return (
-    <Tabla
-      etiqueta="Movimientos del turno"
-      columnas={columnas}
-      filas={movimientos}
-      clave={(m) => m.id}
-    />
+    <Tabla etiqueta="Movimientos del turno" columnas={columnas} filas={movimientos} clave={(m) => m.id} />
   );
 }

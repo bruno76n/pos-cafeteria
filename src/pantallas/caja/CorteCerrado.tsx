@@ -36,7 +36,10 @@ export function CorteCerrado({ turno, alSalir }: { turno: Turno; alSalir: () => 
             <div className="flex flex-col gap-1">
               <p role="status" className="text-seccion font-extrabold">
                 Caja cerrada. Diferencia:{' '}
-                <span className={claseTono(diferencia.tono)}>{diferencia.texto.toLocaleLowerCase('es-MX')}</span>.
+                <span className={claseTono(diferencia.tono)}>
+                  {diferencia.texto.toLocaleLowerCase('es-MX')}
+                </span>
+                .
               </p>
               {turno.nota && <p className="text-secundario">Nota: {turno.nota}</p>}
             </div>
@@ -63,7 +66,8 @@ export function CorteCerrado({ turno, alSalir }: { turno: Turno; alSalir: () => 
                 disabled={!doc || imprimiendo}
                 onClick={() => doc && imprimir(doc)}
               >
-                <Printer aria-hidden /> {imprimiendo ? 'Imprimiendo…' : error ? 'Reintentar' : 'Imprimir corte'}
+                <Printer aria-hidden />{' '}
+                {imprimiendo ? 'Imprimiendo…' : error ? 'Reintentar' : 'Imprimir corte'}
               </Boton>
               <Boton tamano="grande" onClick={alSalir}>
                 Ir a Caja

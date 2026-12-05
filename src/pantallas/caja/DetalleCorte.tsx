@@ -91,7 +91,11 @@ export function DetalleCorte() {
                 filas={[
                   ...filasEfectivo(r),
                   { etiqueta: 'Efectivo esperado', valor: formatearDinero(r.efectivoEsperado), fuerte: true },
-                  { etiqueta: 'Efectivo contado', valor: formatearDinero(r.efectivoContado ?? 0), fuerte: true },
+                  {
+                    etiqueta: 'Efectivo contado',
+                    valor: formatearDinero(r.efectivoContado ?? 0),
+                    fuerte: true,
+                  },
                 ]}
               />
             </Panel>
