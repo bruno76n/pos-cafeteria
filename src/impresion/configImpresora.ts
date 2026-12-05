@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { columnasDeAncho } from './ticket';
 
 // Impresora de este dispositivo: se guarda en la base local (meta 'impresora') y no se sincroniza.
+// Aquí solo el tipo, los valores por defecto y la normalización (puro); leer y guardar: datos/impresora.ts.
 
 export const TIPOS_IMPRESORA = ['bluetooth', 'rawbt', 'sistema'] as const;
 export type TipoImpresora = (typeof TIPOS_IMPRESORA)[number];

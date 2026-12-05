@@ -5,8 +5,8 @@ import { etiquetaComanda, numeroDeCuenta } from '@/dominio/cuentas';
 import { construirComanda, datosDeVenta, opcionesComanda } from '@/impresion/comanda';
 import { columnasDeImpresora } from '@/impresion/configImpresora';
 import { VistaTicket } from '@/impresion/html';
-import { ticketDeVenta } from '@/impresion/ticketVenta';
 import { ventaDeMuestra } from './muestra';
+import { ticketDeVenta } from '@/impresion/ticket';
 
 /**
  * Vista previa en vivo del ticket del cliente (y de la comanda de cocina en Ticket) con la configuración que se

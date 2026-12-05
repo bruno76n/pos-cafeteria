@@ -1,3 +1,5 @@
+// Personalización de un producto al venderlo: tamaño, ingredientes ("se arma con") y, a través de
+// modificadores.ts, sus opciones adicionales; precio unitario, validación y textos de la línea.
 import { formatearDinero, type Centavos } from './dinero.js';
 import {
   gruposDelProducto,

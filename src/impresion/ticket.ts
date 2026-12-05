@@ -288,3 +288,20 @@ export function ticketATexto(doc: TicketDocumento): string {
     .join('\n')
     .trimEnd();
 }
+
+/** Enlace público al ticket digital (lo sirve GET /api/tickets/:id). */
+const urlTicketPublico = (ventaId: string, origen: string) => `${origen}/t/${ventaId}`;
+
+/**
+ * Ticket de una venta con el QR al ticket digital si la configuración lo pide. El origen del
+ * enlace es el de la app (se lee al llamar, así el módulo sigue sin depender del navegador).
+ */
+export function ticketDeVenta(
+  venta: Venta,
+  config: ConfigGeneral,
+  opciones: OpcionesTicket & { origen?: string } = {},
+): TicketDocumento {
+  const { origen = globalThis.location?.origin ?? '', ...resto } = opciones;
+  const qr = config.ticket.mostrarQR ? urlTicketPublico(venta.id, origen) : undefined;
+  return construirTicketVenta(venta, config, { ...resto, qr });
+}

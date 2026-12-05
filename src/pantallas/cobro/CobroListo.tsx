@@ -16,8 +16,7 @@ import {
   trabajosDePedido,
   type TrabajoImpresion,
 } from '@/impresion/comanda';
-import { ticketATexto } from '@/impresion/ticket';
-import { ticketDeVenta } from '@/impresion/ticketVenta';
+import { ticketATexto, ticketDeVenta } from '@/impresion/ticket';
 import type { FalloImpresion, useImpresora } from '@/impresion/usarImpresora';
 
 type QueSeImprime = 'ticket' | 'comandas';

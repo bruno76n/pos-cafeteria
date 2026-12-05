@@ -55,10 +55,10 @@ import {
   vaACocina,
   type TrabajoImpresion,
 } from '@/impresion/comanda';
-import { ticketDeVenta } from '@/impresion/ticketVenta';
 import { useImpresora } from '@/impresion/usarImpresora';
 import { Confirmar } from '@/componentes/Confirmar';
 import { useAutorizar } from '@/estado/autorizacion';
+import { ticketDeVenta } from '@/impresion/ticket';
 
 type Personalizacion = { producto: Producto; linea?: LineaCarrito };
 

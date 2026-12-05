@@ -43,8 +43,7 @@ import {
   trabajosDePedido,
 } from '@/impresion/comanda';
 import { VistaTicket } from '@/impresion/html';
-import { ticketATexto } from '@/impresion/ticket';
-import { ticketDeVenta } from '@/impresion/ticketVenta';
+import { ticketATexto, ticketDeVenta } from '@/impresion/ticket';
 import { useImpresora } from '@/impresion/usarImpresora';
 import { InsigniaPorSubir, TONO_ESTADO } from './Historial';
 

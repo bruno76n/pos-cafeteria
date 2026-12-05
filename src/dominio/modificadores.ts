@@ -1,3 +1,5 @@
+// Grupos de modificadores ("Opciones adicionales" del producto: leche, extras…): elegir opciones,
+// validarlas y resumirlas. Tamaños e ingredientes, y la línea completa, viven en personalizacion.ts.
 import { formatearDineroCorto } from './dinero.js';
 import type { GrupoModificadores, LineaVenta, Producto } from './tipos.js';
 
