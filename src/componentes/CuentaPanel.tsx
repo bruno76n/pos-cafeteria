@@ -4,6 +4,9 @@ import { formatearDinero } from '@/dominio/dinero';
 import { Boton } from './Boton';
 import { Switch } from './Switch';
 
+/** Dinero con signo menos tipográfico (−$4.50) para descuentos y anulaciones. */
+const dinero = (v: number) => (v < 0 ? `−${formatearDinero(-v)}` : formatearDinero(v));
+
 export interface LineaCuenta {
   id: string;
   cantidad: number;
@@ -70,7 +73,7 @@ function Linea({ linea, enviada, accion }: { linea: LineaCuenta; enviada: boolea
       <span className="cifras font-bold">{linea.cantidad}</span>
       <span className={enviada ? '' : 'font-bold'}>{linea.nombre}</span>
       <span className={`cifras text-right whitespace-nowrap ${enviada ? '' : 'font-bold'}`}>
-        {formatearDinero(linea.importe)}
+        {dinero(linea.importe)}
       </span>
       {linea.detalle && (
         <span className="col-span-2 col-start-2 text-etiqueta text-tenue">{linea.detalle}</span>
@@ -207,7 +210,7 @@ export function CuentaPanel({
         {totales.map((t) => (
           <div key={t.etiqueta} className="flex justify-between text-etiqueta text-secundario">
             <span>{t.etiqueta}</span>
-            <span className="cifras">{formatearDinero(t.valor)}</span>
+            <span className="cifras">{dinero(t.valor)}</span>
           </div>
         ))}
         <div className="flex items-baseline justify-between font-bold">

@@ -34,7 +34,7 @@ async function cobrarCuentaEnviada(page: Page) {
   await page.getByRole('button', { name: /^Brownie/ }).click();
   await panelVenta(page).getByPlaceholder('Nombre del cliente').fill('Itzel');
   await panelVenta(page).getByRole('button', { name: 'Enviar a cocina' }).click();
-  await expect(panelVenta(page).getByRole('list', { name: 'Enviado a cocina' })).toContainText('Comanda 1');
+  await expect(panelVenta(page).getByRole('region', { name: /^Comanda 1 · / })).toContainText('Brownie');
   await panelVenta(page)
     .getByRole('button', { name: /^Cobrar/ })
     .click();

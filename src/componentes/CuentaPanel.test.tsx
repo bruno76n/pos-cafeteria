@@ -38,6 +38,20 @@ describe('CuentaPanel', () => {
     expect(panel.textContent).toContain('Total$205.00');
   });
 
+  test('los descuentos llevan el signo menos tipográfico', () => {
+    const { contenedor } = dibujar(
+      <CuentaPanel
+        {...base}
+        totales={[
+          { etiqueta: 'Subtotal', valor: 20500 },
+          { etiqueta: 'Descuento 10%', valor: -2050 },
+        ]}
+        total={18450}
+      />,
+    );
+    expect(contenedor.querySelector('aside')!.textContent).toContain('Descuento 10%−$20.50');
+  });
+
   test('Enviar a cocina con la cantidad, Cobrar en verde pantano con el total', () => {
     const enviar = vi.fn();
     const cobrar = vi.fn();

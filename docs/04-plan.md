@@ -209,7 +209,7 @@ Interfaz nueva con la dirección B de `docs/diseno/direccion-b.html` (solo la B)
 - [x] 21.0d Shell aplicado a toda la app (riel de 84 px y barra de 64 px), todas las rutas funcionando con su aspecto viejo. Commit "fase 21.0: base visual B". → typecheck, lint, test y e2e.
 - [x] 21.0e Reparto en `docs/diseno/reparto.md`: una fila por agente con pantallas, carpetas permitidas, archivos prohibidos y criterios de aceptación; ningún archivo en dos agentes. → Archivo escrito.
 - [ ] 21.1 Ocho subagentes en paralelo, cada uno en su worktree y rama `rediseno/<área>` desde el commit de 21.0. → Ocho reportes recibidos.
-- [ ] 21.2.1 Integrar 1 (Orden y Opciones de producto). → Todo en verde.
+- [x] 21.2.1 Integrar 1 (Orden y Opciones de producto). → Todo en verde.
 - [ ] 21.2.2 Integrar 2 (Cobro y Cambio y ticket). → Todo en verde.
 - [ ] 21.2.3 Integrar 3 (Cuentas abiertas). → Todo en verde.
 - [ ] 21.2.4 Integrar 4 (Ventas, detalle y devoluciones). → Todo en verde.

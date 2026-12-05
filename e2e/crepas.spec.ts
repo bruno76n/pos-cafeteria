@@ -83,7 +83,7 @@ test('crear ingredientes y una crepa con dos tamaños, y venderla con 4 ingredie
   await expect(hoja).toContainText('3 elegidos: 1 extra');
   await hoja.getByRole('button', { name: 'Maracuyá' }).click();
   await expect(hoja).toContainText('4 elegidos: 2 extra');
-  await expect(accion).toHaveText('Agregar $85.00');
+  await expect(accion).toHaveText('Agregar a la cuenta $85.00');
   await accion.click();
 
   const panel = panelVenta(page);
@@ -162,10 +162,10 @@ test('crear una bebida con tamaños y un extra, y venderla', async ({ page, requ
   await expect(page.getByRole('button', { name: /^Horchata/ })).toContainText('Desde $65.00');
   await page.getByRole('button', { name: /^Horchata/ }).click();
   const hoja = page.getByRole('dialog', { name: 'Horchata' });
-  await expect(hoja.getByRole('button', { name: /^Agregar/ })).toHaveText('Agregar $65.00');
+  await expect(hoja.getByRole('button', { name: /^Agregar/ })).toHaveText('Agregar a la cuenta $65.00');
   await hoja.getByRole('button', { name: /^Mediano/ }).click();
   await hoja.getByRole('button', { name: /^Almendra/ }).click();
-  await expect(hoja.getByRole('button', { name: /^Agregar/ })).toHaveText('Agregar $85.00');
+  await expect(hoja.getByRole('button', { name: /^Agregar/ })).toHaveText('Agregar a la cuenta $85.00');
   await hoja.getByRole('button', { name: /^Agregar/ }).click();
   await expect(panelVenta(page)).toContainText('Horchata Mediano');
   await expect(panelVenta(page)).toContainText('Almendra');

@@ -75,7 +75,7 @@ test('crear categoría, grupo y producto con imagen y venderlo', async ({ page, 
   const hoja = page.getByRole('dialog', { name: 'Ponche de frutas' });
   await expect(hoja.getByRole('button', { name: 'Caliente' })).toHaveAttribute('aria-pressed', 'true');
   await hoja.getByRole('button', { name: /Frío/ }).click();
-  await expect(hoja.getByRole('button', { name: /^Agregar/ })).toHaveText('Agregar $60.00');
+  await expect(hoja.getByRole('button', { name: /^Agregar/ })).toHaveText('Agregar a la cuenta $60.00');
   await hoja.getByRole('button', { name: /^Agregar/ }).click();
   await panelVenta(page)
     .getByRole('button', { name: /^Cobrar/ })
