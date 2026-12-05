@@ -30,7 +30,7 @@ test('el cajero necesita autorización para descontar; la encargada no', async (
   await escribirPin(page, PIN.encargada);
   await expect(autorizacion).toBeHidden();
   await expect(panelVenta(page)).toContainText('Descuento 10%');
-  await expect(panelVenta(page)).toContainText('−$4.50');
+  await expect(panelVenta(page)).toContainText('-$4.50');
   await expect(panelVenta(page).getByRole('button', { name: /Cobrar/ })).toContainText('$40.50');
 
   // La encargada aplica sin pedir autorización
