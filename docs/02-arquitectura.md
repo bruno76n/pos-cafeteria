@@ -46,11 +46,14 @@ Para `@point-of-sale/*` y el adaptador de Hono para Vercel consulta la documenta
 │   ├── seed.ts                     # datos demo en la base local (idempotente)
 │   ├── crear-cuenta.ts             # crea una cuenta en la base indicada por DATABASE_URL (lo usa Bruno)
 │   └── generar-iconos.ts           # íconos PWA desde public/icono.svg (se corre a mano)
-├── e2e/                            # Playwright (servidor.ts levanta la API con base nueva; ayudas.ts)
+├── e2e/                            # Playwright (servidor.ts levanta la API con base nueva; ayudas.ts;
+│                                   #   capturas/*.captura.ts: imágenes del diseño con `npm run capturas`)
 ├── public/                         # íconos PWA, favicon
 └── src/
     ├── main.tsx  App.tsx  rutas.tsx  secciones.ts
-    ├── estilos/ global.css  tema.ts   # Tailwind + tokens; useTema aplica claro/oscuro
+    ├── Marco.tsx                   # el Shell conectado a los datos (secciones, cuentas, usuario, avisos)
+    ├── estilos/ global.css  tema.ts  paleta.ts  fuentes/
+    │                               # tokens de la dirección B, claro/oscuro, colores por grupo, Plus Jakarta Sans
     ├── dominio/                    # lógica pura + pruebas (sin React, sin Dexie, sin red)
     │   ├── esquemas.ts             # índice: reexporta esquemas/
     │   ├── esquemas/ comunes  negocio  menu  caja  ventas  cuentas  sync
@@ -73,8 +76,9 @@ Para `@point-of-sale/*` y el adaptador de Hono para Vercel consulta la documenta
     ├── impresion/
     │   ├── ticket.ts  comanda.ts  html.tsx  escpos.ts  configImpresora.ts  usarImpresora.ts
     │   └── drivers/ bluetooth.ts  rawbt.ts  sistema.ts  tipos.ts  index.ts
-    ├── componentes/                # UI base propia
-    ├── pruebas/ setup.ts  datosPrueba.ts   # solo para Vitest
+    ├── componentes/                # UI propia de la dirección B: solo props, sin src/datos/ (salvo AvisosSync,
+    │                               #   IndicadorConexion y DialogoAutorizacion); muestrario/ en /componentes (solo dev)
+    ├── pruebas/ setup.ts  datosPrueba.ts  dibujar.tsx   # solo para Vitest (dibujar: React en jsdom)
     └── pantallas/
         ├── acceso/  inicio/  venta/  cobro/  cuentas/  ventas/  ticket/
         ├── menu/  caja/  reportes/  usuarios/  configuracion/
