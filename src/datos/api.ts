@@ -18,7 +18,7 @@ const BASE = import.meta.env.VITE_API_URL || '/api';
  * red: no hubo respuesta (sin conexión o timeout). servidor: el servidor respondió con 5xx, 408 o
  * 429 (se reintenta, pero la red sí funciona). sesion: 401. peticion: otro 4xx.
  */
-export type TipoErrorApi = 'red' | 'servidor' | 'sesion' | 'peticion';
+type TipoErrorApi = 'red' | 'servidor' | 'sesion' | 'peticion';
 
 export class ErrorApi extends Error {
   constructor(

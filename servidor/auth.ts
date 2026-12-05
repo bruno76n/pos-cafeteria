@@ -18,7 +18,7 @@ export async function firmarToken(cuentaId: string, secreto: string): Promise<st
     .sign(clave(secreto));
 }
 
-export async function leerToken(token: string, secreto: string): Promise<string | null> {
+async function leerToken(token: string, secreto: string): Promise<string | null> {
   try {
     const { payload } = await jwtVerify(token, clave(secreto), { algorithms: ['HS256'] });
     return payload.sub ?? null;
@@ -30,7 +30,7 @@ export async function leerToken(token: string, secreto: string): Promise<string 
 export const hashContrasena = (contrasena: string) => bcrypt.hash(contrasena, 10);
 export const verificarContrasena = (contrasena: string, hash: string) => bcrypt.compare(contrasena, hash);
 
-export type VariablesAuth = { Variables: { cuentaId: string } };
+type VariablesAuth = { Variables: { cuentaId: string } };
 
 /** Exige `Authorization: Bearer <token>` de una cuenta activa. */
 export function requiereCuenta(db: BaseDatos, secreto: string) {

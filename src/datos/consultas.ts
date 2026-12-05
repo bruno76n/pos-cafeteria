@@ -75,7 +75,7 @@ export function useCuentasAbiertas() {
   );
 }
 
-export interface CuentaConLineas {
+interface CuentaConLineas {
   cuenta: Cuenta;
   /** Líneas vigentes de la cuenta (pedidos menos anulaciones). */
   lineas: LineaVenta[];

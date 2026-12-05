@@ -23,7 +23,7 @@ export function cantidadesDevueltas(devoluciones: Pick<Devolucion, 'lineas'>[]):
   return mapa;
 }
 
-export type ResultadoReembolso =
+type ResultadoReembolso =
   { ok: true; lineas: Devolucion['lineas']; monto: Centavos } | { ok: false; error: string };
 
 /**

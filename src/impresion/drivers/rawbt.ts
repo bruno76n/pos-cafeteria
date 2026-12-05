@@ -7,7 +7,7 @@ import { ErrorImpresion, MENSAJES_IMPRESORA as M, sinConexion, type DriverImpres
 // Bluetooth clásico emparejada en la tablet. Respaldo para las impresoras que Web Bluetooth no ve.
 
 /** Si en este tiempo la página no pierde el foco, RawBT no se abrió (no está instalada). */
-export const ESPERA_RAWBT_MS = 2_500;
+const ESPERA_RAWBT_MS = 2_500;
 
 export function base64(bytes: Uint8Array): string {
   let binario = '';

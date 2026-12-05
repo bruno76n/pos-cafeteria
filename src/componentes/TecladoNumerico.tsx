@@ -1,6 +1,6 @@
 import { Delete } from 'lucide-react';
 
-export type TeclaNumerica = '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '00' | 'borrar';
+type TeclaNumerica = '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '00' | 'borrar';
 
 const TECLAS: TeclaNumerica[] = ['7', '8', '9', '4', '5', '6', '1', '2', '3', '0', '00', 'borrar'];
 

@@ -4,7 +4,7 @@ import { driverRawBT } from './rawbt';
 import { driverSistema } from './sistema';
 import type { DriverImpresora } from './tipos';
 
-export type { DriverImpresora, EstadoConexion, TipoImpresora } from './tipos';
+export type { DriverImpresora, EstadoConexion } from './tipos';
 export { ErrorImpresion, MENSAJES_IMPRESORA } from './tipos';
 
 export const DRIVERS: Record<TipoImpresora, DriverImpresora> = {

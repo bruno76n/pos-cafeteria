@@ -46,7 +46,7 @@ export const TABLAS_CON_ALCANCE: readonly TablaSync[] = [
 ];
 
 /** Campos que se pueden cambiar con `actualizar` (además de actualizadoEn). */
-export const CAMPOS_ACTUALIZABLES: Partial<Record<TablaSync, readonly string[]>> = {
+const CAMPOS_ACTUALIZABLES: Partial<Record<TablaSync, readonly string[]>> = {
   ventas: ['estado', 'cancelacion', 'devuelto'],
   movimientos: ['anulado', 'anuladoPor', 'anuladoEn'],
   cuentasVenta: ['estado', 'nombre', 'ventaId', 'cancelacion'],
@@ -111,7 +111,7 @@ const cambiosTurno = esquemaTurno
   .required({ actualizadoEn: true })
   .strict();
 
-export type Accion =
+type Accion =
   /** INSERT … ON CONFLICT (id) DO NOTHING. Sin fila nueva = duplicada. */
   | { tipo: 'insertar'; valores: Record<string, unknown> }
   /** Upsert donde gana el actualizadoEn más reciente. Sin cambio = duplicada. */
@@ -121,7 +121,7 @@ export type Accion =
   /** Marca el registro como borrado (lápida para que el pull lo propague). */
   | { tipo: 'borrar'; actualizadoEn: string };
 
-export type Evaluacion = { ok: true; accion: Accion } | { ok: false; motivo: string };
+type Evaluacion = { ok: true; accion: Accion } | { ok: false; motivo: string };
 
 const rechazo = (motivo: string): Evaluacion => ({ ok: false, motivo });
 

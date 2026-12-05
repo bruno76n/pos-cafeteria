@@ -20,7 +20,7 @@ export interface OperacionOutbox extends Operacion {
   ultimoError: string | null;
 }
 
-export interface ErrorSync {
+interface ErrorSync {
   /** Id de la operación rechazada. */
   id: string;
   tabla: TablaSync;

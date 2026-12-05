@@ -68,7 +68,7 @@ export function puede(
 export const esAdmin = (usuario: Pick<Usuario, 'rol' | 'activo'> | null | undefined) =>
   usuario?.rol === 'admin' && usuario.activo;
 
-export type ResultadoAutorizacion =
+type ResultadoAutorizacion =
   | { ok: true; usuario: Pick<Usuario, 'id' | 'nombre'> }
   | { ok: false; motivo: 'pin' | 'sin-permiso'; mensaje: string };
 

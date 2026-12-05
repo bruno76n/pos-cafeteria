@@ -76,7 +76,7 @@ export function consolidarLineas(
 export const subtotalDe = (lineas: Pick<LineaVenta, 'importe'>[]): Centavos =>
   lineas.reduce((suma, l) => suma + l.importe, 0);
 
-export type ResultadoAnulacion = { ok: true; linea: LineaVenta } | { ok: false; error: string };
+type ResultadoAnulacion = { ok: true; linea: LineaVenta } | { ok: false; error: string };
 
 /** La línea de una anulación: la misma línea (mismo `id`) con la cantidad que se quita. */
 export function lineaDeAnulacion(

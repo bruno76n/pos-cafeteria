@@ -1,7 +1,7 @@
 import type { ButtonHTMLAttributes } from 'react';
 
 export type VarianteBoton = 'dinero' | 'oscuro' | 'claro' | 'peligro' | 'fantasma';
-export type TamanoBoton = 'normal' | 'grande' | 'enorme';
+type TamanoBoton = 'normal' | 'grande' | 'enorme';
 
 const VARIANTES: Record<VarianteBoton, string> = {
   // Cafeto: solo acciones de dinero y confirmación.
@@ -22,7 +22,7 @@ export function clasesBoton(variante: VarianteBoton = 'claro', tamano: TamanoBot
   return `inline-flex select-none items-center justify-center gap-2 rounded-boton font-semibold transition-transform duration-100 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40 ${VARIANTES[variante]} ${TAMANOS[tamano]}`;
 }
 
-export interface PropsBoton extends ButtonHTMLAttributes<HTMLButtonElement> {
+interface PropsBoton extends ButtonHTMLAttributes<HTMLButtonElement> {
   variante?: VarianteBoton;
   tamano?: TamanoBoton;
 }

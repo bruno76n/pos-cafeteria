@@ -41,7 +41,7 @@ export interface NuevoPago {
   cuentaId?: string;
 }
 
-export type ResultadoPago = { ok: true; pagos: Pago[] } | { ok: false; error: string };
+type ResultadoPago = { ok: true; pagos: Pago[] } | { ok: false; error: string };
 
 /**
  * Agrega un pago. Reglas: un pago por método, monto mayor a cero y solo el efectivo

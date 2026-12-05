@@ -1,7 +1,7 @@
 // Errores de Postgres que el servidor sabe explicar.
 
 /** Código SQLSTATE del error (drizzle lo envuelve en `cause`). */
-export function codigoPostgres(error: unknown): string | undefined {
+function codigoPostgres(error: unknown): string | undefined {
   const e = error as { code?: string; cause?: { code?: string } } | null;
   return e?.cause?.code ?? e?.code;
 }

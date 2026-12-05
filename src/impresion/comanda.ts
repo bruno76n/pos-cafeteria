@@ -13,7 +13,7 @@ export interface OpcionesComanda {
   copias: number;
 }
 
-export const COMANDA_POR_DEFECTO: OpcionesComanda = { imprimir: true, orden: 'cocina', copias: 1 };
+const COMANDA_POR_DEFECTO: OpcionesComanda = { imprimir: true, orden: 'cocina', copias: 1 };
 
 /** Opciones de la comanda (las configuraciones anteriores no las traen). */
 export const opcionesComanda = (ticket: ConfigGeneral['ticket']): OpcionesComanda =>
@@ -23,7 +23,7 @@ export const opcionesComanda = (ticket: ConfigGeneral['ticket']): OpcionesComand
 export const vaACocina = (linea: Pick<LineaVenta, 'vaACocina'>) => linea.vaACocina !== false;
 
 /** Lo que una comanda necesita saber, venga de un pedido o de una venta. */
-export interface DatosComanda {
+interface DatosComanda {
   /**
    * Lo que se lee en grande bajo "COCINA", una línea por elemento (la letra doble solo cabe en la
    * mitad de las columnas): el folio de la venta, o la cuenta y la comanda.
@@ -82,7 +82,7 @@ export function datosDeCuenta(
   };
 }
 
-export interface OpcionesDocComanda extends OpcionesTicket {
+interface OpcionesDocComanda extends OpcionesTicket {
   /** Aviso para barra de que la venta (o la cuenta) se canceló. */
   cancelada?: boolean;
   /** Pedido de anulación: avisa que NO se prepare lo que ya se había pedido. */

@@ -1,4 +1,4 @@
-export interface Segmento<T extends string> {
+interface Segmento<T extends string> {
   valor: T;
   texto: string;
 }

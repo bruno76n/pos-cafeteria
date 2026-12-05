@@ -22,7 +22,7 @@ type TablaGenerica = typeof categorias;
 const tablaDe = (nombre: TablaSync) => TABLAS[nombre] as unknown as TablaGenerica;
 const siguienteRev = sql`nextval('rev_global')`;
 
-export const FILAS_POR_PAGINA = 500;
+const FILAS_POR_PAGINA = 500;
 
 /** Una venta puede chocar por su folio (otro dispositivo con el mismo prefijo) o por su cuenta (doble cobro). */
 async function motivoDeRepetido(db: BaseDatos, op: Operacion): Promise<string> {
@@ -38,7 +38,7 @@ async function motivoDeRepetido(db: BaseDatos, op: Operacion): Promise<string> {
 }
 
 /** Aplica una operación con una sola sentencia idempotente (sin transacciones interactivas). */
-export async function aplicarOperacion(db: BaseDatos, op: Operacion): Promise<ResultadoOperacion> {
+async function aplicarOperacion(db: BaseDatos, op: Operacion): Promise<ResultadoOperacion> {
   const [previa] = await db
     .select({ id: operacionesAplicadas.id })
     .from(operacionesAplicadas)

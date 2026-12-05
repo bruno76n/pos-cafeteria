@@ -2,7 +2,7 @@ import { api, ErrorApi } from './api';
 import { guardarMeta, leerMeta } from './bd';
 import { motorSync } from './sync';
 
-export const MENSAJE_PRIMER_INICIO_SIN_RED =
+const MENSAJE_PRIMER_INICIO_SIN_RED =
   'Necesitas internet para el primer inicio de sesión en este dispositivo.';
 
 /**

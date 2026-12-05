@@ -1,5 +1,5 @@
 /** Tamaño máximo de una imagen guardada dentro de un registro (data URL). */
-export const MAXIMO_BYTES_IMAGEN = 60 * 1024;
+const MAXIMO_BYTES_IMAGEN = 60 * 1024;
 
 const bytesDeDataUrl = (dataUrl: string) => Math.ceil(((dataUrl.length - dataUrl.indexOf(',') - 1) * 3) / 4);
 

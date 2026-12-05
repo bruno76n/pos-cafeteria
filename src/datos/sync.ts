@@ -25,8 +25,7 @@ const RETARDO_TRAS_ESCRITURA_MS = 1_000;
 export const MENSAJE_SESION_EXPIRADA = 'La sesión de este dispositivo expiró. Vuelve a iniciar sesión.';
 
 /** error-red: sin respuesta (sin red o timeout). error-servidor: el servidor respondió con error. */
-export type ResultadoSync =
-  'ok' | 'sin-sesion' | 'sesion-expirada' | 'error-red' | 'error-servidor' | 'en-espera';
+type ResultadoSync = 'ok' | 'sin-sesion' | 'sesion-expirada' | 'error-red' | 'error-servidor' | 'en-espera';
 
 const clave = (tabla: TablaSync, id: string) => `${tabla}:${id}`;
 
@@ -42,10 +41,10 @@ const TABLAS_CON_DIA = [
 type RegistroConDia = { id: string; dia: string; estado?: string; cuentaId?: string };
 
 /** El servidor acepta cuerpos de hasta 2 MB; los lotes se quedan por debajo con margen. */
-export const MAXIMO_BYTES_LOTE = 1_500_000;
+const MAXIMO_BYTES_LOTE = 1_500_000;
 
 /** Operaciones en orden hasta 100 o ~1.5 MB (siempre al menos una). */
-export function armarLote(pendientes: OperacionOutbox[], unaPorUna = false): OperacionOutbox[] {
+function armarLote(pendientes: OperacionOutbox[], unaPorUna = false): OperacionOutbox[] {
   const lote: OperacionOutbox[] = [];
   let bytes = 0;
   for (const op of pendientes) {

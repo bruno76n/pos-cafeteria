@@ -42,7 +42,7 @@ export interface FalloImpresion {
 }
 
 /** Pausa entre dos trabajos seguidos para que la impresora no los empalme. */
-export const PAUSA_ENTRE_TRABAJOS_MS = 1_000;
+const PAUSA_ENTRE_TRABAJOS_MS = 1_000;
 
 const mensajeDe = (e: unknown) => (e instanceof ErrorImpresion ? e.message : MENSAJES_IMPRESORA.noResponde);
 const ayudaDe = (e: unknown) => (e instanceof ErrorImpresion ? e.ayuda : undefined);

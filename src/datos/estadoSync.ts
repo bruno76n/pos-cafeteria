@@ -12,7 +12,7 @@ import { bd } from './bd';
 //   pull que sigue fallando (y al revés).
 // - 'en-linea': nada de lo anterior.
 
-export type Conexion = 'en-linea' | 'sin-conexion' | 'error';
+type Conexion = 'en-linea' | 'sin-conexion' | 'error';
 export type DireccionSync = 'push' | 'pull';
 
 interface EstadoSync {

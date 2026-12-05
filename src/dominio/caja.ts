@@ -2,8 +2,6 @@ import type { Centavos } from './dinero.js';
 import { formatearFecha, sumarDias } from './fechas.js';
 import type { Devolucion, MetodoPago, Movimiento, ResumenTurno, Turno, Venta } from './tipos.js';
 
-export type { ResumenTurno } from './tipos.js';
-
 /** Denominaciones para contar el efectivo al cerrar caja (clave → valor en centavos). */
 export const DENOMINACIONES: { clave: string; nombre: string; valor: Centavos }[] = [
   { clave: 'b1000', nombre: 'Billete de $1,000', valor: 100000 },
@@ -70,7 +68,7 @@ export function agregarPorCategoria(ventas: Venta[]): ResumenTurno['porCategoria
   return [...mapa.values()].sort((a, b) => b.importe - a.importe);
 }
 
-export function agregarPorCajero(ventas: Venta[]): ResumenTurno['porCajero'] {
+function agregarPorCajero(ventas: Venta[]): ResumenTurno['porCajero'] {
   const mapa = new Map<string, ResumenTurno['porCajero'][number]>();
   for (const v of ventas) {
     const a = mapa.get(v.cajero.id) ?? {
@@ -105,7 +103,7 @@ export function sumarMovimientos(movimientos: Movimiento[]) {
   };
 }
 
-export interface DatosTurno {
+interface DatosTurno {
   turno: Pick<Turno, 'id' | 'fondoInicial'>;
   /** Ventas del turno (se filtran por turnoId). */
   ventas: Venta[];

@@ -7,7 +7,7 @@ import type { BaseDatos } from '../db/cliente.js';
 import { devoluciones, movimientos, turnos, ventas } from '../db/esquema.js';
 import { aRegistro } from '../db/registros.js';
 
-export const MAXIMO_DIAS_REPORTE = 92;
+const MAXIMO_DIAS_REPORTE = 92;
 
 const esquemaRango = z
   .object({ desde: dia, hasta: dia })

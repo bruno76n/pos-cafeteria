@@ -176,7 +176,7 @@ export async function registrarVenta(venta: VentaNueva): Promise<Venta> {
 // se llaman dentro de una transacción con `cuentasVenta`, `pedidos` y `outbox` (más `ventas` y
 // `dispositivos` al cobrar): cada operación pública es UNA transacción.
 
-export interface DatosApertura {
+interface DatosApertura {
   nombre: string | null;
   turno: Pick<Turno, 'id'>;
   dispositivo: Pick<Dispositivo, 'id' | 'nombre'>;
@@ -329,7 +329,7 @@ interface DatosCobro {
   cajero: RefUsuario;
 }
 
-export interface ResultadoCobro {
+interface ResultadoCobro {
   venta: Venta;
   cuenta: Cuenta;
   pedidos: Pedido[];

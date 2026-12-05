@@ -8,7 +8,7 @@ import { rutasSalud } from './rutas/salud.js';
 import { rutasSync } from './rutas/sync.js';
 import { rutasTickets } from './rutas/tickets.js';
 
-export interface DependenciasApp {
+interface DependenciasApp {
   db: BaseDatos;
   jwtSecret: string;
 }

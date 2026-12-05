@@ -7,7 +7,7 @@ const escapar = (t: string) =>
   t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /** Estilos del ticket: monoespaciado, `columnas` caracteres de ancho. */
-export function estilosTicket(doc: TicketDocumento, selector = '.ticket') {
+function estilosTicket(doc: TicketDocumento, selector = '.ticket') {
   return `
 ${selector} { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; width: ${doc.columnas}ch;
   line-height: 1.25; color: #000; background: #fff; }

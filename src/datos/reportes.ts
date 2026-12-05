@@ -6,12 +6,11 @@ import { leerMeta } from './bd';
 import { useDatosDelRango } from './consultas';
 import { useEstadoSync } from './estadoSync';
 
-export const MENSAJE_FUERA_DE_RANGO_SIN_RED = 'Sin conexión: solo están disponibles los últimos 35 días.';
-export const MENSAJE_LOCAL_SIN_RED = 'Sin conexión: puede faltar información reciente de otros dispositivos.';
+const MENSAJE_FUERA_DE_RANGO_SIN_RED = 'Sin conexión: solo están disponibles los últimos 35 días.';
+const MENSAJE_LOCAL_SIN_RED = 'Sin conexión: puede faltar información reciente de otros dispositivos.';
 
 /** ¿El rango cabe en los días que guarda la tablet? */
-export const rangoEsLocal = (rango: RangoDias, hoy = diaLocal()) =>
-  rango.desde >= sumarDias(hoy, -DIAS_LOCALES);
+const rangoEsLocal = (rango: RangoDias, hoy = diaLocal()) => rango.desde >= sumarDias(hoy, -DIAS_LOCALES);
 
 type Estado =
   | { tipo: 'cargando' }
