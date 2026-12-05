@@ -22,7 +22,7 @@ test('usuarios: crear con PIN único y proteger al último Administrador', async
   await dialogo.getByLabel('PIN (4 a 6 números)').fill('3456');
   await dialogo.getByLabel('Confirma el PIN').fill('3456');
   await dialogo.getByRole('button', { name: 'Guardar' }).click();
-  await expect(page.getByRole('listitem').filter({ hasText: 'Beto' })).toContainText('Cajero');
+  await expect(page.getByRole('row').filter({ hasText: 'Beto' })).toContainText('Cajero');
 
   // El último Administrador no se desactiva
   await page.getByRole('button', { name: 'Editar Dueño' }).click();

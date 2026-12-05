@@ -1,6 +1,8 @@
 import { useState } from 'react';
+import { Fila } from '@/componentes/Fila';
 import { Insignia } from '@/componentes/Insignia';
 import { Interruptor } from '@/componentes/Interruptor';
+import { Panel } from '@/componentes/Panel';
 import { Pantalla } from '@/componentes/Pantalla';
 import { Switch } from '@/componentes/Switch';
 import { guardarMeta } from '@/datos/bd';
@@ -8,6 +10,8 @@ import { useDispositivoActual, useDispositivos, useMeta } from '@/datos/consulta
 import { guardar } from '@/datos/escrituras';
 import { useUsuarioActivo } from '@/estado/sesion';
 import { FormularioDispositivo } from '@/pantallas/acceso/FormularioDispositivo';
+import { ColumnasAjustes } from './componentes/ColumnasAjustes';
+import { PanelFilas } from './componentes/PanelFilas';
 
 const MINUTOS = ['0', '1', '5', '15', '30'] as const;
 
@@ -17,43 +21,45 @@ const MINUTOS = ['0', '1', '5', '15', '30'] as const;
  */
 function OtrosDispositivos({ miId }: { miId: string }) {
   const dispositivos = useDispositivos();
-  const otros = (dispositivos ?? []).filter((d) => d.id !== miId);
-  if (otros.length === 0) return null;
+  if (!dispositivos) return null;
+  const otros = dispositivos.filter((d) => d.id !== miId);
 
   return (
-    <section
-      className="flex flex-col gap-3 rounded-panel border border-borde bg-superficie p-5"
-      aria-label="Otros dispositivos"
+    <PanelFilas
+      titulo="Otros dispositivos"
+      etiqueta="Otros dispositivos"
+      className="lg:w-[380px]"
+      pie={
+        <p className="text-etiqueta text-secundario">
+          Una tablet desactivada deja de vender y de abrir caja. Sus ventas y cortes se conservan.
+        </p>
+      }
     >
-      <h2 className="text-seccion font-semibold">Otros dispositivos</h2>
-      <p className="text-etiqueta text-secundario">
-        Una tablet desactivada deja de vender y de abrir caja. Sus ventas y cortes se conservan.
-      </p>
-      <ul className="flex flex-col">
-        {otros.map((d) => (
-          <li key={d.id} className="flex flex-wrap items-center gap-3 border-t border-borde py-3">
-            <span className="min-w-0 flex-1">
-              <span className={`text-producto font-semibold ${d.activo ? '' : 'opacity-50'}`}>
-                {d.nombre}
-              </span>
-              <span className="block text-etiqueta text-secundario">
-                {d.tipo === 'caja' ? `Folios ${d.prefijo}-…, último ${d.ultimoFolio}` : 'Solo consulta'}
-              </span>
-            </span>
+      {otros.length === 0 ? (
+        <div className="flex flex-col items-center gap-1 py-8 text-center">
+          <p className="font-bold">Solo esta tablet</p>
+          <p className="text-secundario">Las demás aparecen aquí cuando entran con la cuenta.</p>
+        </div>
+      ) : (
+        otros.map((d) => (
+          <Fila
+            key={d.id}
+            etiqueta={<span className={d.activo ? '' : 'text-secundario'}>{d.nombre}</span>}
+            descripcion={
+              d.tipo === 'caja' ? `Folios ${d.prefijo}-…, último ${d.ultimoFolio}` : 'Solo consulta'
+            }
+          >
             {!d.activo && <Insignia tono="aviso">Desactivada</Insignia>}
-            <span className="flex items-center gap-2 text-etiqueta text-secundario">
-              Activa
-              <Interruptor
-                soloInterruptor
-                etiqueta={`${d.nombre} activa`}
-                activo={d.activo}
-                alCambiar={(activo) => void guardar('dispositivos', { ...d, activo })}
-              />
-            </span>
-          </li>
-        ))}
-      </ul>
-    </section>
+            <Interruptor
+              soloInterruptor
+              etiqueta={`${d.nombre} activa`}
+              activo={d.activo}
+              alCambiar={(activo) => void guardar('dispositivos', { ...d, activo })}
+            />
+          </Fila>
+        ))
+      )}
+    </PanelFilas>
   );
 }
 
@@ -68,54 +74,65 @@ export function ConfigDispositivo() {
   if (!dispositivo || bloqueo === undefined || persistente === undefined) return null;
 
   return (
-    <Pantalla titulo="Dispositivo">
-      <section className="rounded-panel border border-borde bg-superficie p-5" aria-label="Este dispositivo">
-        <FormularioDispositivo
-          key={dispositivo.actualizadoEn}
-          actual={dispositivo}
-          textoGuardar="Guardar dispositivo"
-          alGuardar={() => setGuardado(true)}
-        />
-        {guardado && (
-          <p className="mt-2 text-pantano" role="status">
-            Dispositivo guardado.
-          </p>
-        )}
-      </section>
-      {esAdmin && <OtrosDispositivos miId={dispositivo.id} />}
-      <section
-        className="flex flex-col gap-3 rounded-panel border border-borde bg-superficie p-5"
-        aria-label="Bloqueo automático"
-      >
-        <Switch
-          etiquetaVisible
-          etiqueta="Bloqueo automático por inactividad"
-          valor={String(bloqueo ?? 0) as (typeof MINUTOS)[number]}
-          alCambiar={(m) => void guardarMeta('bloqueoMinutos', Number(m))}
-          opciones={MINUTOS.map((m) => ({ valor: m, texto: m === '0' ? 'Nunca' : `${m} min` }))}
-        />
-      </section>
-      <section className="rounded-panel border border-borde bg-superficie p-5" aria-label="Tema">
-        <Switch
-          etiquetaVisible
-          etiqueta="Tema"
-          valor={tema ?? 'claro'}
-          alCambiar={(t) => void guardarMeta('tema', t)}
-          opciones={[
-            { valor: 'automatico', texto: 'Automático' },
-            { valor: 'claro', texto: 'Claro' },
-            { valor: 'oscuro', texto: 'Oscuro' },
-          ]}
-        />
-      </section>
-      <section className="rounded-panel border border-borde bg-superficie p-5" aria-label="Almacenamiento">
-        <h2 className="mb-1 text-seccion font-semibold">Almacenamiento</h2>
-        <p className={persistente ? 'text-pantano' : 'text-aviso'}>
-          {persistente
-            ? 'Persistente: el navegador no borrará las ventas guardadas en esta tablet.'
-            : 'No persistente: si falta espacio, el navegador podría borrar los datos locales. Instala la app para protegerlos.'}
-        </p>
-      </section>
+    <Pantalla titulo="Dispositivo" detalle="Esta tablet y las demás de la cuenta">
+      <ColumnasAjustes lateral={esAdmin && <OtrosDispositivos miId={dispositivo.id} />}>
+        <Panel titulo="Este dispositivo" etiqueta="Este dispositivo">
+          <FormularioDispositivo
+            key={dispositivo.actualizadoEn}
+            actual={dispositivo}
+            textoGuardar="Guardar dispositivo"
+            botonAncho={false}
+            aviso={
+              guardado && (
+                <p className="font-bold text-exito" role="status">
+                  Dispositivo guardado.
+                </p>
+              )
+            }
+            alGuardar={() => setGuardado(true)}
+          />
+        </Panel>
+
+        <PanelFilas titulo="Pantalla">
+          <Fila etiqueta="Bloqueo automático" descripcion="Pide el PIN si nadie usa la tablet.">
+            <Switch
+              etiqueta="Bloqueo automático por inactividad"
+              valor={String(bloqueo ?? 0) as (typeof MINUTOS)[number]}
+              alCambiar={(m) => void guardarMeta('bloqueoMinutos', Number(m))}
+              opciones={MINUTOS.map((m) => ({ valor: m, texto: m === '0' ? 'Nunca' : `${m} min` }))}
+            />
+          </Fila>
+          <Fila etiqueta="Tema">
+            <Switch
+              etiqueta="Tema"
+              valor={tema ?? 'claro'}
+              alCambiar={(t) => void guardarMeta('tema', t)}
+              opciones={[
+                { valor: 'automatico', texto: 'Automático' },
+                { valor: 'claro', texto: 'Claro' },
+                { valor: 'oscuro', texto: 'Oscuro' },
+              ]}
+            />
+          </Fila>
+        </PanelFilas>
+
+        <PanelFilas titulo="Almacenamiento" etiqueta="Almacenamiento">
+          <Fila
+            etiqueta="Datos de esta tablet"
+            descripcion={
+              persistente
+                ? 'Persistente: el navegador no borrará las ventas guardadas en esta tablet.'
+                : 'No persistente: si falta espacio, el navegador podría borrar los datos locales. Instala la app para protegerlos.'
+            }
+          >
+            {persistente ? (
+              <Insignia tono="exito">Protegidos</Insignia>
+            ) : (
+              <Insignia tono="aviso">Sin proteger</Insignia>
+            )}
+          </Fila>
+        </PanelFilas>
+      </ColumnasAjustes>
     </Pantalla>
   );
 }

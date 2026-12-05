@@ -1,12 +1,13 @@
 import { useState } from 'react';
-import { Campo } from '@/componentes/Campo';
-import { Interruptor } from '@/componentes/Interruptor';
 import { Pantalla } from '@/componentes/Pantalla';
-import type { ConfigGeneral } from '@/dominio/tipos';
-import { BotonGuardar } from './Guardar';
-import { VistaPreviaTicket } from './VistaPreviaTicket';
 import { useConfig } from '@/datos/consultas';
 import { guardarConfig } from '@/datos/escrituras';
+import type { ConfigGeneral } from '@/dominio/tipos';
+import { ColumnasAjustes } from './componentes/ColumnasAjustes';
+import { FilaCampo } from './componentes/FilaCampo';
+import { FilaInterruptor, PanelFilas } from './componentes/PanelFilas';
+import { BotonGuardar } from './Guardar';
+import { VistaPreviaTicket } from './VistaPreviaTicket';
 
 const numero = (texto: string) => Number(texto.replace(',', '.'));
 
@@ -28,42 +29,9 @@ function Formulario({
   };
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_auto]">
-      <div className="flex flex-col gap-4 rounded-panel border border-borde bg-superficie p-5">
-        <h2 className="text-seccion font-semibold">Impuestos</h2>
-        <Interruptor
-          etiqueta="Los precios incluyen IVA"
-          descripcion="Si no, el IVA se suma al total de cada venta."
-          activo={ventas.preciosIncluyenIVA}
-          alCambiar={(preciosIncluyenIVA) => cambiar({ preciosIncluyenIVA })}
-        />
-        <Campo
-          etiqueta="Tasa de IVA (%)"
-          inputMode="decimal"
-          className="max-w-40"
-          value={tasa}
-          onChange={(e) => setTasa(e.target.value.replace(/[^\d.,]/g, ''))}
-          error={tasaValida ? null : 'Escribe un porcentaje entre 0 y 100.'}
-        />
-        <Interruptor
-          etiqueta="Mostrar desglose de IVA en el ticket"
-          activo={ventas.mostrarDesgloseIVA}
-          alCambiar={(mostrarDesgloseIVA) => cambiar({ mostrarDesgloseIVA })}
-        />
-        <h2 className="mt-2 text-seccion font-semibold">Descuentos</h2>
-        <Interruptor
-          etiqueta="Permitir descuentos"
-          activo={ventas.descuentosPermitidos}
-          alCambiar={(descuentosPermitidos) => cambiar({ descuentosPermitidos })}
-        />
-        <Campo
-          etiqueta="Descuento máximo (%)"
-          inputMode="numeric"
-          className="max-w-40"
-          disabled={!ventas.descuentosPermitidos}
-          value={tope}
-          onChange={(e) => setTope(e.target.value.replace(/\D/g, '').slice(0, 3))}
-        />
+    <Pantalla
+      titulo="Impuestos y descuentos"
+      acciones={
         <BotonGuardar
           alGuardar={async () => {
             if (!tasaValida) return 'Escribe una tasa de IVA entre 0 y 100.';
@@ -73,18 +41,52 @@ function Formulario({
             return null;
           }}
         />
-      </div>
-      <VistaPreviaTicket config={borrador} />
-    </div>
+      }
+    >
+      <ColumnasAjustes lateral={<VistaPreviaTicket config={borrador} />}>
+        <PanelFilas titulo="IVA">
+          <FilaInterruptor
+            etiqueta="Los precios incluyen IVA"
+            descripcion="Si no, el IVA se suma al total de cada venta."
+            activo={ventas.preciosIncluyenIVA}
+            alCambiar={(preciosIncluyenIVA) => cambiar({ preciosIncluyenIVA })}
+          />
+          <FilaCampo
+            etiqueta="Tasa de IVA (%)"
+            inputMode="decimal"
+            value={tasa}
+            onChange={(e) => setTasa(e.target.value.replace(/[^\d.,]/g, ''))}
+            error={tasaValida ? null : 'Escribe un porcentaje entre 0 y 100.'}
+          />
+          <FilaInterruptor
+            etiqueta="Mostrar desglose de IVA en el ticket"
+            activo={ventas.mostrarDesgloseIVA}
+            alCambiar={(mostrarDesgloseIVA) => cambiar({ mostrarDesgloseIVA })}
+          />
+        </PanelFilas>
+        <PanelFilas titulo="Descuentos">
+          <FilaInterruptor
+            etiqueta="Permitir descuentos"
+            descripcion="Con el permiso «Aplicar descuentos»; sin él, se pide autorización."
+            activo={ventas.descuentosPermitidos}
+            alCambiar={(descuentosPermitidos) => cambiar({ descuentosPermitidos })}
+          />
+          <FilaCampo
+            etiqueta="Descuento máximo (%)"
+            descripcion="Tope de cada venta, también si el descuento es en monto."
+            inputMode="numeric"
+            disabled={!ventas.descuentosPermitidos}
+            value={tope}
+            onChange={(e) => setTope(e.target.value.replace(/\D/g, '').slice(0, 3))}
+          />
+        </PanelFilas>
+      </ColumnasAjustes>
+    </Pantalla>
   );
 }
 
 export function ConfigImpuestos() {
   const config = useConfig();
   if (!config) return null;
-  return (
-    <Pantalla titulo="Impuestos y descuentos">
-      <Formulario config={config} guardar={guardarConfig} />
-    </Pantalla>
-  );
+  return <Formulario config={config} guardar={guardarConfig} />;
 }
