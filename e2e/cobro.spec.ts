@@ -95,6 +95,34 @@ test('presupuesto de toques y efectivo con cambio', async ({ page, request }) =>
     ]);
 });
 
+/**
+ * Presupuesto del rediseño B: Crepa dulce → Grande → 2 ingredientes → Agregar → Cobrar → Exacto son
+ * los seis pasos de la referencia; en toques, los dos ingredientes cuentan dos y el cobro termina con
+ * "Confirmar cobro", así que son 8, igual que antes del rediseño (el rediseño no agrega toques).
+ */
+test('presupuesto de toques: crepa dulce grande con dos ingredientes en efectivo exacto', async ({ page }) => {
+  await prepararDispositivo(page, 'K');
+  await entrarCon(page, PIN.cajero);
+  await irAVentaConCajaAbierta(page);
+  await page.getByRole('tab', { name: 'Crepas' }).click();
+
+  const c = contador();
+  await c.tocar(page.getByRole('button', { name: /^Crepa dulce/ }));
+  const opciones = page.getByRole('dialog', { name: 'Crepa dulce' });
+  await c.tocar(opciones.getByRole('button', { name: /^Grande/ }));
+  await c.tocar(opciones.getByRole('button', { name: /^Nutella/ }));
+  await c.tocar(opciones.getByRole('button', { name: /^Fresa/ }));
+  await expect(opciones.getByRole('button', { name: /^Agregar/ })).toHaveText('Agregar a la cuenta $75.00');
+  await c.tocar(opciones.getByRole('button', { name: /^Agregar/ }));
+  await c.tocar(panelVenta(page).getByRole('button', { name: /^Cobrar/ }));
+  await expect(cobro(page)).toContainText('Total a cobrar$75.00');
+  await c.tocar(cobro(page).getByRole('button', { name: 'Exacto' }));
+  await c.tocar(cobro(page).getByRole('button', { name: 'Confirmar cobro' }));
+  expect(c.toques).toBe(8);
+  await expect(resultado(page)).toContainText('Folio K-000001');
+  await expect(resultado(page)).toContainText('Total$75.00');
+});
+
 test('pagos combinados (casos E y F) y volver a la venta sin perder el carrito', async ({
   page,
   request,
