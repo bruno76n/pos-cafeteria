@@ -1,33 +1,19 @@
 import { Download } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { Boton } from '@/componentes/Boton';
-import { Insignia } from '@/componentes/Insignia';
+import { Panel } from '@/componentes/Panel';
 import { Pantalla } from '@/componentes/Pantalla';
-import { rangoInicial, SelectorRango, type EleccionRango } from '@/componentes/SelectorRango';
+import { rangoInicial, type EleccionRango } from '@/componentes/SelectorRango';
+import { Switch } from '@/componentes/Switch';
 import { TablaCifras } from '@/componentes/TablaCifras';
 import { useDatosReporte } from '@/datos/reportes';
-import { aCSV, pesosCSV, type Celda } from '@/dominio/csv';
 import { formatearDinero } from '@/dominio/dinero';
-import { formatearFecha, formatearFechaHora } from '@/dominio/fechas';
-import { calcularReporte, type Barra, type Reporte } from '@/dominio/reportes';
-import { textoDiferencia } from '@/pantallas/caja/diferencia';
-
-type Pestana = 'resumen' | 'productos' | 'categorias' | 'cajeros' | 'cortes';
-
-const PESTANAS: { id: Pestana; texto: string }[] = [
-  { id: 'resumen', texto: 'Resumen' },
-  { id: 'productos', texto: 'Productos' },
-  { id: 'categorias', texto: 'Categorías' },
-  { id: 'cajeros', texto: 'Cajeros' },
-  { id: 'cortes', texto: 'Cortes' },
-];
-
-interface Tabla {
-  encabezados: string[];
-  /** Columnas alineadas a la derecha (números). */
-  numericas: number[];
-  filas: { celdas: ReactNode[]; csv: Celda[]; destacada?: boolean }[];
-}
+import { diaLocal, horaLocal, type RangoDias } from '@/dominio/fechas';
+import { calcularReporte, type Reporte } from '@/dominio/reportes';
+import { Barras, type BarraVista } from './componentes/Barras';
+import { CamposRango, SwitchRango } from './componentes/RangoFechas';
+import { contar, enumerar, etiquetaDia, etiquetaHora, fechaLarga, textoRango } from './componentes/textos';
+import { armarTabla, csvResumen, filasResumen, TABLAS, type IdTabla, type Orden } from './tablas';
 
 function descargarCSV(nombre: string, contenido: string) {
   const url = URL.createObjectURL(new Blob([contenido], { type: 'text/csv;charset=utf-8' }));
@@ -38,284 +24,175 @@ function descargarCSV(nombre: string, contenido: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-function Barras({ barras, porHora }: { barras: Barra[]; porHora: boolean }) {
-  const maximo = Math.max(1, ...barras.map((b) => b.importe));
-  if (barras.length === 0) return <p className="text-secundario">No hay ventas en estas fechas.</p>;
-  return (
-    <ul className="flex flex-col gap-1" aria-label={porHora ? 'Ventas por hora' : 'Ventas por día'}>
-      {barras.map((b) => (
-        <li key={b.etiqueta} className="grid grid-cols-[5.5rem_minmax(0,1fr)_7rem] items-center gap-3">
-          <span className="cifras text-etiqueta text-secundario">
-            {porHora ? b.etiqueta : formatearFecha(b.etiqueta).slice(0, 5)}
-          </span>
-          <span className="h-5 rounded-sm bg-borde/60">
-            <span
-              className="block h-full rounded-sm bg-tinta"
-              style={{ width: `${(b.importe / maximo) * 100}%` }}
-            />
-          </span>
-          <span className="cifras text-right text-etiqueta">{formatearDinero(b.importe)}</span>
-        </li>
-      ))}
-    </ul>
-  );
-}
+/** El rango cabe en la barra superior desde 1100 px; en pantallas más angostas va arriba del contenido. */
+const EN_BARRA = 'hidden min-[1100px]:block';
+const EN_CONTENIDO = 'min-[1100px]:hidden';
 
-function TablaReporte({ tabla }: { tabla: Tabla }) {
-  if (tabla.filas.length === 0)
-    return <p className="p-6 text-center text-secundario">No hay datos en estas fechas.</p>;
-  return (
-    <div className="overflow-x-auto rounded-panel border border-borde bg-superficie">
-      <table className="w-full min-w-[560px]">
-        <thead>
-          <tr className="border-b border-borde text-left text-etiqueta text-secundario">
-            {tabla.encabezados.map((e, i) => (
-              <th
-                key={e}
-                className={`px-4 py-3 font-normal ${tabla.numericas.includes(i) ? 'text-right' : ''}`}
-              >
-                {e}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {tabla.filas.map((f, i) => (
-            <tr
-              key={i}
-              className={`h-12 border-b border-borde last:border-b-0 ${f.destacada ? 'font-semibold' : ''}`}
-            >
-              {f.celdas.map((c, j) => (
-                <td key={j} className={`px-4 ${tabla.numericas.includes(j) ? 'cifras text-right' : ''}`}>
-                  {c}
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
-function tablaDe(pestana: Exclude<Pestana, 'resumen'>, r: Reporte, orden: 'importe' | 'cantidad'): Tabla {
-  switch (pestana) {
-    case 'productos': {
-      const productos = [...r.productos].sort((a, b) =>
-        orden === 'importe' ? b.importe - a.importe : b.cantidad - a.cantidad,
-      );
-      const top = new Set(
-        [...r.productos]
-          .sort((a, b) => b.importe - a.importe)
-          .slice(0, 10)
-          .map((p) => p.productoId),
-      );
-      return {
-        encabezados: ['Producto', 'Categoría', 'Cantidad', 'Importe', '%'],
-        numericas: [2, 3, 4],
-        filas: productos.map((p) => ({
-          destacada: top.has(p.productoId),
-          celdas: [
-            <span className="flex items-center gap-2">
-              {p.nombre} {top.has(p.productoId) && <Insignia>Top 10</Insignia>}
-            </span>,
-            p.categoriaNombre,
-            p.cantidad,
-            formatearDinero(p.importe),
-            `${p.porcentaje}%`,
-          ],
-          csv: [p.nombre, p.categoriaNombre, p.cantidad, pesosCSV(p.importe), p.porcentaje],
-        })),
-      };
-    }
-    case 'categorias':
-      return {
-        encabezados: ['Categoría', 'Cantidad', 'Importe', '%'],
-        numericas: [1, 2, 3],
-        filas: r.categorias.map((c) => ({
-          celdas: [c.nombre, c.cantidad, formatearDinero(c.importe), `${c.porcentaje}%`],
-          csv: [c.nombre, c.cantidad, pesosCSV(c.importe), c.porcentaje],
-        })),
-      };
-    case 'cajeros':
-      return {
-        encabezados: ['Cajero', 'Ventas', 'Total', 'Ticket promedio', 'Cancelaciones'],
-        numericas: [1, 2, 3, 4],
-        filas: r.cajeros.map((c) => ({
-          celdas: [
-            c.nombre,
-            c.ventas,
-            formatearDinero(c.total),
-            formatearDinero(c.ticketPromedio),
-            c.cancelaciones,
-          ],
-          csv: [c.nombre, c.ventas, pesosCSV(c.total), pesosCSV(c.ticketPromedio), c.cancelaciones],
-        })),
-      };
-    case 'cortes':
-      return {
-        encabezados: ['Cierre', 'Dispositivo', 'Abrió / cerró', 'Total vendido', 'Diferencia'],
-        numericas: [3, 4],
-        filas: r.cortes.map((t) => {
-          const dif = textoDiferencia(t.resumen?.diferencia ?? 0);
-          return {
-            celdas: [
-              t.cerradoEn ? formatearFechaHora(t.cerradoEn) : '',
-              t.dispositivoNombre,
-              `${t.abiertoPor.nombre} / ${t.cerradoPor?.nombre ?? ''}`,
-              formatearDinero(t.resumen?.totalVendido ?? 0),
-              <span
-                className={dif.tono === 'error' ? 'text-error' : dif.tono === 'exito' ? 'text-pantano' : ''}
-              >
-                {dif.texto}
-              </span>,
-            ],
-            csv: [
-              t.cerradoEn ? formatearFechaHora(t.cerradoEn) : '',
-              t.dispositivoNombre,
-              `${t.abiertoPor.nombre} / ${t.cerradoPor?.nombre ?? ''}`,
-              pesosCSV(t.resumen?.totalVendido ?? 0),
-              pesosCSV(t.resumen?.diferencia ?? 0),
-            ],
-          };
-        }),
-      };
+/** Barras por hora (un día) o por día (rango); la hora o el día actual va resaltado. */
+function barrasDe(r: Reporte, rango: RangoDias, hoy: string): BarraVista[] {
+  if (rango.desde === rango.hasta) {
+    const horaActual = rango.desde === hoy ? horaLocal(new Date()) : -1;
+    return r.barras.map((b) => ({
+      clave: b.etiqueta,
+      etiqueta: etiquetaHora(b.etiqueta),
+      importe: b.importe,
+      ventas: b.ventas,
+      resaltada: Number(b.etiqueta.slice(0, 2)) === horaActual,
+    }));
   }
+  return r.barras.map((b) => ({
+    clave: b.etiqueta,
+    etiqueta: etiquetaDia(b.etiqueta, r.barras.length),
+    descripcion: fechaLarga(b.etiqueta, hoy),
+    importe: b.importe,
+    ventas: b.ventas,
+    resaltada: b.etiqueta === hoy,
+  }));
 }
 
-function filasResumen(r: Reporte) {
-  return [
-    { etiqueta: 'Ventas brutas', valor: formatearDinero(r.ventasBrutas) },
-    {
-      etiqueta: `Cancelaciones (${r.cancelaciones.cantidad})`,
-      valor: formatearDinero(-r.cancelaciones.importe),
-    },
-    {
-      etiqueta: `Devoluciones (${r.devoluciones.cantidad})`,
-      valor: formatearDinero(-r.devoluciones.importe),
-    },
-    { etiqueta: 'Ventas netas', valor: formatearDinero(r.ventasNetas), fuerte: true },
-    { etiqueta: 'Número de ventas', valor: String(r.numeroVentas) },
-    { etiqueta: 'Ticket promedio', valor: formatearDinero(r.ticketPromedio) },
-    { etiqueta: 'Descuentos', valor: formatearDinero(r.descuentos) },
-    { etiqueta: 'Efectivo', valor: formatearDinero(r.porMetodo.efectivo) },
-    { etiqueta: 'Tarjeta', valor: formatearDinero(r.porMetodo.tarjeta) },
-    { etiqueta: 'Transferencia', valor: formatearDinero(r.porMetodo.transferencia) },
-    { etiqueta: 'Gastos', valor: formatearDinero(r.gastos.total) },
-    ...Object.entries(r.gastos.porCategoria).map(([c, m]) => ({
-      etiqueta: `  ${c}`,
-      valor: formatearDinero(m),
-    })),
-  ];
+/** El párrafo de lectura: ventas netas, número, ticket promedio, cancelaciones, devoluciones y gastos. */
+function Lectura({ r }: { r: Reporte }) {
+  if (r.ventasBrutas === 0)
+    return <p className="text-producto text-secundario">No hay ventas en estas fechas.</p>;
+  const ajustes = [
+    r.cancelaciones.cantidad > 0 &&
+      `${contar(r.cancelaciones.cantidad, 'cancelación', 'cancelaciones')} por ${formatearDinero(r.cancelaciones.importe)}`,
+    r.devoluciones.cantidad > 0 &&
+      `${contar(r.devoluciones.cantidad, 'devolución', 'devoluciones')} por ${formatearDinero(r.devoluciones.importe)}`,
+  ].filter((t): t is string => Boolean(t));
+  const b = 'font-bold text-tinta';
+  return (
+    <p className="max-w-[68ch] text-producto leading-[1.6] text-secundario">
+      Ventas netas de <b className={b}>{formatearDinero(r.ventasNetas)}</b> en{' '}
+      <b className={b}>{contar(r.numeroVentas, 'venta', 'ventas')}</b>, con un ticket promedio de{' '}
+      <b className={b}>{formatearDinero(r.ticketPromedio)}</b>.
+      {ajustes.length > 0 && ` Hubo ${enumerar(ajustes)}.`}
+      {r.descuentos > 0 && ` Se dieron ${formatearDinero(r.descuentos)} en descuentos.`}
+      {r.gastos.total > 0 && ` Los gastos suman ${formatearDinero(r.gastos.total)}.`}
+    </p>
+  );
 }
 
-/** Reportes por rango (Hoy, Ayer, Semana, Mes o Personalizado hasta 92 días) con exportación a CSV. */
+/** Reportes por rango (Hoy, Ayer, Semana, Mes o Rango de hasta 92 días) con exportación a CSV. */
 export function Reportes() {
   const [rango, setRango] = useState<EleccionRango>(rangoInicial);
-  const [pestana, setPestana] = useState<Pestana>('resumen');
-  const [orden, setOrden] = useState<'importe' | 'cantidad'>('importe');
+  const [tabla, setTabla] = useState<IdTabla>('productos');
+  const [orden, setOrden] = useState<Orden>('importe');
   const estado = useDatosReporte(rango.rango);
   const reporte = estado.tipo === 'listo' ? calcularReporte(estado.datos, rango.rango) : null;
+  const armada = reporte ? armarTabla(tabla, reporte, orden) : null;
+  const hoy = diaLocal();
+  const unDia = rango.rango.desde === rango.rango.hasta;
   const sufijo = `${rango.rango.desde}_${rango.rango.hasta}`;
-
-  function exportar() {
-    if (!reporte) return;
-    if (pestana === 'resumen') {
-      const filas = filasResumen(reporte).map((f) => [
-        String(f.etiqueta).trim(),
-        f.valor.replace(/[$,]/g, ''),
-      ]);
-      descargarCSV(`reporte-resumen-${sufijo}.csv`, aCSV(['Concepto', 'Valor'], filas));
-      return;
-    }
-    const tabla = tablaDe(pestana, reporte, orden);
-    descargarCSV(
-      `reporte-${pestana}-${sufijo}.csv`,
-      aCSV(
-        tabla.encabezados,
-        tabla.filas.map((f) => f.csv),
-      ),
-    );
-  }
+  const personalizado = rango.tipo === 'personalizado';
+  const nombreTabla = TABLAS.find((t) => t.valor === tabla)!;
 
   return (
     <Pantalla
       titulo="Reportes"
+      // En el celular la barra no alcanza para título y fechas: queda el título.
+      detalle={<span className="hidden sm:inline">{textoRango(rango.rango, hoy)}</span>}
       acciones={
-        <Boton onClick={exportar} disabled={!reporte}>
-          <Download aria-hidden /> Exportar CSV
-        </Boton>
+        <>
+          <div className={EN_BARRA}>
+            <SwitchRango valor={rango} alCambiar={setRango} />
+          </div>
+          <Boton
+            onClick={() => armada && descargarCSV(`reporte-${tabla}-${sufijo}.csv`, armada.csv())}
+            disabled={!armada}
+            aria-label="Exportar CSV"
+          >
+            {/* En el celular solo el ícono, para que el título quepa en la barra. */}
+            <Download aria-hidden size={18} /> <span className="hidden sm:inline">Exportar CSV</span>
+          </Boton>
+        </>
       }
     >
-      <SelectorRango valor={rango} alCambiar={setRango} />
-      <div role="tablist" aria-label="Reportes" className="flex gap-1 overflow-x-auto border-b border-borde">
-        {PESTANAS.map((p) => (
-          <button
-            key={p.id}
-            type="button"
-            role="tab"
-            aria-selected={pestana === p.id}
-            onClick={() => setPestana(p.id)}
-            className={`min-h-12 shrink-0 border-b-3 px-4 font-semibold ${
-              pestana === p.id ? 'border-tinta text-tinta' : 'border-transparent text-secundario'
-            }`}
-          >
-            {p.texto}
-          </button>
-        ))}
-      </div>
+      <Panel etiqueta="Fechas del reporte" className={personalizado ? '' : EN_CONTENIDO}>
+        <div className="flex flex-wrap items-end gap-x-6 gap-y-4">
+          <div className={EN_CONTENIDO}>
+            <SwitchRango valor={rango} alCambiar={setRango} />
+          </div>
+          {personalizado && <CamposRango valor={rango} alCambiar={setRango} />}
+        </div>
+      </Panel>
 
-      {estado.tipo === 'cargando' && <p className="text-secundario">Cargando…</p>}
+      {estado.tipo === 'cargando' && <p className="px-1 text-secundario">Cargando…</p>}
       {estado.tipo === 'error' && (
-        <p className="rounded-boton bg-aviso-fondo p-3 text-aviso" role="alert">
+        <p className="rounded-panel bg-aviso-fondo px-5 py-4 font-semibold text-aviso" role="alert">
           {estado.mensaje}
         </p>
       )}
       {estado.tipo === 'listo' && estado.aviso && (
-        <p className="rounded-boton bg-aviso-fondo p-3 text-aviso" role="status">
+        <p className="rounded-panel bg-aviso-fondo px-5 py-4 font-semibold text-aviso" role="status">
           {estado.aviso}
         </p>
       )}
 
-      {reporte && pestana === 'resumen' && (
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
-          <section className="rounded-panel border border-borde bg-superficie px-5 py-3" aria-label="Resumen">
-            <TablaCifras filas={filasResumen(reporte)} />
-          </section>
-          <section
-            className="flex flex-col gap-3 rounded-panel border border-borde bg-superficie p-5"
-            aria-label="Ventas en el tiempo"
-          >
-            <h2 className="text-seccion font-semibold">
-              {rango.rango.desde === rango.rango.hasta ? 'Ventas por hora' : 'Ventas por día'}
-            </h2>
-            <Barras barras={reporte.barras} porHora={rango.rango.desde === rango.rango.hasta} />
-          </section>
-        </div>
-      )}
-      {reporte && pestana === 'productos' && (
-        <div className="flex flex-col gap-3">
-          <div className="flex items-center gap-2">
-            <span className="text-secundario">Ordenar por</span>
-            {(['importe', 'cantidad'] as const).map((o) => (
-              <button
-                key={o}
-                type="button"
-                aria-pressed={orden === o}
-                onClick={() => setOrden(o)}
-                className={`min-h-12 rounded-boton border px-4 font-semibold ${
-                  orden === o ? 'border-tinta bg-tinta text-superficie' : 'border-borde bg-superficie'
-                }`}
-              >
-                {o === 'importe' ? 'Importe' : 'Cantidad'}
-              </button>
-            ))}
+      {reporte && armada && (
+        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+          <div className="flex min-w-0 flex-col gap-4">
+            <Panel etiqueta="Ventas del periodo">
+              <Lectura r={reporte} />
+              {reporte.ventasBrutas > 0 && (
+                <>
+                  <h2 className="mt-6 mb-3 text-etiqueta font-bold text-secundario">
+                    {unDia ? 'Ventas por hora' : 'Ventas por día'}
+                  </h2>
+                  <Barras
+                    etiqueta={unDia ? 'Ventas por hora' : 'Ventas por día'}
+                    barras={barrasDe(reporte, rango.rango, hoy)}
+                  />
+                </>
+              )}
+            </Panel>
+
+            <Panel etiqueta="Detalle" sinRelleno>
+              <div className="flex flex-wrap items-center gap-3 border-b border-borde px-5 py-3">
+                <Switch etiqueta="Tabla" opciones={TABLAS} valor={tabla} alCambiar={setTabla} />
+                <span className="text-etiqueta text-secundario">
+                  {contar(armada.cantidad, nombreTabla.singular, nombreTabla.texto.toLowerCase())}
+                </span>
+                {tabla === 'productos' && (
+                  <Switch
+                    etiqueta="Ordenar por"
+                    className="ml-auto"
+                    opciones={[
+                      { valor: 'importe', texto: 'Por importe' },
+                      { valor: 'cantidad', texto: 'Por cantidad' },
+                    ]}
+                    valor={orden}
+                    alCambiar={setOrden}
+                  />
+                )}
+              </div>
+              {armada.vista}
+            </Panel>
           </div>
-          <TablaReporte tabla={tablaDe('productos', reporte, orden)} />
+
+          <Panel
+            titulo="Resumen"
+            etiqueta="Resumen"
+            acciones={
+              <Boton
+                tamano="chico"
+                variante="fantasma"
+                aria-label="Exportar resumen en CSV"
+                onClick={() => descargarCSV(`reporte-resumen-${sufijo}.csv`, csvResumen(reporte))}
+              >
+                <Download aria-hidden size={16} /> CSV
+              </Boton>
+            }
+          >
+            <TablaCifras
+              filas={filasResumen(reporte).map((f) =>
+                f.etiqueta.startsWith('  ')
+                  ? { ...f, etiqueta: <span className="pl-4">{f.etiqueta.trim()}</span> }
+                  : f,
+              )}
+            />
+          </Panel>
         </div>
-      )}
-      {reporte && pestana !== 'resumen' && pestana !== 'productos' && (
-        <TablaReporte tabla={tablaDe(pestana, reporte, orden)} />
       )}
     </Pantalla>
   );
