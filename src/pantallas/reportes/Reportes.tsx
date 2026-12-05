@@ -90,7 +90,8 @@ export function Reportes() {
   return (
     <Pantalla
       titulo="Reportes"
-      detalle={textoRango(rango.rango, hoy)}
+      // En el celular la barra no alcanza para título y fechas: queda el título.
+      detalle={<span className="hidden sm:inline">{textoRango(rango.rango, hoy)}</span>}
       acciones={
         <>
           <div className={EN_BARRA}>
@@ -99,8 +100,10 @@ export function Reportes() {
           <Boton
             onClick={() => armada && descargarCSV(`reporte-${tabla}-${sufijo}.csv`, armada.csv())}
             disabled={!armada}
+            aria-label="Exportar CSV"
           >
-            <Download aria-hidden size={18} /> Exportar CSV
+            {/* En el celular solo el ícono, para que el título quepa en la barra. */}
+            <Download aria-hidden size={18} /> <span className="hidden sm:inline">Exportar CSV</span>
           </Boton>
         </>
       }

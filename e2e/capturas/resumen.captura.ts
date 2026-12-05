@@ -447,6 +447,12 @@ test('Resumen y Reportes con una semana de ventas', async ({ page, request }) =>
   await page.setViewportSize({ width: 1024, height: 768 });
   await irA(page, 'Resumen');
   await capturar(page, AREA, '18-resumen-1024');
+  // Celular del dueño (riel abajo; Reportes está en "Más").
+  await page.setViewportSize({ width: 390, height: 844 });
+  await capturar(page, AREA, '21-resumen-celular');
+  await page.goBack();
+  await expect(page.getByRole('list', { name: 'Ventas por hora' })).toBeVisible();
+  await capturar(page, AREA, '22-reportes-celular');
   await page.setViewportSize({ width: 1280, height: 800 });
 
   // Cajero: sin permiso de reportes ve la caja y las cuentas, sin cifras del día.
