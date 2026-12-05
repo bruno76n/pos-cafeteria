@@ -198,3 +198,24 @@ Dos errores en producción después de las cuentas abiertas y una limpieza de la
 - [x] 20.7 Auditoría de estructura (archivos grandes, duplicados, código de pruebas en producción, `estado/`, código muerto, exports y dependencias sin uso, LEEME.md); la lista de problemas va a la bitácora antes de mover nada. → Lista en la bitácora.
 - [x] 20.8 Reorganización en commits pequeños, uno por grupo, con typecheck, lint, test y e2e en verde después de cada uno; sin cambiar comportamiento ni debilitar pruebas; árbol de carpetas actualizado en `docs/02-arquitectura.md`. → Todo en verde.
 - [x] 20.9 Cierre: resumen de 10 líneas en la bitácora (causas de los dos errores, qué se reorganizó, qué probar a mano en la tablet). → Escrito.
+
+## Fase 21: Rediseño completo, dirección B (agentes en paralelo)
+
+Interfaz nueva con la dirección B de `docs/diseno/direccion-b.html` (solo la B) y el contenido de las 14 pantallas de `docs/diseno/pantallas-referencia.html` (su aspecto no se usa). Cambia la interfaz, no la lógica: sin tocar negocio, sync, esquemas ni API (salvo el color del grupo del menú), sin dependencias nuevas, sin push ni deploy.
+
+- [ ] 21.0a Análisis en `docs/diseno/analisis-b.md` (< 80 líneas): tokens exactos de B, reglas de composición, inventario de componentes y cómo se aplica B fuera de Orden. → Archivo escrito.
+- [ ] 21.0b Tokens de B en `src/estilos/global.css` (fondo, superficies, bordes, textos, verde pantano, ámbar), paleta por grupo (fondo/texto) que el grupo del menú guarda y sus productos heredan (también en Favoritos), Plus Jakarta Sans autoalojada 400–800 con cifras tabulares, radios 12/16/18. → typecheck, lint, test y e2e.
+- [ ] 21.0c Componentes compartidos en `src/componentes/` con pruebas (Shell, PestanaCuenta, BloqueColor, Panel, Boton, Switch, Tabla, Fila, Interruptor, Insignia, TecladoNumerico, Campo, VistaTicket, CuentaPanel), solo props y sin `src/datos/`; página `/componentes` solo en desarrollo. → Pruebas pasan.
+- [ ] 21.0d Shell aplicado a toda la app (riel de 84 px y barra de 64 px), todas las rutas funcionando con su aspecto viejo. Commit "fase 21.0: base visual B". → typecheck, lint, test y e2e.
+- [ ] 21.0e Reparto en `docs/diseno/reparto.md`: una fila por agente con pantallas, carpetas permitidas, archivos prohibidos y criterios de aceptación; ningún archivo en dos agentes. → Archivo escrito.
+- [ ] 21.1 Ocho subagentes en paralelo, cada uno en su worktree y rama `rediseno/<área>` desde el commit de 21.0. → Ocho reportes recibidos.
+- [ ] 21.2.1 Integrar 1 (Orden y Opciones de producto). → Todo en verde.
+- [ ] 21.2.2 Integrar 2 (Cobro y Cambio y ticket). → Todo en verde.
+- [ ] 21.2.3 Integrar 3 (Cuentas abiertas). → Todo en verde.
+- [ ] 21.2.4 Integrar 4 (Ventas, detalle y devoluciones). → Todo en verde.
+- [ ] 21.2.5 Integrar 5 (Caja, movimientos, cierre y cortes). → Todo en verde.
+- [ ] 21.2.6 Integrar 6 (Menú). → Todo en verde.
+- [ ] 21.2.7 Integrar 7 (Resumen y Reportes). → Todo en verde.
+- [ ] 21.2.8 Integrar 8 (Usuarios, Ajustes, PIN y acceso). → Todo en verde.
+- [ ] 21.2.9 Candidatos a compartidos subidos a `src/componentes/` sin duplicados, código y estilos viejos sin uso borrados, e2e al diseño nuevo y presupuesto de 6 toques (Crepa dulce → Grande → 2 ingredientes → Agregar → Cobrar → Exacto). → Todo en verde.
+- [ ] 21.3 Revisión final: capturas de las 14 pantallas en `docs/diseno/capturas/final/`, inconsistencias corregidas, verde pantano solo en dinero, color de grupo en cada producto, `docs/03-interfaz.md` con el sistema final y bitácora (una línea por integración y resumen de 10 líneas). → Todo en verde.
