@@ -1,21 +1,19 @@
 import { useState } from 'react';
-import { Boton } from '@/componentes/Boton';
 import { Confirmar } from '@/componentes/Confirmar';
-import { Insignia } from '@/componentes/Insignia';
+import { Panel } from '@/componentes/Panel';
 import { Pantalla } from '@/componentes/Pantalla';
+import { TablaCifras } from '@/componentes/TablaCifras';
 import { useDatosDelTurno, useDispositivoActual, useTurnoAbierto } from '@/datos/consultas';
 import { anularMovimiento } from '@/datos/escrituras';
+import { sumarMovimientos } from '@/dominio/caja';
 import { formatearDinero } from '@/dominio/dinero';
-import { formatearHora } from '@/dominio/fechas';
 import type { Movimiento } from '@/dominio/tipos';
 import { useAutorizar } from '@/estado/autorizacion';
+import { BotonesMovimiento } from './componentes/BotonesMovimiento';
+import { NOMBRE_TIPO, ordenarMovimientos, TablaMovimientos } from './componentes/TablaMovimientos';
+import { Vacio } from './componentes/Vacio';
 import { DialogoMovimiento } from './DialogoMovimiento';
-
-const NOMBRE_TIPO: Record<Movimiento['tipo'], string> = {
-  entrada: 'Entrada',
-  retiro: 'Retiro',
-  gasto: 'Gasto',
-};
+import { conSigno, textoTurno } from './filasResumen';
 
 /** Movimientos del turno abierto: registrar, ver y anular (queda tachado, no se borra). */
 export function Movimientos() {
@@ -29,12 +27,16 @@ export function Movimientos() {
   if (turno === undefined) return null;
   if (!turno) {
     return (
-      <Pantalla titulo="Movimientos">
-        <p className="text-secundario">La caja está cerrada. Ábrela para registrar movimientos.</p>
+      <Pantalla titulo="Movimientos" detalle="Caja cerrada">
+        <Panel className="mx-auto w-full max-w-xl">
+          <Vacio titulo="La caja está cerrada.">Ábrela para registrar movimientos.</Vacio>
+        </Panel>
       </Pantalla>
     );
   }
-  const movimientos = [...(datos?.movimientos ?? [])].sort((a, b) => b.fecha.localeCompare(a.fecha));
+  const movimientos = ordenarMovimientos(datos?.movimientos ?? []);
+  const sumas = sumarMovimientos(movimientos);
+  const categorias = Object.entries(sumas.gastos.porCategoria).sort((a, b) => b[1] - a[1]);
 
   async function anular(m: Movimiento) {
     setAnulando(null);
@@ -45,44 +47,40 @@ export function Movimientos() {
   return (
     <Pantalla
       titulo="Movimientos"
-      acciones={
-        <>
-          <Boton onClick={() => setRegistrando('entrada')}>Registrar entrada</Boton>
-          <Boton onClick={() => setRegistrando('retiro')}>Registrar retiro</Boton>
-          <Boton onClick={() => setRegistrando('gasto')}>Registrar gasto</Boton>
-        </>
-      }
+      detalle={textoTurno(turno)}
+      acciones={<BotonesMovimiento alElegir={setRegistrando} />}
     >
-      {movimientos.length === 0 ? (
-        <p className="p-8 text-center text-secundario">Todavía no hay movimientos en este turno.</p>
-      ) : (
-        <ul className="flex flex-col rounded-panel border border-borde bg-superficie">
-          {movimientos.map((m) => (
-            <li
-              key={m.id}
-              className="flex min-h-14 flex-wrap items-center gap-3 border-b border-borde px-4 py-2 last:border-b-0"
-            >
-              <span className="cifras w-14 text-secundario">{formatearHora(m.fecha)}</span>
-              <Insignia tono={m.tipo === 'entrada' ? 'exito' : 'neutro'}>{NOMBRE_TIPO[m.tipo]}</Insignia>
-              <span className={`min-w-0 flex-1 ${m.anulado ? 'text-secundario line-through' : ''}`}>
-                {[m.categoria, m.concepto].filter(Boolean).join(' · ') || NOMBRE_TIPO[m.tipo]}
-                <span className="ml-2 text-etiqueta text-secundario no-underline">{m.usuario.nombre}</span>
-              </span>
-              <span className={`cifras font-semibold ${m.anulado ? 'text-secundario line-through' : ''}`}>
-                {m.tipo === 'entrada' ? '+' : '−'}
-                {formatearDinero(m.monto)}
-              </span>
-              {m.anulado ? (
-                <Insignia tono="error">Anulado{m.anuladoPor ? ` por ${m.anuladoPor.nombre}` : ''}</Insignia>
-              ) : (
-                <Boton variante="fantasma" onClick={() => setAnulando(m)}>
-                  Anular
-                </Boton>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
+      <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <Panel
+          titulo="Movimientos del turno"
+          detalle={movimientos.length === 1 ? '1 movimiento' : `${movimientos.length} movimientos`}
+          sinRelleno
+        >
+          <TablaMovimientos
+            movimientos={movimientos}
+            alAnular={setAnulando}
+            vacio={
+              <Vacio titulo="Todavía no hay movimientos en este turno.">
+                Registra una entrada, un retiro o un gasto con los botones de arriba.
+              </Vacio>
+            }
+          />
+        </Panel>
+        <Panel titulo="Totales" detalle="Sin los anulados">
+          <TablaCifras
+            className="-my-2.5"
+            filas={[
+              { etiqueta: 'Entradas', valor: conSigno(sumas.entradas, '+') },
+              { etiqueta: 'Retiros', valor: conSigno(sumas.retiros, '−') },
+              { etiqueta: 'Gastos', valor: conSigno(sumas.gastos.total, '−'), fuerte: true },
+              ...categorias.map(([categoria, monto]) => ({
+                etiqueta: <span className="pl-3">{categoria}</span>,
+                valor: formatearDinero(monto),
+              })),
+            ]}
+          />
+        </Panel>
+      </div>
       {registrando && (
         <DialogoMovimiento turno={turno} tipo={registrando} alCerrar={() => setRegistrando(null)} />
       )}
