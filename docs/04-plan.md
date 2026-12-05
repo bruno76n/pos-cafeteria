@@ -197,4 +197,4 @@ Dos errores en producción después de las cuentas abiertas y una limpieza de la
 - [x] 20.6 e2e: cobrar una cuenta manda el ticket a la impresora (simulada) al tocar "Imprimir ticket" y también solo si está activado; ningún botón de "Cobro listo" baja de 64 px. → `npm run test:e2e`.
 - [x] 20.7 Auditoría de estructura (archivos grandes, duplicados, código de pruebas en producción, `estado/`, código muerto, exports y dependencias sin uso, LEEME.md); la lista de problemas va a la bitácora antes de mover nada. → Lista en la bitácora.
 - [x] 20.8 Reorganización en commits pequeños, uno por grupo, con typecheck, lint, test y e2e en verde después de cada uno; sin cambiar comportamiento ni debilitar pruebas; árbol de carpetas actualizado en `docs/02-arquitectura.md`. → Todo en verde.
-- [ ] 20.9 Cierre: resumen de 10 líneas en la bitácora (causas de los dos errores, qué se reorganizó, qué probar a mano en la tablet). → Escrito.
+- [x] 20.9 Cierre: resumen de 10 líneas en la bitácora (causas de los dos errores, qué se reorganizó, qué probar a mano en la tablet). → Escrito.
