@@ -92,7 +92,8 @@ function PanelCaja({
       {turno ? (
         <>
           <Fila
-            etiqueta={`Abierta por ${turno.abiertoPor.nombre} a las ${etiquetaHora(formatearHora(turno.abiertoEn))}${
+            etiqueta={`Abierta por ${turno.abiertoPor.nombre}`}
+            descripcion={`Desde las ${etiquetaHora(formatearHora(turno.abiertoEn))}${
               turno.dia !== hoy ? ` del ${formatearFecha(turno.abiertoEn)}` : ''
             }`}
           >
@@ -106,7 +107,7 @@ function PanelCaja({
           )}
         </>
       ) : (
-        <Fila etiqueta="La caja de este dispositivo está cerrada.">
+        <Fila etiqueta="Este dispositivo" descripcion="Sin turno abierto">
           <Insignia>Cerrada</Insignia>
         </Fila>
       )}
@@ -115,7 +116,7 @@ function PanelCaja({
           to="/cuentas"
           className="-mx-2 flex min-h-[52px] items-center justify-between gap-4 rounded-boton px-2 active:bg-fondo"
         >
-          <span className="font-semibold underline decoration-borde underline-offset-4">
+          <span className="font-semibold underline decoration-tenue/50 underline-offset-4">
             {contar(cuentas.cantidad, 'cuenta abierta', 'cuentas abiertas')}
           </span>
           <span className="cifras flex items-center gap-1 text-secundario">
@@ -211,12 +212,15 @@ export function Inicio() {
       resaltada: Number(b.etiqueta.slice(0, 2)) === horaActual,
     })) ?? [];
 
+  const fecha = <h1 className="text-total leading-tight font-extrabold tracking-tight">{fechaLarga(hoy)}</h1>;
+  const caja = <PanelCaja turno={turno} hoy={hoy} conMontos={verCifras} cuentas={vende ? cuentas : null} />;
+
   return (
     <section className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4 [&>*]:shrink-0">
       <EncabezadoPantalla
         acciones={
           vende && (
-            <Link to="/venta" className={clasesBoton('primario', 'grande')}>
+            <Link to="/venta" className={`${clasesBoton('primario')} h-[52px]`}>
               {turno ? (
                 <>
                   <Plus aria-hidden size={20} /> Nueva orden
@@ -233,31 +237,38 @@ export function Inicio() {
           {aviso}
         </p>
       )}
-      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
-        <div className="flex min-w-0 flex-col gap-4">
-          <Panel etiqueta="Hoy">
-            <h1 className="text-total leading-tight font-extrabold tracking-tight">{fechaLarga(hoy)}</h1>
-            {r ? (
+      {r ? (
+        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[minmax(0,1fr)_400px]">
+          <div className="flex min-w-0 flex-col gap-4">
+            <Panel etiqueta="Hoy">
+              {fecha}
               <LecturaDelDia r={r} cuentas={cuentas} />
-            ) : (
-              <p className="mt-3 max-w-[64ch] text-producto leading-[1.6] text-secundario">
-                Hola, {usuario.nombre}.{frasesCuentas(cuentas)}
-              </p>
-            )}
-            {barras.length > 0 && (
-              <>
-                <h2 className="mt-6 mb-3 text-etiqueta font-bold text-secundario">Ventas por hora</h2>
-                <Barras etiqueta="Ventas por hora" barras={barras} />
-              </>
-            )}
+              {barras.length > 0 && (
+                <>
+                  <h2 className="mt-6 mb-3 text-etiqueta font-bold text-secundario">Ventas por hora</h2>
+                  <Barras etiqueta="Ventas por hora" barras={barras} />
+                </>
+              )}
+            </Panel>
+            <FormasDePago r={r} />
+          </div>
+          <div className="flex min-w-0 flex-col gap-4">
+            {caja}
+            <MasVendidos r={r} />
+          </div>
+        </div>
+      ) : (
+        // Sin permiso de reportes: una sola columna de lectura con el saludo y la caja.
+        <div className="flex max-w-[760px] flex-col gap-4">
+          <Panel etiqueta="Hoy">
+            {fecha}
+            <p className="mt-3 max-w-[64ch] text-producto leading-[1.6] text-secundario">
+              Hola, {usuario.nombre}.{frasesCuentas(cuentas)}
+            </p>
           </Panel>
-          {r && <MasVendidos r={r} />}
+          {caja}
         </div>
-        <div className="flex min-w-0 flex-col gap-4">
-          <PanelCaja turno={turno} hoy={hoy} conMontos={verCifras} cuentas={vende ? cuentas : null} />
-          {r && <FormasDePago r={r} />}
-        </div>
-      </div>
+      )}
     </section>
   );
 }

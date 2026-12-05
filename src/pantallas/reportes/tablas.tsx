@@ -11,11 +11,11 @@ import { textoDiferencia } from '@/pantallas/caja/diferencia';
 export type IdTabla = 'productos' | 'grupos' | 'cajeros' | 'cortes';
 export type Orden = 'importe' | 'cantidad';
 
-export const TABLAS: { valor: IdTabla; texto: string }[] = [
-  { valor: 'productos', texto: 'Productos' },
-  { valor: 'grupos', texto: 'Grupos' },
-  { valor: 'cajeros', texto: 'Cajeros' },
-  { valor: 'cortes', texto: 'Cortes' },
+export const TABLAS: { valor: IdTabla; texto: string; singular: string }[] = [
+  { valor: 'productos', texto: 'Productos', singular: 'producto' },
+  { valor: 'grupos', texto: 'Grupos', singular: 'grupo' },
+  { valor: 'cajeros', texto: 'Cajeros', singular: 'cajero' },
+  { valor: 'cortes', texto: 'Cortes', singular: 'corte' },
 ];
 
 interface ColumnaReporte<T> extends ColumnaTabla<T> {
@@ -54,7 +54,7 @@ function armar<T>(etiqueta: string, def: Definicion<T>): TablaArmada {
 }
 
 const negritas = (texto: ReactNode) => <span className="font-bold">{texto}</span>;
-const porcentaje = (p: number) => `${p}%`;
+const porcentaje = (p: number) => `${p.toFixed(1)}%`;
 
 /** Las cuatro tablas de Reportes (vista y CSV con las mismas columnas). */
 export function armarTabla(id: IdTabla, r: Reporte, orden: Orden): TablaArmada {
@@ -63,9 +63,10 @@ export function armarTabla(id: IdTabla, r: Reporte, orden: Orden): TablaArmada {
       const productos = [...r.productos].sort((a, b) =>
         orden === 'importe' ? b.importe - a.importe : b.cantidad - a.cantidad,
       );
-      // "Top 10" solo dice algo si hay más de diez productos.
+      // "Top 10" (por importe) solo dice algo si hay más de diez productos y se ordena por cantidad:
+      // por importe, los diez primeros renglones ya son el top 10.
       const top = new Set(
-        r.productos.length > 10
+        r.productos.length > 10 && orden === 'cantidad'
           ? [...r.productos]
               .sort((a, b) => b.importe - a.importe)
               .slice(0, 10)

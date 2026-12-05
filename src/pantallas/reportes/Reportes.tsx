@@ -85,6 +85,7 @@ export function Reportes() {
   const unDia = rango.rango.desde === rango.rango.hasta;
   const sufijo = `${rango.rango.desde}_${rango.rango.hasta}`;
   const personalizado = rango.tipo === 'personalizado';
+  const nombreTabla = TABLAS.find((t) => t.valor === tabla)!;
 
   return (
     <Pantalla
@@ -147,21 +148,19 @@ export function Reportes() {
               <div className="flex flex-wrap items-center gap-3 border-b border-borde px-5 py-3">
                 <Switch etiqueta="Tabla" opciones={TABLAS} valor={tabla} alCambiar={setTabla} />
                 <span className="text-etiqueta text-secundario">
-                  {contar(armada.cantidad, 'fila', 'filas')}
+                  {contar(armada.cantidad, nombreTabla.singular, nombreTabla.texto.toLowerCase())}
                 </span>
                 {tabla === 'productos' && (
-                  <div className="ml-auto flex items-center gap-2">
-                    <span className="text-etiqueta font-bold text-secundario">Ordenar por</span>
-                    <Switch
-                      etiqueta="Ordenar por"
-                      opciones={[
-                        { valor: 'importe', texto: 'Importe' },
-                        { valor: 'cantidad', texto: 'Cantidad' },
-                      ]}
-                      valor={orden}
-                      alCambiar={setOrden}
-                    />
-                  </div>
+                  <Switch
+                    etiqueta="Ordenar por"
+                    className="ml-auto"
+                    opciones={[
+                      { valor: 'importe', texto: 'Por importe' },
+                      { valor: 'cantidad', texto: 'Por cantidad' },
+                    ]}
+                    valor={orden}
+                    alCambiar={setOrden}
+                  />
                 )}
               </div>
               {armada.vista}
