@@ -1,9 +1,10 @@
 import { useState } from 'react';
+import { BloqueColor } from '@/componentes/BloqueColor';
 import { Boton } from '@/componentes/Boton';
 import { Campo } from '@/componentes/Campo';
 import { CampoDinero } from '@/componentes/CampoDinero';
 import { Hoja } from '@/componentes/Hoja';
-import { Segmentos } from '@/componentes/Segmentos';
+import { Switch } from '@/componentes/Switch';
 import {
   importeDescuento,
   validarDescuento,
@@ -69,14 +70,21 @@ export function DialogoDescuento({
               Quitar descuento
             </Boton>
           )}
-          <Boton variante="oscuro" tamano="grande" onClick={aplicar} disabled={valor <= 0}>
+          <Boton
+            variante="primario"
+            tamano="grande"
+            className="min-w-44"
+            onClick={aplicar}
+            disabled={valor <= 0}
+          >
             Aplicar <span className="cifras">−{formatearDinero(importe)}</span>
           </Boton>
         </div>
       }
     >
       <div className="flex flex-col gap-4">
-        <Segmentos
+        <Switch
+          etiquetaVisible
           etiqueta="Tipo"
           valor={tipo}
           alCambiar={(t) => {
@@ -90,16 +98,19 @@ export function DialogoDescuento({
         />
         {tipo === 'porcentaje' ? (
           <>
-            <div className="flex flex-wrap gap-2">
+            <div className="grid grid-cols-4 gap-2">
               {RAPIDOS.filter((p) => p <= config.descuentoMaximoPorcentaje).map((p) => (
-                <Boton
+                <BloqueColor
                   key={p}
-                  tamano="grande"
-                  aria-pressed={valor === p}
-                  onClick={() => setPorcentaje(String(p))}
-                >
-                  {p}%
-                </Boton>
+                  forma="opcion"
+                  titulo={`${p}%`}
+                  elegido={valor === p}
+                  onClick={() => {
+                    setPorcentaje(String(p));
+                    setError(null);
+                  }}
+                  className="cifras justify-center"
+                />
               ))}
             </div>
             <Campo
@@ -131,7 +142,7 @@ export function DialogoDescuento({
           onChange={(e) => setMotivo(e.target.value)}
         />
         {error && (
-          <p className="text-faltante" role="alert">
+          <p className="text-error" role="alert">
             {error}
           </p>
         )}

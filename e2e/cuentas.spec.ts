@@ -10,6 +10,8 @@ import {
   PIN,
   prepararDispositivo,
   respaldarConfig,
+  cobroListo,
+  nuevaVenta,
 } from './ayudas';
 
 let restaurar: () => Promise<void>;
@@ -31,15 +33,22 @@ const irA = async (page: Page, seccion: string, pestana?: string) => {
 };
 
 async function activarImpresionAutomatica(page: Page) {
-  await irA(page, 'Configuración', 'Impresora');
+  await irA(page, 'Ajustes', 'Impresora');
   const automatica = page.getByRole('switch', { name: 'Imprimir automáticamente' });
   await automatica.click();
   await expect(automatica).toHaveAttribute('aria-checked', 'true');
 }
 
 const brownie = (page: Page) => page.getByRole('button', { name: /^Brownie/ });
-const enviado = (page: Page) => panelVenta(page).getByRole('list', { name: 'Enviado a cocina' });
-const porEnviar = (page: Page) => panelVenta(page).getByRole('list', { name: 'Por enviar' });
+/** Lo enviado se agrupa por comanda: "Comanda 1 · enviada 8:42", "Comanda 3 · anulación · 8:50". */
+const comanda = (page: Page, numero: number) =>
+  panelVenta(page).getByRole('region', { name: new RegExp(`^Comanda ${numero} · `) });
+const porEnviar = (page: Page) => panelVenta(page).getByRole('region', { name: 'Por enviar' });
+/** Cancelar la cuenta vive en el menú "⋯" del encabezado de la cuenta. */
+async function cancelarCuenta(page: Page) {
+  await panelVenta(page).getByRole('button', { name: 'Acciones de la cuenta' }).click();
+  await page.getByRole('menuitem', { name: 'Cancelar cuenta' }).click();
+}
 
 test('enviar a cocina, agregar otro pedido, anular una línea y cobrar la cuenta', async ({
   page,
@@ -57,10 +66,9 @@ test('enviar a cocina, agregar otro pedido, anular una línea y cobrar la cuenta
   await brownie(page).click();
   await panelVenta(page).getByPlaceholder('Nombre del cliente').fill('Luis');
   await panelVenta(page).getByRole('button', { name: 'Enviar a cocina' }).click();
-  await expect(panelVenta(page).getByRole('heading', { name: 'Cuenta 1' })).toBeVisible();
-  await expect(panelVenta(page)).toContainText('Para: Luis');
-  await expect(enviado(page)).toContainText('Comanda 1');
-  await expect(enviado(page)).toContainText('Brownie');
+  await expect(panelVenta(page).getByRole('heading', { name: 'Cuenta 1', exact: true })).toBeVisible();
+  await expect(panelVenta(page).getByText('Luis', { exact: true })).toBeVisible();
+  await expect(comanda(page, 1)).toContainText('Brownie');
   await expect(porEnviar(page)).toBeHidden();
   await expect.poll(async () => (await trabajos()).length).toBe(1);
   const [comanda1] = await trabajos();
@@ -77,7 +85,7 @@ test('enviar a cocina, agregar otro pedido, anular una línea y cobrar la cuenta
   await expect(porEnviar(page)).toContainText('Brownie');
   await expect(panelVenta(page).getByRole('button', { name: /^Cobrar/ })).toHaveText('Cobrar$135.00');
   await panelVenta(page).getByRole('button', { name: 'Enviar a cocina' }).click();
-  await expect(enviado(page)).toContainText('Comanda 2');
+  await expect(comanda(page, 2)).toContainText('Brownie');
   await expect.poll(async () => (await trabajos()).length).toBe(2);
   const comanda2 = (await trabajos())[1]!;
   expect(comanda2).toContain('Comanda 2');
@@ -85,12 +93,13 @@ test('enviar a cocina, agregar otro pedido, anular una línea y cobrar la cuenta
   expect(comanda2).not.toContain('2x');
 
   // Anular una pieza de la primera comanda: cocina recibe un aviso.
-  await enviado(page).getByRole('button', { name: 'Anular Brownie' }).first().click();
+  await comanda(page, 1).getByRole('button', { name: 'Anular Brownie' }).click();
   await page
     .getByRole('dialog', { name: 'Anular Brownie' })
     .getByRole('button', { name: 'Anular 1' })
     .click();
-  await expect(enviado(page)).toContainText('anulación');
+  await expect(comanda(page, 3)).toHaveAccessibleName(/^Comanda 3 · anulación/);
+  await expect(comanda(page, 3)).toContainText('Brownie');
   await expect.poll(async () => (await trabajos()).length).toBe(3);
   const aviso = (await trabajos())[2]!;
   expect(aviso).toContain('ANULACIÓN');
@@ -104,11 +113,12 @@ test('enviar a cocina, agregar otro pedido, anular una línea y cobrar la cuenta
   await panelVenta(page)
     .getByRole('button', { name: /^Cobrar/ })
     .click();
-  const cobro = page.getByRole('dialog', { name: 'Cobro' });
+  const cobro = page.getByRole('dialog', { name: 'Cobro', exact: true });
   await expect(cobro).toContainText('Total a cobrar$90.00');
   await cobro.getByRole('button', { name: 'Exacto' }).click();
   await cobro.getByRole('button', { name: 'Confirmar cobro' }).click();
-  await expect(panelVenta(page).getByRole('status')).toContainText(/Venta Z-\d{6}/);
+  await expect(cobroListo(page)).toContainText(/Folio Z-\d{6}/);
+  await nuevaVenta(page);
 
   // Un solo ticket con todo, agrupado por comanda.
   await expect.poll(async () => (await trabajos()).length).toBe(4);
@@ -164,18 +174,18 @@ test('cuentas abiertas: lista, nueva cuenta con nombre y un borrador por cuenta 
 
   // Se abre en Nueva venta con esa cuenta activa.
   await expect(page).toHaveURL(/\/venta$/);
-  await expect(panelVenta(page).getByRole('heading', { name: 'Cuenta 1' })).toBeVisible();
-  await expect(panelVenta(page)).toContainText('Para: Mesa 4');
+  await expect(panelVenta(page).getByRole('heading', { name: 'Cuenta 1', exact: true })).toBeVisible();
+  await expect(panelVenta(page).getByText('Mesa 4', { exact: true })).toBeVisible();
   await page.getByRole('tab', { name: 'Postres' }).click();
   await brownie(page).click();
   await panelVenta(page).getByRole('button', { name: 'Enviar a cocina' }).click();
-  await expect(enviado(page)).toContainText('Comanda 1');
+  await expect(comanda(page, 1)).toContainText('Brownie');
 
   // Una segunda cuenta, sin nombre, con su propio borrador sin enviar.
   await irA(page, 'Cuentas');
   await page.getByRole('button', { name: 'Nueva cuenta' }).click();
   await page.getByRole('button', { name: 'Abrir cuenta' }).click();
-  await expect(panelVenta(page).getByRole('heading', { name: 'Cuenta 2' })).toBeVisible();
+  await expect(panelVenta(page).getByRole('heading', { name: 'Cuenta 2', exact: true })).toBeVisible();
   await page.getByRole('tab', { name: 'Postres' }).click();
   await brownie(page).click();
   await brownie(page).click();
@@ -206,6 +216,29 @@ test('cuentas abiertas: lista, nueva cuenta con nombre y un borrador por cuenta 
   await expect(panelVenta(page).getByRole('heading', { name: 'Cuenta 2' })).toBeVisible();
   await expect(porEnviar(page)).toContainText('Brownie');
   await expect(porEnviar(page).getByText('2', { exact: true })).toBeVisible();
+
+  // En Nueva venta, las pestañas de cuentas abiertas cambian de cuenta con un toque; la activa va
+  // marcada y el total incluye lo que falta por enviar.
+  const barra = page.getByRole('navigation', { name: 'Cuentas abiertas' });
+  await expect(barra.getByRole('button', { name: 'Cuenta 2, $90.00' })).toHaveAttribute(
+    'aria-current',
+    'true',
+  );
+  await barra.getByRole('button', { name: 'Cuenta 1 · Mesa 4, $45.00' }).click();
+  await expect(panelVenta(page).getByRole('heading', { name: 'Cuenta 1', exact: true })).toBeVisible();
+  await expect(panelVenta(page).getByText('Mesa 4', { exact: true })).toBeVisible();
+  await expect(panelVenta(page)).toContainText('Abierta');
+  await expect(barra.getByRole('button', { name: 'Cuenta 1 · Mesa 4, $45.00' })).toHaveAttribute(
+    'aria-current',
+    'true',
+  );
+  await barra.getByRole('button', { name: 'Cuenta 2, $90.00' }).click();
+  await expect(porEnviar(page)).toContainText('Brownie');
+  await expect(panelVenta(page).getByRole('button', { name: 'Enviar a cocina · 2' })).toBeVisible();
+  // "+ Nueva cuenta" regresa al borrador sin cuenta.
+  await barra.getByRole('button', { name: 'Nueva cuenta' }).click();
+  await expect(panelVenta(page).getByRole('heading', { name: 'Venta actual' })).toBeVisible();
+  await expect(porEnviar(page)).toBeHidden();
 });
 
 test('cerrar caja con cuentas abiertas avisa, deja cerrar y la cuenta se cobra en el turno siguiente', async ({
@@ -219,10 +252,10 @@ test('cerrar caja con cuentas abiertas avisa, deja cerrar y la cuenta se cobra e
   await brownie(page).click();
   await panelVenta(page).getByPlaceholder('Nombre del cliente').fill('Luis');
   await panelVenta(page).getByRole('button', { name: 'Enviar a cocina' }).click();
-  await expect(enviado(page)).toContainText('Comanda 1');
+  await expect(comanda(page, 1)).toContainText('Brownie');
 
   // Inicio cuenta las abiertas.
-  await irA(page, 'Inicio');
+  await irA(page, 'Resumen');
   await expect(page.getByRole('link', { name: '1 cuenta abierta' }).last()).toBeVisible();
 
   // Caja avisa cuáles son pero deja cerrar.
@@ -239,14 +272,14 @@ test('cerrar caja con cuentas abiertas avisa, deja cerrar y la cuenta se cobra e
   await irAVentaConCajaAbierta(page, '300');
   await irA(page, 'Cuentas');
   await page.getByRole('button', { name: /Cuenta 1/ }).click();
-  await expect(enviado(page)).toContainText('Brownie');
+  await expect(comanda(page, 1)).toContainText('Brownie');
   await panelVenta(page)
     .getByRole('button', { name: /^Cobrar/ })
     .click();
-  const cobro = page.getByRole('dialog', { name: 'Cobro' });
+  const cobro = page.getByRole('dialog', { name: 'Cobro', exact: true });
   await cobro.getByRole('button', { name: 'Exacto' }).click();
   await cobro.getByRole('button', { name: 'Confirmar cobro' }).click();
-  await expect(panelVenta(page).getByRole('status')).toContainText(/Venta X-\d{6}/);
+  await expect(cobroListo(page)).toContainText(/Folio X-\d{6}/);
 
   // La venta toma el turno del cobro; la cuenta conserva el de apertura.
   await esperarSubida(page);
@@ -277,7 +310,7 @@ test('cobrar desde otra tablet y doble cobro rechazado con un mensaje claro', as
   await brownie(a).click();
   await panelVenta(a).getByPlaceholder('Nombre del cliente').fill('Marta');
   await panelVenta(a).getByRole('button', { name: 'Enviar a cocina' }).click();
-  await expect(enviado(a)).toContainText('Comanda 1');
+  await expect(comanda(a, 1)).toContainText('Brownie');
   await esperarSubida(a);
 
   // La tablet B la recibe con su pedido y la cobra.
@@ -286,14 +319,15 @@ test('cobrar desde otra tablet y doble cobro rechazado con un mensaje claro', as
   const tarjeta = b.getByRole('button', { name: /Marta/ });
   await expect(tarjeta).toBeVisible({ timeout: 30_000 });
   await tarjeta.click();
-  await expect(enviado(b)).toContainText('Brownie');
+  await expect(comanda(b, 1)).toContainText('Brownie');
   await panelVenta(b)
     .getByRole('button', { name: /^Cobrar/ })
     .click();
-  const cobroB = b.getByRole('dialog', { name: 'Cobro' });
+  const cobroB = b.getByRole('dialog', { name: 'Cobro', exact: true });
   await cobroB.getByRole('button', { name: 'Exacto' }).click();
   await cobroB.getByRole('button', { name: 'Confirmar cobro' }).click();
-  await expect(panelVenta(b).getByRole('status')).toContainText(/Venta V-\d{6}/);
+  await expect(cobroListo(b)).toContainText(/Folio V-\d{6}/);
+  await nuevaVenta(b);
   await esperarSubida(b);
 
   // La tablet A ve que la cuenta ya no está abierta.
@@ -301,7 +335,7 @@ test('cobrar desde otra tablet y doble cobro rechazado con un mensaje claro', as
   await expect(a.getByText('No hay cuentas abiertas.')).toBeVisible({ timeout: 30_000 });
 
   // Doble cobro: las dos tablets cobran sin conexión la misma cuenta.
-  await irA(a, 'Venta');
+  await irA(a, 'Orden');
   await a.getByRole('tab', { name: 'Postres' }).click();
   await brownie(a).click();
   await panelVenta(a).getByPlaceholder('Nombre del cliente').fill('Pepe');
@@ -310,7 +344,7 @@ test('cobrar desde otra tablet y doble cobro rechazado con un mensaje claro', as
   await irA(b, 'Cuentas');
   await expect(b.getByRole('button', { name: /Pepe/ })).toBeVisible({ timeout: 30_000 });
   await b.getByRole('button', { name: /Pepe/ }).click();
-  await expect(enviado(b)).toContainText('Brownie');
+  await expect(comanda(b, 1)).toContainText('Brownie');
 
   await contextoA.setOffline(true);
   await contextoB.setOffline(true);
@@ -318,10 +352,11 @@ test('cobrar desde otra tablet y doble cobro rechazado con un mensaje claro', as
     await panelVenta(pagina)
       .getByRole('button', { name: /^Cobrar/ })
       .click();
-    const cobro = pagina.getByRole('dialog', { name: 'Cobro' });
+    const cobro = pagina.getByRole('dialog', { name: 'Cobro', exact: true });
     await cobro.getByRole('button', { name: 'Exacto' }).click();
     await cobro.getByRole('button', { name: 'Confirmar cobro' }).click();
-    await expect(panelVenta(pagina).getByRole('status')).toContainText(/Venta [UV]-\d{6}/);
+    await expect(cobroListo(pagina)).toContainText(/Folio [UV]-\d{6}/);
+    await nuevaVenta(pagina);
   }
   await contextoA.setOffline(false);
   await contextoB.setOffline(false);
@@ -359,10 +394,10 @@ test('cancelar una cuenta: pide motivo, avisa a cocina y no genera venta; una cu
   await brownie(page).click();
   await panelVenta(page).getByPlaceholder('Nombre del cliente').fill('Rosa');
   await panelVenta(page).getByRole('button', { name: 'Enviar a cocina' }).click();
-  await expect(enviado(page)).toContainText('Comanda 1');
+  await expect(comanda(page, 1)).toContainText('Brownie');
   await expect.poll(async () => (await trabajos()).length).toBe(1);
 
-  await panelVenta(page).getByRole('button', { name: 'Cancelar cuenta' }).click();
+  await cancelarCuenta(page);
   const dialogo = page.getByRole('dialog', { name: /^Cancelar Cuenta 1/ });
   await expect(dialogo).toContainText('Esta cuenta ya se mandó a cocina.');
   await dialogo.getByRole('button', { name: 'Cancelar y avisar a cocina' }).click();
@@ -384,7 +419,7 @@ test('cancelar una cuenta: pide motivo, avisa a cocina y no genera venta; una cu
   await expect(page.getByText('No hay cuentas abiertas.')).toBeVisible();
   await page.getByRole('button', { name: 'Nueva cuenta' }).click();
   await page.getByRole('button', { name: 'Abrir cuenta' }).click();
-  await panelVenta(page).getByRole('button', { name: 'Cancelar cuenta' }).click();
+  await cancelarCuenta(page);
   const vacia = page.getByRole('dialog', { name: /^Cancelar Cuenta 2/ });
   await expect(vacia.getByLabel('Motivo')).toBeHidden();
   await vacia.getByRole('button', { name: 'Cancelar cuenta' }).click();
@@ -401,4 +436,32 @@ test('cancelar una cuenta: pide motivo, avisa a cocina y no genera venta; una cu
   const { servidor, cuentas } = await delServidor();
   expect(cuentas.find((c) => c.nombre === 'Rosa')?.cancelacion).toMatchObject({ motivo: 'Se fue' });
   expect(servidor('ventas').filter((v) => cuentas.some((c) => c.id === v.cuentaId))).toHaveLength(0);
+});
+
+test('Cobrar desde Cuentas abre el cobro de esa cuenta una sola vez', async ({ page }) => {
+  await prepararDispositivo(page, 'T', 'Caja cobrar cuenta');
+  await entrarCon(page, PIN.dueno);
+  await irAVentaConCajaAbierta(page);
+  await page.getByRole('tab', { name: 'Postres' }).click();
+  await brownie(page).click();
+  await panelVenta(page).getByPlaceholder('Nombre del cliente').fill('Nora');
+  await panelVenta(page).getByRole('button', { name: 'Enviar a cocina' }).click();
+  await expect(comanda(page, 1)).toContainText('Brownie');
+  await brownie(page).click(); // por enviar: el cobro lo manda a cocina primero
+
+  // "Cobrar" de la fila activa la cuenta y abre Orden con `state.cobrar`, que abre el cobro.
+  await irA(page, 'Cuentas');
+  await expect(page.getByRole('heading', { name: 'Cuentas abiertas (1)' })).toBeVisible();
+  await page.getByRole('button', { name: 'Cobrar', exact: true }).click();
+  await expect(page).toHaveURL(/\/venta$/);
+  const cobro = page.getByRole('dialog', { name: 'Cobro', exact: true });
+  await expect(cobro).toContainText('Total a cobrar$90.00');
+
+  // El state se limpió: al recargar la cuenta sigue activa (con lo que salió a cocina) y el cobro no se reabre.
+  await page.reload();
+  await entrarCon(page, PIN.dueno);
+  await expect(page).toHaveURL(/\/venta$/);
+  await expect(panelVenta(page).getByText('Nora', { exact: true })).toBeVisible();
+  await expect(comanda(page, 2)).toContainText('Brownie');
+  await expect(cobro).toBeHidden();
 });

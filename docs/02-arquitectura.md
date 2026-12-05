@@ -29,47 +29,61 @@ Para `@point-of-sale/*` y el adaptador de Hono para Vercel consulta la documenta
 
 ```
 /
-├── CLAUDE.md  LEEME.md  README.md
-├── docs/
-├── seed/menu-demo.json
+├── CLAUDE.md  README.md
+├── docs/                           # especificación, arquitectura, interfaz, plan y bitácora
+├── seed/menu-demo.json             # única fuente del menú de ejemplo (lo carga src/dominio/menuEjemplo.ts)
 ├── vercel.json                     # reescritura SPA (excepto /api) y caché del service worker
 ├── drizzle.config.ts
 ├── drizzle/                        # migraciones SQL generadas por drizzle-kit
 ├── api/index.ts                    # adaptador: expone servidor/app.ts como Vercel Function
 ├── servidor/                       # API (Node); puede importar de src/dominio/
-│   ├── app.ts                      # app Hono con todas las rutas
+│   ├── app.ts                      # app Hono con todas las rutas (y Cache-Control: no-store)
 │   ├── auth.ts                     # JWT, middleware, bcrypt
-│   ├── rutas/ acceso.ts  sync.ts  reportes.ts  salud.ts
-│   └── db/ esquema.ts  cliente.ts  migrar.ts
+│   ├── rutas/ acceso.ts  sync.ts  reportes.ts  salud.ts  tickets.ts
+│   └── db/ esquema.ts  cliente.ts  migrar.ts  registros.ts  errores.ts  basePrueba.ts
 ├── scripts/
 │   ├── dev-api.ts                  # API local con @hono/node-server + PGlite en ./.pglite
 │   ├── seed.ts                     # datos demo en la base local (idempotente)
-│   └── crear-cuenta.ts             # crea una cuenta en la base indicada por DATABASE_URL (lo usa Bruno)
-├── e2e/                            # Playwright
+│   ├── crear-cuenta.ts             # crea una cuenta en la base indicada por DATABASE_URL (lo usa Bruno)
+│   └── generar-iconos.ts           # íconos PWA desde public/icono.svg (se corre a mano)
+├── e2e/                            # Playwright (servidor.ts levanta la API con base nueva; ayudas.ts;
+│                                   #   capturas/*.captura.ts: imágenes del diseño con `npm run capturas -- <archivo>`,
+│                                   #     una por corrida; final.captura.ts saca las 14 pantallas a docs/diseno/capturas/final/)
 ├── public/                         # íconos PWA, favicon
 └── src/
-    ├── main.tsx  App.tsx  rutas.tsx
-    ├── estilos/global.css          # Tailwind + tokens de diseño
+    ├── main.tsx  App.tsx  rutas.tsx  secciones.ts
+    ├── Marco.tsx                   # el Shell conectado a los datos (secciones, cuentas, usuario, avisos)
+    ├── estilos/ global.css  tema.ts  paleta.ts  fuentes/
+    │                               # tokens de la dirección B, claro/oscuro, colores por grupo, Plus Jakarta Sans
     ├── dominio/                    # lógica pura + pruebas (sin React, sin Dexie, sin red)
-    │   ├── dinero.ts  fechas.ts  tipos.ts  esquemas.ts
-    │   ├── modificadores.ts  personalizacion.ts  carrito.ts  cobro.ts  caja.ts
+    │   ├── esquemas.ts             # índice: reexporta esquemas/
+    │   ├── esquemas/ comunes  negocio  menu  caja  ventas  cuentas  sync
+    │   ├── dinero.ts  fechas.ts  tipos.ts  texto.ts  orden.ts  menuEjemplo.ts
+    │   ├── modificadores.ts  personalizacion.ts  carrito.ts  cobro.ts  caja.ts  historial.ts
     │   ├── devoluciones.ts  folios.ts  cuentas.ts  permisos.ts  pin.ts
-    │   └── reportes.ts  csv.ts  reglasServidor.ts
+    │   └── reportes.ts  csv.ts  reglasServidor.ts  textos.ts  tiempo.ts   # textos: fechas y cantidades para mostrar
     ├── datos/                      # único lugar que toca Dexie y la red
-    │   ├── bd.ts                   # esquema Dexie
+    │   ├── bd.ts                   # esquema Dexie y meta
     │   ├── api.ts                  # cliente HTTP con token
-    │   ├── escrituras.ts           # escribir registro + outbox en una transacción
+    │   ├── escrituras.ts           # puerta única de escritura (reexporta escrituras/)
+    │   ├── escrituras/ base  ventas  cuentas  caja  negocio   # registro + outbox en una transacción
     │   ├── sync.ts                 # motor push/pull
     │   ├── estadoSync.ts  erroresSync.ts
-    │   └── consultas.ts            # hooks con useLiveQuery
-    ├── estado/                     # Zustand: sesion.ts  carrito.ts  dispositivo.ts
+    │   ├── consultas.ts            # hooks con useLiveQuery (también useDispositivoActual, useBaseBloqueada)
+    │   ├── impresora.ts            # leer/guardar la impresora de la tablet (meta)
+    │   └── sesion.ts  reportes.ts  ticketPublico.ts  almacenamiento.ts
+    ├── estado/                     # estado en memoria (Zustand) y hooks sobre él
+    │   └── sesion.ts  carrito.ts  autorizacion.ts  inactividad.ts  secciones.ts
     ├── impresion/
-    │   ├── ticket.ts  html.tsx  escpos.ts
-    │   └── drivers/ navegador.ts  usb.ts  bluetooth.ts  index.ts
-    ├── componentes/                # UI base propia
+    │   ├── ticket.ts  comanda.ts  html.tsx  escpos.ts  configImpresora.ts  usarImpresora.ts
+    │   └── drivers/ bluetooth.ts  rawbt.ts  sistema.ts  tipos.ts  index.ts
+    ├── componentes/                # UI propia de la dirección B: solo props, sin src/datos/ (salvo AvisosSync,
+    │                               #   IndicadorConexion y DialogoAutorizacion); muestrario/ en /componentes (solo dev)
+    ├── pruebas/ setup.ts  datosPrueba.ts  dibujar.tsx   # solo para Vitest (dibujar: React en jsdom)
     └── pantallas/
-        ├── acceso/  inicio/  venta/  cobro/  ventas/
+        ├── acceso/  inicio/  venta/  cobro/  cuentas/  ventas/  ticket/
         ├── menu/  caja/  reportes/  usuarios/  configuracion/
+        └── venta/usarAccionesVenta.ts  # enviar, anular, cancelar y cobrar (fuera del dibujo)
 ```
 
 ### Rutas de la app
@@ -80,14 +94,15 @@ Para `@point-of-sale/*` y el adaptador de Hono para Vercel consulta la documenta
 | `/dispositivo` | Configuración del dispositivo (primera vez) |
 | `/bienvenida` | Asistente inicial (sin configuración de negocio) |
 | `/bloqueo` | PIN |
-| `/inicio` | Inicio |
-| `/venta` | Nueva venta (el cobro es una capa dentro de esta ruta) |
+| `/inicio` | Resumen |
+| `/cuentas` | Cuentas abiertas |
+| `/venta` | Orden (las opciones y el cobro son capas dentro de esta ruta) |
 | `/ventas`, `/ventas/:id`, `/ventas/devoluciones` | Historial, detalle, devoluciones |
 | `/menu/productos`, `/menu/productos/:id`, `/menu/categorias`, `/menu/ingredientes`, `/menu/modificadores` | Menú |
 | `/caja` (caja actual y cierre), `/caja/movimientos`, `/caja/cortes`, `/caja/cortes/:id` | Caja (`/caja/cerrar` redirige a `/caja`) |
 | `/reportes` | Reportes (pestañas internas) |
 | `/usuarios`, `/usuarios/roles` | Usuarios y permisos |
-| `/configuracion/negocio`, `/impuestos`, `/pagos`, `/ticket`, `/dispositivo` | Configuración |
+| `/configuracion/negocio`, `/impuestos`, `/pagos`, `/ticket`, `/impresora`, `/dispositivo` | Configuración (Ajustes) |
 
 Guardas, en este orden: sin token → `/acceso`; dispositivo sin configurar → `/dispositivo`; sin configuración de negocio (ni local ni en el servidor) → `/bienvenida`; sin usuario activo → `/bloqueo`; sin permiso → pantalla "No tienes acceso" con opción de cambiar de usuario.
 
@@ -324,7 +339,19 @@ Si el rango pedido cabe en los 35 días locales, Reportes calcula con los datos 
 
 ### Indicador de sincronización
 
-`estadoSync` combina `navigator.onLine`, el resultado del último push/pull y `GET /api/salud`. Muestra "En línea" o "Sin conexión: N ventas por subir" (N = operaciones de ventas en la outbox). Las ventas con operación pendiente llevan la insignia "Por subir" en el historial.
+`estadoSync` guarda `sinRed` y un error por dirección (`errores.push` y `errores.pull`), y de ahí sale el estado:
+
+| Estado | Cuándo | Lo quita |
+|---|---|---|
+| "Sin conexión" | Una petición no tuvo respuesta (sin red o timeout: `ErrorApi` tipo `red`) o el navegador avisó `offline` | Cualquier respuesta exitosa: push, pull o `GET /api/salud` |
+| "Error de sincronización" | El servidor respondió 5xx, 408 o 429 (tipo `servidor`), una respuesta incompleta, un error al guardar el pull en Dexie o `errores` en el pull | El siguiente éxito de esa misma dirección (un push exitoso no esconde un pull que sigue fallando) |
+| "En línea" | Ninguno de los dos | – |
+
+Push y pull llevan **esperas crecientes separadas**: un pull que falla no retrasa la subida de las ventas. `sincronizar` baja aunque el push esté en espera o el servidor lo rechace; solo se salta el pull si el push no tuvo respuesta. Con "Sin conexión", antes de reintentar se pregunta a `GET /api/salud` (5 s, sin sesión): si responde, se sincroniza de inmediato. El evento `online` dispara una sincronización forzada, pero no pone "En línea" por sí solo. Tras un 5xx en un lote de varias operaciones se manda una por una (como tras un 400) para que lo anterior a la operación que falla sí suba.
+
+El pull tolera una tabla que el servidor no puede leer: las demás bajan y la respuesta trae `errores: [{ tabla, mensaje }]`. Las filas de esa tabla no se brincan: la página se corta antes de su primera fila pendiente para que el cursor no la pase. Una tabla que no existe no tiene filas y no corta nada. Si el error de Postgres es de tabla o columna inexistente (42P01, 42703), el mensaje es "Falta aplicar las migraciones en el servidor (npm run db:migrar)." (también en el 500 de cualquier ruta). Todas las respuestas de `/api` llevan `Cache-Control: no-store` y el cliente pide con `cache: 'no-store'`.
+
+En el indicador, N = ventas con operaciones en la outbox. Las ventas con operación pendiente llevan la insignia "Por subir" en el historial.
 
 ## 7. Cuenta, dispositivo y PIN
 
@@ -352,7 +379,7 @@ Si el rango pedido cabe en los 35 días locales, Reportes calcula con los datos 
 - **Número de comanda:** el mayor número de comanda de la cuenta + 1, en la transacción que inserta el pedido (las anulaciones también cuentan: también se imprimen).
 - **Estados:** `abierta → cobrada | cancelada` (`src/dominio/cuentas.ts`); no hay vuelta atrás.
 - **Consolidación:** `consolidarLineas(pedidos)` suma las líneas de los pedidos normales y resta las de las anulaciones por `id` de línea (cantidad e importe se recalculan con el precio unitario guardado); las que llegan a cero desaparecen. Cada línea conserva el número de su comanda.
-- **Cobro:** `cobrarCuenta` (`src/datos/escrituras.ts`) abre una sola transacción de Dexie que lee la cuenta y sus pedidos, asigna el folio del dispositivo, guarda la venta con las líneas consolidadas (`armarVenta`), actualiza la cuenta a `cobrada` con `ventaId` y encola sus operaciones (venta, dispositivo y cuenta; en la venta rápida, también la cuenta y el pedido nuevos). Sin cuenta previa (venta rápida) crea también la cuenta y su único pedido en esa transacción. La venta toma el `turnoId` del turno abierto del dispositivo que cobra.
+- **Cobro:** `cobrarCuenta` (`src/datos/escrituras/cuentas.ts`, expuesta por `src/datos/escrituras.ts`) abre una sola transacción de Dexie que lee la cuenta y sus pedidos, asigna el folio del dispositivo, guarda la venta con las líneas consolidadas (`armarVenta`), actualiza la cuenta a `cobrada` con `ventaId` y encola sus operaciones (venta, dispositivo y cuenta; en la venta rápida, también la cuenta y el pedido nuevos). Sin cuenta previa (venta rápida) crea también la cuenta y su único pedido en esa transacción. La venta toma el `turnoId` del turno abierto del dispositivo que cobra.
 - **Borrador:** el pedido en curso vive en `meta.borradores` (un `Carrito` por `cuentaId`, y la clave vacía para "sin cuenta") y la cuenta activa en `meta.cuentaActivaId`; `estado/carrito.ts` expone el borrador de la cuenta activa con la misma interfaz de antes.
 
 ## 10. Impresión
@@ -370,7 +397,7 @@ Si el rango pedido cabe en los 35 días locales, Reportes calcula con los datos 
 
 ### Trabajos de impresión
 
-`trabajosDePedido(datos, config, columnas, opciones)` arma el trabajo de la comanda de un pedido (`{ tipo: 'ticket' | 'comanda' | 'corte', doc, copias? }`), `trabajosDeCobro(ticket)` el del ticket final y `trabajosDeVentaRapida(datos, config, ticket, columnas)` ambos en el orden de `config.ticket.comanda` (la venta rápida es el único caso en que salen juntos). `useImpresora().imprimirTrabajos(trabajos)` los manda uno por uno al driver de la tablet con `PAUSA_ENTRE_TRABAJOS_MS` (1 s) entre ellos; si uno falla sigue con el siguiente. `falloDeTrabajos` decide el mensaje: si no salió nada, el error de la impresora; si falló uno solo, cuál ("No se pudo imprimir la comanda de cocina." / "…el ticket del cliente."), con el error de la impresora como ayuda. La comanda usa sus propias copias; el ticket, las de la impresora. "Imprimir automáticamente" (campo `imprimirAlCobrar` de la impresora de la tablet, nombre conservado por compatibilidad) controla las comandas al enviar a cocina y los tickets al cobrar. El pedido se guarda antes de imprimir: un fallo de la impresora nunca pierde ni duplica un pedido.
+`trabajosDePedido(datos, config, columnas, opciones)` arma el trabajo de la comanda de un pedido (`{ tipo: 'ticket' | 'comanda' | 'corte', doc, copias? }`), `trabajosDeCobro(ticket)` el del ticket final y `trabajosDeVentaRapida(datos, config, ticket, columnas)` ambos en el orden de `config.ticket.comanda` (la venta rápida es el único caso en que salen juntos). `useImpresora().imprimirTrabajos(trabajos)` los manda uno por uno al driver de la tablet con `PAUSA_ENTRE_TRABAJOS_MS` (1 s) entre ellos; si uno falla sigue con el siguiente. Todos los envíos pasan por una **cola única** (`enColaDeImpresion`, a nivel de módulo): lo que se pide mientras otro trabajo imprime espera su turno, sin importar desde qué pantalla se pidió. Sin ella, la comanda que sale al tocar "Cobrar" con algo sin enviar y el ticket al confirmar el pago se pisaban (Bluetooth rechaza una escritura GATT mientras hay otra en curso y RawBT pierde el segundo intent). El driver Bluetooth da por perdida una escritura que tarda más de `LIMITE_ESCRITURA_MS` (5 s) para que la cola no se atore. El ticket al cobrar lo manda la pantalla "Cobro listo" al aparecer (una sola vez, solo justo después de cobrar). `falloDeTrabajos` decide el mensaje: si no salió nada, el error de la impresora; si falló uno solo, cuál ("No se pudo imprimir la comanda de cocina." / "…el ticket del cliente."), con el error de la impresora como ayuda. La comanda usa sus propias copias; el ticket, las de la impresora. "Imprimir automáticamente" (campo `imprimirAlCobrar` de la impresora de la tablet, nombre conservado por compatibilidad) controla las comandas al enviar a cocina y los tickets al cobrar. El pedido se guarda antes de imprimir: un fallo de la impresora nunca pierde ni duplica un pedido.
 
 ### ESC/POS
 

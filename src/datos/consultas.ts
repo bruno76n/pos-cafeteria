@@ -1,8 +1,10 @@
 import { useLiveQuery } from 'dexie-react-hooks';
+import { useSyncExternalStore } from 'react';
 import { consolidarLineas, ordenarPedidos } from '@/dominio/cuentas';
-import type { RangoDias } from '@/dominio/fechas';
+import { idsFavoritos } from '@/dominio/favoritos';
+import { diaLocal, sumarDias, type RangoDias } from '@/dominio/fechas';
 import type { Cuenta, LineaVenta, TablaSync } from '@/dominio/tipos';
-import { bd, type ClaveMeta, type Meta } from './bd';
+import { alCambiarBloqueo, baseBloqueada, bd, type ClaveMeta, type Meta } from './bd';
 
 // Lecturas de pantalla: siempre de Dexie con useLiveQuery (nunca esperan a la red).
 // `undefined` significa "cargando".
@@ -26,6 +28,25 @@ export function useProductos() {
   return useLiveQuery(() => bd.productos.orderBy('orden').toArray());
 }
 
+/**
+ * Favoritos de Orden: los productos más vendidos en los últimos 14 días (datos locales) que siguen
+ * en el menú. Lista vacía si todavía no hay ventas.
+ */
+export function useFavoritos(limite = 8) {
+  return useLiveQuery(async () => {
+    const hoy = diaLocal();
+    const [ventas, productos] = await Promise.all([
+      bd.ventas.where('dia').between(sumarDias(hoy, -13), hoy, true, true).toArray(),
+      bd.productos.toArray(),
+    ]);
+    const porId = new Map(productos.map((p) => [p.id, p]));
+    return idsFavoritos(ventas, limite * 2)
+      .map((id) => porId.get(id))
+      .filter((p) => p !== undefined)
+      .slice(0, limite);
+  }, [limite]);
+}
+
 export function useGruposModificadores() {
   return useLiveQuery(() => bd.gruposModificadores.orderBy('orden').toArray());
 }
@@ -47,15 +68,17 @@ export function useDispositivo(id: string | null | undefined) {
 }
 
 /** Turno abierto del dispositivo (null si la caja está cerrada). */
+/**
+ * Turno abierto del dispositivo: undefined mientras carga (o mientras no se sabe el dispositivo) y
+ * null si la caja está cerrada. Consulta los turnos abiertos sin depender del id: al cambiar sus
+ * dependencias useLiveQuery conserva el resultado anterior, y un null viejo haría creer por un
+ * render que la caja está cerrada (Orden descartaba "Cobrar" desde Cuentas por eso).
+ */
 export function useTurnoAbierto(dispositivoId: string | null | undefined) {
-  return useLiveQuery(
-    async () =>
-      dispositivoId
-        ? ((await bd.turnos.where('[dispositivoId+estado]').equals([dispositivoId, 'abierto']).first()) ??
-          null)
-        : null,
-    [dispositivoId],
-  );
+  const abiertos = useLiveQuery(() => bd.turnos.where('estado').equals('abierto').toArray(), []);
+  if (dispositivoId === null) return null;
+  if (dispositivoId === undefined || abiertos === undefined) return undefined;
+  return abiertos.find((t) => t.dispositivoId === dispositivoId) ?? null;
 }
 
 export function useTurno(id: string | undefined) {
@@ -75,7 +98,7 @@ export function useCuentasAbiertas() {
   );
 }
 
-export interface CuentaConLineas {
+interface CuentaConLineas {
   cuenta: Cuenta;
   /** Líneas vigentes de la cuenta (pedidos menos anulaciones). */
   lineas: LineaVenta[];
@@ -188,4 +211,21 @@ export function useDevolucionesDeVenta(ventaId: string | undefined) {
 /** Una venta reciente de la tablet (para la vista previa del ticket en Configuración). */
 export function useVentaReciente() {
   return useLiveQuery(async () => (await bd.ventas.orderBy('dia').reverse().first()) ?? null);
+}
+
+/** Dispositivo configurado en esta tablet. undefined mientras carga; null si no está configurado. */
+export function useDispositivoActual() {
+  const id = useMeta('dispositivoId');
+  const dispositivo = useDispositivo(id);
+  if (id === undefined || (id && dispositivo === undefined)) return undefined;
+  return dispositivo ?? null;
+}
+
+/** true si otra pestaña con la versión anterior impide actualizar la base local. */
+export function useBaseBloqueada(): boolean {
+  return useSyncExternalStore(
+    (avisar) => alCambiarBloqueo(() => avisar()),
+    () => baseBloqueada.valor,
+    () => false,
+  );
 }

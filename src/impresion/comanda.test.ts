@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { configPrueba, cuentaPrueba, pedidoPrueba, ventaPrueba } from '@/dominio/datosPrueba';
+import { configPrueba, cuentaPrueba, pedidoPrueba, ventaPrueba } from '@/pruebas/datosPrueba';
 import type { ConfigGeneral, LineaVenta, Venta } from '@/dominio/tipos';
 import {
   construirComanda,
@@ -7,7 +7,9 @@ import {
   datosDePedido,
   datosDeVenta,
   opcionesComanda,
+  trabajosAlCobrar,
   trabajosDeCobro,
+  trabajosDeComandas,
   trabajosDePedido,
   trabajosDeVentaRapida,
 } from './comanda';
@@ -164,6 +166,23 @@ describe('trabajos de la venta rápida', () => {
   });
 });
 
+describe('trabajos al cobrar', () => {
+  const cuenta = cuentaPrueba();
+  const pedidos = [pedidoPrueba()];
+
+  test('una cuenta solo manda el ticket (sus comandas salieron al enviarse)', () => {
+    const trabajos = trabajosAlCobrar({ venta, cuenta, pedidos }, configPrueba, 32, { deCuenta: true });
+    expect(trabajos.map((t) => t.tipo)).toEqual(['ticket']);
+    expect(ticketATexto(trabajos[0]!.doc)).toContain(`Folio: ${venta.folio}`);
+  });
+
+  test('la venta rápida manda comanda y ticket en el orden configurado', () => {
+    const trabajos = trabajosAlCobrar({ venta, cuenta, pedidos }, configPrueba, 32, { deCuenta: false });
+    expect(trabajos.map((t) => t.tipo)).toEqual(['comanda', 'ticket']);
+    expect(ticketATexto(trabajos[0]!.doc)).toContain('Comanda 1');
+  });
+});
+
 describe('trabajos por separado', () => {
   const ticket = construirTicketVenta(venta, configPrueba);
 
@@ -175,6 +194,25 @@ describe('trabajos por separado', () => {
 
   test('el cobro solo manda el ticket del cliente', () => {
     expect(trabajosDeCobro(ticket)).toEqual([{ tipo: 'ticket', doc: ticket }]);
+  });
+
+  test('reimprimir comandas: todas las de la cuenta en orden, con su marca y "Comanda k de n"', () => {
+    const cuenta = cuentaPrueba();
+    const pedidos = [
+      pedidoPrueba({ id: 'p1', numero: 1 }),
+      pedidoPrueba({ id: 'p2', numero: 2, tipo: 'anulacion' }),
+    ];
+    const textos = trabajosDeComandas(cuenta, pedidos, configPrueba, 32, { reimpresion: true }).map((t) =>
+      ticketATexto(t.doc),
+    );
+    expect(textos).toHaveLength(2);
+    expect(textos[0]).toContain('Comanda 1 de 2');
+    expect(textos[0]).toContain('REIMPRESIÓN');
+    expect(textos[1]).toContain('ANULACIÓN');
+    // Una sola comanda que no había salido (impresión automática apagada): sin marca ni "de".
+    const [unica] = trabajosDeComandas(cuenta, [pedidos[0]!], configPrueba, 32, { reimpresion: false });
+    expect(ticketATexto(unica!.doc)).not.toContain('REIMPRESIÓN');
+    expect(ticketATexto(unica!.doc)).not.toContain('Comanda 1 de');
   });
 });
 

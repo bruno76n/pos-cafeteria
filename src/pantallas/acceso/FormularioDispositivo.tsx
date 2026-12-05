@@ -1,7 +1,7 @@
-import { useState, type FormEvent } from 'react';
+import { useState, type FormEvent, type ReactNode } from 'react';
 import { Boton } from '@/componentes/Boton';
 import { Campo } from '@/componentes/Campo';
-import { Segmentos } from '@/componentes/Segmentos';
+import { Switch } from '@/componentes/Switch';
 import { useDispositivos, useMeta } from '@/datos/consultas';
 import { configurarDispositivo } from '@/datos/escrituras';
 import { prefijoEnUso } from '@/dominio/folios';
@@ -9,15 +9,21 @@ import type { Dispositivo } from '@/dominio/tipos';
 
 const LETRAS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 
-/** Nombre, tipo y prefijo de folio del dispositivo. Lo usan /dispositivo y Configuración › Dispositivo. */
+/** Nombre, tipo y prefijo de folio del dispositivo. Lo usan /dispositivo y Ajustes › Dispositivo. */
 export function FormularioDispositivo({
   actual,
   textoGuardar,
   alGuardar,
+  botonAncho = true,
+  aviso,
 }: {
   actual: Dispositivo | null;
   textoGuardar: string;
   alGuardar?: () => void;
+  /** Botón de guardar a todo el ancho (primera vez) o a la derecha (Ajustes). */
+  botonAncho?: boolean;
+  /** Aviso junto al botón (p. ej. "Dispositivo guardado."). */
+  aviso?: ReactNode;
 }) {
   const miId = useMeta('dispositivoId');
   const dispositivos = useDispositivos() ?? [];
@@ -47,10 +53,15 @@ export function FormularioDispositivo({
         etiqueta="Nombre"
         placeholder="Caja 1"
         value={nombre}
-        onChange={(e) => setNombre(e.target.value)}
+        onChange={(e) => {
+          setNombre(e.target.value);
+          setError(null);
+        }}
         maxLength={40}
       />
-      <Segmentos
+      <Switch
+        etiquetaVisible
+        ancho
         etiqueta="Tipo"
         valor={tipo}
         alCambiar={setTipo}
@@ -61,10 +72,10 @@ export function FormularioDispositivo({
       />
       {tipo === 'caja' && (
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-1 text-etiqueta text-grafito-suave">
+          <legend className="mb-1.5 text-etiqueta font-bold text-secundario">
             Letra de los folios (A-000123). Cada caja usa una distinta.
           </legend>
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(52px,1fr))] gap-2">
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(48px,1fr))] gap-2">
             {LETRAS.map((l) => {
               const otro = usadoPor(l);
               return (
@@ -74,13 +85,16 @@ export function FormularioDispositivo({
                   aria-pressed={prefijo === l}
                   aria-label={otro ? `${l} (la usa ${otro})` : l}
                   title={otro ? `La usa ${otro}` : undefined}
-                  onClick={() => setPrefijo(l)}
-                  className={`min-h-12 rounded-boton border text-producto font-semibold ${
+                  onClick={() => {
+                    setPrefijo(l);
+                    setError(null);
+                  }}
+                  className={`min-h-12 rounded-boton text-producto font-extrabold transition-colors active:scale-[0.98] ${
                     prefijo === l
-                      ? 'border-grafito bg-grafito text-papel'
+                      ? 'bg-tinta text-superficie'
                       : otro
-                        ? 'border-dashed border-linea bg-acero text-grafito-suave'
-                        : 'border-linea bg-papel'
+                        ? 'border border-dashed border-secundario/50 bg-fondo text-secundario'
+                        : 'bg-superficie shadow-anillo active:bg-fondo'
                   }`}
                 >
                   {l}
@@ -89,7 +103,7 @@ export function FormularioDispositivo({
             })}
           </div>
           {enUso && (
-            <p className="rounded-boton bg-ambar-fondo p-3 text-ambar" role="alert">
+            <p className="rounded-boton bg-aviso-fondo px-3.5 py-3 text-aviso" role="alert">
               La letra {prefijo} ya la usa «{enUso.nombre}». Úsala solo si esta tablet reemplaza a esa caja;
               si no, los folios se repetirán.
             </p>
@@ -97,13 +111,16 @@ export function FormularioDispositivo({
         </fieldset>
       )}
       {error && (
-        <p className="text-faltante" role="alert">
+        <p className="rounded-boton bg-error/10 px-3.5 py-3 font-bold text-error" role="alert">
           {error}
         </p>
       )}
-      <Boton type="submit" variante="oscuro" tamano="grande" disabled={guardando}>
-        {textoGuardar}
-      </Boton>
+      <div className={botonAncho ? 'flex flex-col gap-2' : 'flex flex-wrap items-center justify-end gap-3'}>
+        {aviso}
+        <Boton type="submit" variante="primario" tamano="grande" disabled={guardando}>
+          {textoGuardar}
+        </Boton>
+      </div>
     </form>
   );
 }

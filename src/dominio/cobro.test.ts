@@ -10,7 +10,7 @@ import {
   quitarPago,
   totalPagado,
 } from './cobro.js';
-import { categoriaPrueba, configPrueba, productoPrueba } from './datosPrueba.js';
+import { categoriaPrueba, configPrueba, productoPrueba } from '../pruebas/datosPrueba.js';
 import type { Pago } from './tipos.js';
 
 function pagar(total: number, ...nuevos: Parameters<typeof agregarPago>[2][]): Pago[] {

@@ -1,22 +1,30 @@
-import { ChevronDown, ChevronUp, Copy, Plus, X } from 'lucide-react';
+import { Copy, Plus, X } from 'lucide-react';
 import { useState } from 'react';
 import { Boton } from '@/componentes/Boton';
 import { clasesEntrada } from '@/componentes/Campo';
 import { CampoDinero } from '@/componentes/CampoDinero';
 import { Hoja } from '@/componentes/Hoja';
+import { Panel } from '@/componentes/Panel';
 import { formatearDineroCorto } from '@/dominio/dinero';
 import { moverEn } from '@/dominio/orden';
 import type { Producto, Tamano } from '@/dominio/tipos';
+import { BotonesOrden } from './componentes/BotonesOrden';
+import { BotonIcono } from './componentes/BotonIcono';
+import { ListaTabla, type ColumnaLista } from './componentes/ListaTabla';
+import { EN_FILA } from './estilos';
+import { leerEntero } from './numeros';
 
 const tamanoNuevo = (): Tamano => ({ id: crypto.randomUUID(), nombre: '', precio: 0, incluidos: 0 });
 
 /**
- * Tamaños propios del producto: nombre libre y precio, en orden (el primero viene elegido en la
- * venta). Agregar, quitar, copiar y cambiar precios pide `editaPrecio`.
+ * Tamaños propios del producto: nombre libre, precio y (si se arma con ingredientes) cuántos
+ * incluye, en orden (el primero viene elegido en la venta). Agregar, quitar, copiar y cambiar
+ * precios pide `editaPrecio`.
  */
 export function TamanosProducto({
   tamanos,
   otrosProductos,
+  conIngredientes,
   editaMenu,
   editaPrecio,
   alCambiar,
@@ -24,6 +32,8 @@ export function TamanosProducto({
   tamanos: Tamano[];
   /** Productos de los que se pueden copiar tamaños. */
   otrosProductos: Producto[];
+  /** El producto se arma con ingredientes: cada tamaño dice cuántos incluye. */
+  conIngredientes: boolean;
   editaMenu: boolean;
   editaPrecio: boolean;
   alCambiar: (tamanos: Tamano[]) => void;
@@ -33,93 +43,128 @@ export function TamanosProducto({
   const cambiar = (id: string, cambios: Partial<Tamano>) =>
     alCambiar(tamanos.map((t) => (t.id === id ? { ...t, ...cambios } : t)));
 
+  const columnas: ColumnaLista<Tamano>[] = [
+    {
+      titulo: 'Tamaño',
+      ancho: 'minmax(0,1fr)',
+      celda: (t, i) => (
+        <input
+          aria-label={`Nombre del tamaño ${i + 1}`}
+          className={clasesEntrada}
+          value={t.nombre}
+          maxLength={20}
+          placeholder="Chica, Grande, 12 oz…"
+          disabled={!editaMenu}
+          onChange={(e) => cambiar(t.id, { nombre: e.target.value })}
+        />
+      ),
+    },
+    {
+      titulo: 'Precio',
+      ancho: '128px',
+      celda: (t, i) => (
+        <CampoDinero
+          etiqueta={`Precio del tamaño ${i + 1}`}
+          className={EN_FILA}
+          valor={t.precio}
+          disabled={!editaPrecio}
+          alCambiar={(precio) => cambiar(t.id, { precio: precio ?? 0 })}
+        />
+      ),
+    },
+    ...(conIngredientes
+      ? [
+          {
+            titulo: 'Incluye',
+            ancho: '96px',
+            celda: (t: Tamano) => (
+              <input
+                aria-label={`Incluidos en ${t.nombre || 'el tamaño'}`}
+                inputMode="numeric"
+                className={`${clasesEntrada} cifras`}
+                value={String(t.incluidos)}
+                disabled={!editaMenu}
+                onChange={(e) => cambiar(t.id, { incluidos: leerEntero(e.target.value) ?? 0 })}
+              />
+            ),
+          },
+        ]
+      : []),
+    ...(editaMenu
+      ? [
+          {
+            ancho: '88px',
+            celda: (_: Tamano, i: number) => (
+              <BotonesOrden
+                nombre={`el tamaño ${i + 1}`}
+                primero={i === 0}
+                ultimo={i === tamanos.length - 1}
+                alMover={(delta) => alCambiar(moverEn(tamanos, i, delta))}
+              />
+            ),
+          },
+        ]
+      : []),
+    ...(editaPrecio
+      ? [
+          {
+            ancho: '44px',
+            celda: (t: Tamano, i: number) => (
+              <BotonIcono
+                etiqueta={`Quitar el tamaño ${i + 1}`}
+                onClick={() => alCambiar(tamanos.filter((x) => x.id !== t.id))}
+              >
+                <X aria-hidden size={22} strokeWidth={2} />
+              </BotonIcono>
+            ),
+          },
+        ]
+      : []),
+  ];
+
   return (
-    <fieldset className="flex flex-col gap-2">
-      <legend className="mb-1 text-producto font-semibold">Tamaños</legend>
-      {tamanos.length === 0 ? (
-        <p className="text-grafito-suave">Sin tamaños: se vende al precio base.</p>
-      ) : (
-        <p className="text-etiqueta text-grafito-suave">El primero es el que viene elegido en la venta.</p>
-      )}
-      {tamanos.map((t, i) => (
-        <div key={t.id} className="flex flex-wrap items-center gap-2">
-          <input
-            aria-label={`Nombre del tamaño ${i + 1}`}
-            className={`${clasesEntrada} min-w-40 flex-1`}
-            value={t.nombre}
-            maxLength={20}
-            placeholder="Chica, Grande, 12 oz…"
-            disabled={!editaMenu}
-            onChange={(e) => cambiar(t.id, { nombre: e.target.value })}
-          />
-          <CampoDinero
-            etiqueta={`Precio del tamaño ${i + 1}`}
-            className="w-36 [&>label]:sr-only"
-            valor={t.precio}
-            disabled={!editaPrecio}
-            alCambiar={(precio) => cambiar(t.id, { precio: precio ?? 0 })}
-          />
-          {editaMenu && (
-            <>
-              <Boton
-                variante="fantasma"
-                className="w-12 px-0"
-                aria-label={`Subir el tamaño ${i + 1}`}
-                disabled={i === 0}
-                onClick={() => alCambiar(moverEn(tamanos, i, -1))}
-              >
-                <ChevronUp aria-hidden size={24} />
+    <Panel
+      sinRelleno
+      titulo="Tamaños"
+      detalle={tamanos.length > 0 ? 'El primero viene elegido en la venta.' : undefined}
+      acciones={
+        editaPrecio && (
+          <>
+            {conTamanos.length > 0 && (
+              <Boton variante="fantasma" tamano="chico" onClick={() => setCopiando(true)}>
+                <Copy aria-hidden size={16} /> Copiar tamaños de…
               </Boton>
-              <Boton
-                variante="fantasma"
-                className="w-12 px-0"
-                aria-label={`Bajar el tamaño ${i + 1}`}
-                disabled={i === tamanos.length - 1}
-                onClick={() => alCambiar(moverEn(tamanos, i, 1))}
-              >
-                <ChevronDown aria-hidden size={24} />
-              </Boton>
-            </>
-          )}
-          {editaPrecio && (
-            <Boton
-              variante="fantasma"
-              className="w-12 px-0"
-              aria-label={`Quitar el tamaño ${i + 1}`}
-              onClick={() => alCambiar(tamanos.filter((x) => x.id !== t.id))}
-            >
-              <X aria-hidden />
+            )}
+            <Boton tamano="chico" onClick={() => alCambiar([...tamanos, tamanoNuevo()])}>
+              <Plus aria-hidden size={16} /> Agregar tamaño
             </Boton>
-          )}
-        </div>
-      ))}
-      {editaPrecio && (
-        <div className="flex flex-wrap gap-2">
-          <Boton onClick={() => alCambiar([...tamanos, tamanoNuevo()])}>
-            <Plus aria-hidden size={18} /> Agregar tamaño
-          </Boton>
-          {conTamanos.length > 0 && (
-            <Boton variante="fantasma" onClick={() => setCopiando(true)}>
-              <Copy aria-hidden size={18} /> Copiar tamaños de…
-            </Boton>
-          )}
-        </div>
-      )}
+          </>
+        )
+      }
+    >
+      <ListaTabla
+        etiqueta="Tamaños"
+        columnas={columnas}
+        filas={tamanos}
+        clave={(t) => t.id}
+        anchoMinimo={480}
+        vacio={<p className="px-5 py-4 text-secundario">Sin tamaños: se vende al precio base.</p>}
+      />
       {copiando && (
         <Hoja titulo="Copiar tamaños de…" centrada ancho="max-w-lg" alCerrar={() => setCopiando(false)}>
           <ul className="flex flex-col">
             {conTamanos.map((p) => (
-              <li key={p.id} className="border-b border-linea last:border-b-0">
+              <li key={p.id} className="border-b border-divisor last:border-b-0">
                 <button
                   type="button"
-                  className="flex min-h-14 w-full flex-col justify-center px-2 py-2 text-left active:bg-acero"
+                  className="flex min-h-14 w-full flex-col justify-center rounded-boton px-2 py-2 text-left active:bg-fondo"
                   onClick={() => {
                     alCambiar(p.tamanos.map((t) => ({ ...t, id: crypto.randomUUID() })));
                     setCopiando(false);
                   }}
                 >
-                  <span className="font-semibold">{p.nombre}</span>
-                  <span className="cifras text-etiqueta text-grafito-suave">
+                  <span className="font-bold">{p.nombre}</span>
+                  <span className="cifras text-etiqueta text-secundario">
                     {p.tamanos.map((t) => `${t.nombre} ${formatearDineroCorto(t.precio)}`).join(' · ')}
                   </span>
                 </button>
@@ -128,6 +173,6 @@ export function TamanosProducto({
           </ul>
         </Hoja>
       )}
-    </fieldset>
+    </Panel>
   );
 }

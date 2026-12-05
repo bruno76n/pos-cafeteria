@@ -3,14 +3,10 @@ import type * as e from './esquemas.js';
 
 // Tipos del dominio (camelCase), derivados de los esquemas Zod para tener una sola fuente de verdad.
 
-export type { Centavos } from './dinero.js';
-
 export type Permiso = (typeof e.PERMISOS)[number];
 export type Rol = (typeof e.ROLES)[number];
 export type MetodoPago = (typeof e.METODOS_PAGO)[number];
 export type TablaSync = (typeof e.TABLAS_SYNC)[number];
-/** ISO 8601 con zona, p. ej. '2026-09-19T14:42:10.123Z'. */
-export type Fecha = string;
 export type RefUsuario = z.infer<typeof e.refUsuario>;
 
 export type ConfigGeneral = z.infer<typeof e.esquemaConfigGeneral>;

@@ -6,6 +6,8 @@ import {
   panelVenta,
   PIN,
   prepararDispositivo,
+  cobroListo,
+  nuevaVenta,
 } from './ayudas';
 
 test('sin red se vende; al volver la conexión la venta llega a la base', async ({
@@ -24,12 +26,19 @@ test('sin red se vende; al volver la conexión la venta llega a la base', async 
   await panelVenta(page)
     .getByRole('button', { name: /^Cobrar/ })
     .click();
-  await page.getByRole('dialog', { name: 'Cobro' }).getByRole('button', { name: 'Exacto' }).click();
-  await page.getByRole('dialog', { name: 'Cobro' }).getByRole('button', { name: 'Confirmar cobro' }).click();
-  const resultado = panelVenta(page).getByRole('status');
-  await expect(resultado).toContainText(/Venta A-\d{6}/);
+  await page
+    .getByRole('dialog', { name: 'Cobro', exact: true })
+    .getByRole('button', { name: 'Exacto' })
+    .click();
+  await page
+    .getByRole('dialog', { name: 'Cobro', exact: true })
+    .getByRole('button', { name: 'Confirmar cobro' })
+    .click();
+  const resultado = cobroListo(page);
+  await expect(resultado).toContainText(/Folio A-\d{6}/);
   const folio = (await resultado.textContent())!.match(/A-\d{6}/)![0];
   await expect(page.getByRole('status').filter({ hasText: 'Sin conexión: 1 venta por subir' })).toBeVisible();
+  await nuevaVenta(page);
 
   await page.getByRole('navigation', { name: 'Secciones' }).getByRole('link', { name: 'Ventas' }).click();
   await expect(page.getByRole('row').filter({ hasText: folio })).toContainText('Por subir');
@@ -63,9 +72,12 @@ test('lo que vende un dispositivo aparece en el otro', async ({ browser }) => {
   await panelVenta(a)
     .getByRole('button', { name: /^Cobrar/ })
     .click();
-  await a.getByRole('dialog', { name: 'Cobro' }).getByRole('button', { name: 'Exacto' }).click();
-  await a.getByRole('dialog', { name: 'Cobro' }).getByRole('button', { name: 'Confirmar cobro' }).click();
-  const folio = (await panelVenta(a).getByRole('status').textContent())!.match(/B-\d{6}/)![0];
+  await a.getByRole('dialog', { name: 'Cobro', exact: true }).getByRole('button', { name: 'Exacto' }).click();
+  await a
+    .getByRole('dialog', { name: 'Cobro', exact: true })
+    .getByRole('button', { name: 'Confirmar cobro' })
+    .click();
+  const folio = (await cobroListo(a).textContent())!.match(/B-\d{6}/)![0];
 
   // El otro dispositivo la recibe en su siguiente pull (cada 15 s)
   await expect(b.getByRole('row').filter({ hasText: folio })).toContainText('1 Pan de plátano', {

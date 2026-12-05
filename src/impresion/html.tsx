@@ -51,24 +51,3 @@ ${estilosTicket(doc)}
 }
 
 /** Vista previa del ticket en pantalla. */
-export function VistaTicket({
-  doc,
-  className = '',
-  etiqueta = 'Vista previa del ticket',
-}: {
-  doc: TicketDocumento;
-  className?: string;
-  etiqueta?: string;
-}) {
-  return (
-    <div className={`overflow-x-auto rounded-boton border border-linea bg-white p-4 shadow-sm ${className}`}>
-      <style>{estilosTicket(doc, '.vista-ticket')}</style>
-      <div
-        className="vista-ticket mx-auto text-[13px]"
-        role="document"
-        aria-label={etiqueta}
-        dangerouslySetInnerHTML={{ __html: ticketAHTML(doc) }}
-      />
-    </div>
-  );
-}

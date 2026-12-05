@@ -25,11 +25,11 @@ test('todas las pantallas: controles con nombre y foco visible', async ({ page }
   expect(await sinNombre(page)).toEqual([]);
 
   const rutas: [string, string?][] = [
-    ['Inicio'],
+    ['Resumen'],
     ['Ventas'],
     ['Ventas', 'Devoluciones'],
     ['Menú', 'Productos'],
-    ['Menú', 'Categorías'],
+    ['Menú', 'Grupos'],
     ['Menú', 'Modificadores'],
     ['Caja'],
     ['Caja', 'Movimientos'],
@@ -37,12 +37,12 @@ test('todas las pantallas: controles con nombre y foco visible', async ({ page }
     ['Reportes'],
     ['Usuarios'],
     ['Usuarios', 'Roles y permisos'],
-    ['Configuración', 'Negocio'],
-    ['Configuración', 'Impuestos'],
-    ['Configuración', 'Pagos'],
-    ['Configuración', 'Ticket'],
-    ['Configuración', 'Impresora'],
-    ['Configuración', 'Dispositivo'],
+    ['Ajustes', 'Negocio'],
+    ['Ajustes', 'Impuestos'],
+    ['Ajustes', 'Pagos'],
+    ['Ajustes', 'Ticket'],
+    ['Ajustes', 'Impresora'],
+    ['Ajustes', 'Dispositivo'],
   ];
   for (const [seccion, pestana] of rutas) {
     await page

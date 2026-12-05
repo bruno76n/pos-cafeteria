@@ -6,6 +6,8 @@ import {
   panelVenta,
   PIN,
   prepararDispositivo,
+  cobroListo,
+  nuevaVenta,
 } from './ayudas';
 
 /** Cuenta los toques de un flujo. */
@@ -22,8 +24,8 @@ function contador() {
   };
 }
 
-const cobro = (page: Page) => page.getByRole('dialog', { name: 'Cobro' });
-const resultado = (page: Page) => panelVenta(page).getByRole('status');
+const cobro = (page: Page) => page.getByRole('dialog', { name: 'Cobro', exact: true });
+const resultado = (page: Page) => cobroListo(page);
 
 test('presupuesto de toques y efectivo con cambio', async ({ page, request }) => {
   await prepararDispositivo(page, 'H');
@@ -39,8 +41,10 @@ test('presupuesto de toques y efectivo con cambio', async ({ page, request }) =>
   await c.tocar(cobro(page).getByRole('button', { name: 'Exacto' }));
   await c.tocar(cobro(page).getByRole('button', { name: 'Confirmar cobro' }));
   expect(c.toques).toBeLessThanOrEqual(5);
-  await expect(resultado(page)).toContainText('Venta H-000001');
+  await expect(resultado(page)).toContainText('Folio H-000001');
   await expect(resultado(page)).toContainText('$0.00');
+  // "Nueva venta" cierra el cobro anterior: cada flujo empieza con el carrito vacío (§7).
+  await nuevaVenta(page);
 
   // Latte mediano con almendra, efectivo $100: ≤ 7 toques y cambio de $15
   c = contador();
@@ -55,19 +59,19 @@ test('presupuesto de toques y efectivo con cambio', async ({ page, request }) =>
   await expect(cobro(page)).toContainText('Cambio$15.00');
   await c.tocar(cobro(page).getByRole('button', { name: 'Confirmar cobro' }));
   expect(c.toques).toBeLessThanOrEqual(7);
-  await expect(resultado(page)).toContainText('Venta H-000002');
+  await expect(resultado(page)).toContainText('Folio H-000002');
   await expect(resultado(page)).toContainText('$15.00');
+  await nuevaVenta(page);
 
   // Brownie con tarjeta: ≤ 4 toques (el conteo empieza con el producto a la vista, como en la especificación)
   await page.getByRole('tab', { name: 'Postres' }).click();
   c = contador();
   await c.tocar(page.getByRole('button', { name: /^Brownie/ }));
-  await expect(resultado(page)).toBeHidden();
   await c.tocar(panelVenta(page).getByRole('button', { name: /^Cobrar/ }));
   await c.tocar(cobro(page).getByRole('tab', { name: 'Tarjeta' }));
   await c.tocar(cobro(page).getByRole('button', { name: 'Pagado con tarjeta' }));
   expect(c.toques).toBeLessThanOrEqual(4);
-  await expect(resultado(page)).toContainText('Venta H-000003');
+  await expect(resultado(page)).toContainText('Folio H-000003');
 
   // Las tres ventas llegan a la base con su folio, en orden
   await expect
@@ -89,6 +93,34 @@ test('presupuesto de toques y efectivo con cambio', async ({ page, request }) =>
       ['H-000002', 8500, 1500, 'efectivo'],
       ['H-000003', 4500, 0, 'tarjeta'],
     ]);
+});
+
+/**
+ * Presupuesto del rediseño B: Crepa dulce → Grande → 2 ingredientes → Agregar → Cobrar → Exacto son
+ * los seis pasos de la referencia; en toques, los dos ingredientes cuentan dos y el cobro termina con
+ * "Confirmar cobro", así que son 8, igual que antes del rediseño (el rediseño no agrega toques).
+ */
+test('presupuesto de toques: crepa dulce grande con dos ingredientes en efectivo exacto', async ({ page }) => {
+  await prepararDispositivo(page, 'K');
+  await entrarCon(page, PIN.cajero);
+  await irAVentaConCajaAbierta(page);
+  await page.getByRole('tab', { name: 'Crepas' }).click();
+
+  const c = contador();
+  await c.tocar(page.getByRole('button', { name: /^Crepa dulce/ }));
+  const opciones = page.getByRole('dialog', { name: 'Crepa dulce' });
+  await c.tocar(opciones.getByRole('button', { name: /^Grande/ }));
+  await c.tocar(opciones.getByRole('button', { name: /^Nutella/ }));
+  await c.tocar(opciones.getByRole('button', { name: /^Fresa/ }));
+  await expect(opciones.getByRole('button', { name: /^Agregar/ })).toHaveText('Agregar a la cuenta $75.00');
+  await c.tocar(opciones.getByRole('button', { name: /^Agregar/ }));
+  await c.tocar(panelVenta(page).getByRole('button', { name: /^Cobrar/ }));
+  await expect(cobro(page)).toContainText('Total a cobrar$75.00');
+  await c.tocar(cobro(page).getByRole('button', { name: 'Exacto' }));
+  await c.tocar(cobro(page).getByRole('button', { name: 'Confirmar cobro' }));
+  expect(c.toques).toBe(8);
+  await expect(resultado(page)).toContainText('Folio K-000001');
+  await expect(resultado(page)).toContainText('Total$75.00');
 });
 
 test('pagos combinados (casos E y F) y volver a la venta sin perder el carrito', async ({
@@ -123,8 +155,9 @@ test('pagos combinados (casos E y F) y volver a la venta sin perder el carrito',
   await expect(cobro(page).getByRole('tab', { name: 'Tarjeta' })).toHaveAttribute('aria-selected', 'true');
   await expect(cobro(page).getByLabel('Monto')).toHaveValue('50');
   await cobro(page).getByRole('button', { name: 'Pagado con tarjeta' }).click();
-  await expect(resultado(page)).toContainText('Venta J-000001');
+  await expect(resultado(page)).toContainText('Folio J-000001');
   await expect(resultado(page)).toContainText('$0.00');
+  await nuevaVenta(page);
 
   // Caso F: $100 con tarjeta y luego efectivo $100 → cambio $50
   await page.getByRole('button', { name: /^Molletes/ }).click();
@@ -140,7 +173,7 @@ test('pagos combinados (casos E y F) y volver a la venta sin perder el carrito',
   await cobro(page).getByRole('button', { name: '$100', exact: true }).click();
   await expect(cobro(page)).toContainText('Cambio$50.00');
   await cobro(page).getByRole('button', { name: 'Confirmar cobro' }).click();
-  await expect(resultado(page)).toContainText('Venta J-000002');
+  await expect(resultado(page)).toContainText('Folio J-000002');
   await expect(resultado(page)).toContainText('$50.00');
 
   await expect

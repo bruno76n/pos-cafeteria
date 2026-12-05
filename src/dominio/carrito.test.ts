@@ -23,7 +23,7 @@ import {
   gruposPrueba,
   ingredientesPrueba,
   productoPrueba,
-} from './datosPrueba.js';
+} from '../pruebas/datosPrueba.js';
 import { seleccionPorDefecto, gruposDelProducto } from './modificadores.js';
 
 const cafes = categoriaPrueba('cafes');

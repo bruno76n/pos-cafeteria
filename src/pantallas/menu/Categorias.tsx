@@ -1,189 +1,312 @@
-import { ChevronDown, ChevronUp, Pencil, Plus, Trash } from 'lucide-react';
+import { Plus, Trash, X } from 'lucide-react';
 import { useState } from 'react';
+import { BloqueColor } from '@/componentes/BloqueColor';
 import { Boton } from '@/componentes/Boton';
 import { Campo } from '@/componentes/Campo';
 import { Confirmar } from '@/componentes/Confirmar';
-import { Hoja } from '@/componentes/Hoja';
 import { Interruptor } from '@/componentes/Interruptor';
+import { Panel } from '@/componentes/Panel';
 import { Pantalla } from '@/componentes/Pantalla';
 import { RequierePermiso } from '@/componentes/RequierePermiso';
 import { useCategorias, useProductos } from '@/datos/consultas';
 import { borrar, guardar, guardarVarios } from '@/datos/escrituras';
 import { mover, siguienteOrden } from '@/dominio/orden';
-import type { Categoria } from '@/dominio/tipos';
-import { COLORES_CATEGORIA } from './colores';
+import { textoPrecio } from '@/dominio/personalizacion';
+import type { Categoria, Producto } from '@/dominio/tipos';
+import { colorDeGrupo } from '@/estilos/paleta';
+import { coloresElegibles, colorParaGrupoNuevo } from './colores';
+import { BotonesOrden } from './componentes/BotonesOrden';
+import { BotonIcono } from './componentes/BotonIcono';
+import { CUBRE_RENGLON, ListaTabla, type ColumnaLista } from './componentes/ListaTabla';
+import { MuestraColor } from './componentes/MuestraColor';
+import { Vacio } from '@/componentes/Vacio';
+import { contar } from '@/dominio/textos';
 
 type SinFecha = Omit<Categoria, 'actualizadoEn'>;
 
-function FormularioCategoria({
+const ID_FORMULARIO = 'formulario-grupo';
+
+/** Panel derecho: nombre, color de la paleta en bloques y cómo se verá el grupo en Orden. */
+function EditorGrupo({
   inicial,
+  esNuevo,
+  productos,
   alGuardar,
   alCerrar,
+  alEliminar,
 }: {
   inicial: SinFecha;
+  esNuevo: boolean;
+  /** Productos del grupo (para la vista previa). */
+  productos: Producto[];
   alGuardar: (c: SinFecha) => Promise<void>;
   alCerrar: () => void;
+  alEliminar: () => void;
 }) {
   const [nombre, setNombre] = useState(inicial.nombre);
-  const [color, setColor] = useState(inicial.color);
+  const [color, setColor] = useState(() => colorDeGrupo(inicial.color).fondo);
   const [error, setError] = useState<string | null>(null);
+  const par = colorDeGrupo(color);
+  const titulo = esNuevo ? 'Nuevo grupo' : `Editar ${inicial.nombre}`;
+  const ejemplos = productos.slice(0, 2);
+
   return (
-    <Hoja
-      titulo={inicial.nombre ? 'Editar categoría' : 'Nueva categoría'}
-      centrada
-      ancho="max-w-lg"
-      alCerrar={alCerrar}
-      pie={
-        <div className="flex justify-end">
-          <Boton
-            variante="oscuro"
-            tamano="grande"
-            onClick={async () => {
-              if (!nombre.trim()) return setError('Escribe el nombre.');
-              await alGuardar({ ...inicial, nombre: nombre.trim(), color });
+    <aside aria-label={titulo}>
+      <Panel
+        titulo={titulo}
+        acciones={
+          <>
+            <BotonIcono etiqueta="Cerrar" onClick={alCerrar}>
+              <X aria-hidden size={22} strokeWidth={2} />
+            </BotonIcono>
+            <Boton type="submit" form={ID_FORMULARIO} variante="primario" tamano="grande">
+              Guardar
+            </Boton>
+          </>
+        }
+      >
+        <form
+          id={ID_FORMULARIO}
+          noValidate
+          className="flex flex-col gap-5"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            if (!nombre.trim()) return setError('Escribe el nombre.');
+            await alGuardar({ ...inicial, nombre: nombre.trim(), color });
+          }}
+        >
+          <Campo
+            etiqueta="Nombre"
+            value={nombre}
+            maxLength={30}
+            placeholder="Crepas, Bebidas frías…"
+            autoFocus={esNuevo}
+            error={error}
+            onChange={(e) => {
+              setNombre(e.target.value);
+              setError(null);
             }}
-          >
-            Guardar
-          </Boton>
-        </div>
-      }
-    >
-      <div className="flex flex-col gap-4">
-        <Campo
-          etiqueta="Nombre"
-          value={nombre}
-          maxLength={30}
-          onChange={(e) => setNombre(e.target.value)}
-          error={error}
-        />
-        <fieldset>
-          <legend className="mb-2 text-etiqueta text-grafito-suave">Color</legend>
-          <div className="grid grid-cols-4 gap-2">
-            {COLORES_CATEGORIA.map((c) => (
-              <button
-                key={c.valor}
-                type="button"
-                aria-pressed={color === c.valor}
-                onClick={() => setColor(c.valor)}
-                className={`flex min-h-12 items-center gap-2 rounded-boton border px-2 ${
-                  color === c.valor ? 'border-grafito ring-2 ring-grafito' : 'border-linea'
-                }`}
-              >
-                <span aria-hidden className="size-5 rounded-full" style={{ background: c.valor }} />
-                {c.nombre}
-              </button>
-            ))}
+          />
+          <fieldset className="flex flex-col gap-1.5">
+            <legend className="mb-1.5 text-etiqueta font-bold text-secundario">Color</legend>
+            <div className="grid grid-cols-3 gap-2">
+              {coloresElegibles(color).map((c) => (
+                <BloqueColor
+                  key={c.id}
+                  forma="opcion"
+                  color={c}
+                  titulo={c.nombre}
+                  elegido={color === c.fondo}
+                  onClick={() => setColor(c.fondo)}
+                />
+              ))}
+            </div>
+          </fieldset>
+          <div className="flex flex-col gap-1.5">
+            <p className="text-etiqueta font-bold text-secundario">Así se verá en Orden</p>
+            <div inert aria-hidden className="grid grid-cols-2 gap-2 rounded-bloque bg-fondo p-3">
+              <BloqueColor
+                tabIndex={-1}
+                forma="categoria"
+                color={par}
+                titulo={nombre.trim() || 'Grupo nuevo'}
+                elegido
+                className="col-span-2"
+              />
+              {ejemplos.length > 0 ? (
+                ejemplos.map((p) => (
+                  <BloqueColor
+                    key={p.id}
+                    tabIndex={-1}
+                    color={par}
+                    titulo={p.nombre}
+                    detalle={textoPrecio(p)}
+                    apagado={!p.disponible}
+                  />
+                ))
+              ) : (
+                <BloqueColor tabIndex={-1} color={par} titulo="Producto" detalle="$0.00" />
+              )}
+            </div>
           </div>
-        </fieldset>
-      </div>
-    </Hoja>
+          {!esNuevo && (
+            <Boton variante="peligro" className="self-start" onClick={alEliminar}>
+              <Trash aria-hidden size={18} /> Eliminar grupo
+            </Boton>
+          )}
+        </form>
+      </Panel>
+    </aside>
   );
 }
 
-/** Categorías: crear, editar (nombre y color), ordenar, activar/desactivar y eliminar si no tiene productos. */
+/** Grupos del menú (categorías): nombre y color, orden, si salen en Orden, y eliminar si están vacíos. */
 export function Categorias() {
   const categorias = useCategorias();
   const productos = useProductos();
   const [editando, setEditando] = useState<SinFecha | null>(null);
   const [eliminando, setEliminando] = useState<Categoria | null>(null);
   if (!categorias || !productos) return null;
-  const cuantos = (id: string) => productos.filter((p) => p.categoriaId === id).length;
+  const deGrupo = (id: string) =>
+    productos.filter((p) => p.categoriaId === id).sort((a, b) => a.orden - b.orden);
+  const esNuevo = editando !== null && !categorias.some((c) => c.id === editando.id);
+  const activas = categorias.filter((c) => c.activa);
+
+  const columnas: ColumnaLista<Categoria>[] = [
+    {
+      titulo: 'Grupo',
+      ancho: 'minmax(0,1fr)',
+      celda: (c) => (
+        <button
+          type="button"
+          aria-label={`Editar ${c.nombre}`}
+          data-cubre
+          onClick={() => setEditando(c)}
+          className={`flex items-center gap-3 ${CUBRE_RENGLON}`}
+        >
+          <MuestraColor color={c.color} className="size-9 rounded-[10px]" />
+          <span className="min-w-0">
+            <span className={`block truncate font-bold ${c.activa ? '' : 'text-tenue'}`}>{c.nombre}</span>
+            <span className="block text-etiqueta text-secundario">{colorDeGrupo(c.color).nombre}</span>
+          </span>
+        </button>
+      ),
+    },
+    {
+      titulo: 'Productos',
+      ancho: '112px',
+      alinear: 'derecha',
+      celda: (c) => (
+        <span className="text-secundario">{contar(deGrupo(c.id).length, 'producto', 'productos')}</span>
+      ),
+    },
+    {
+      titulo: 'En Orden',
+      ancho: '80px',
+      alinear: 'centro',
+      control: true,
+      celda: (c) => (
+        <Interruptor
+          soloInterruptor
+          etiqueta={`Mostrar ${c.nombre} en Orden`}
+          activo={c.activa}
+          alCambiar={(activa) => void guardar('categorias', { ...c, activa })}
+        />
+      ),
+    },
+    {
+      titulo: 'Mover',
+      ancho: '88px',
+      alinear: 'centro',
+      control: true,
+      celda: (c, i) => (
+        <BotonesOrden
+          nombre={c.nombre}
+          primero={i === 0}
+          ultimo={i === categorias.length - 1}
+          alMover={(delta) => void guardarVarios('categorias', mover(categorias, c.id, delta))}
+        />
+      ),
+    },
+    {
+      ancho: '44px',
+      control: true,
+      celda: (c) => (
+        <BotonIcono peligro etiqueta={`Eliminar ${c.nombre}`} onClick={() => setEliminando(c)}>
+          <Trash aria-hidden size={22} strokeWidth={2} />
+        </BotonIcono>
+      ),
+    },
+  ];
 
   return (
     <RequierePermiso permiso="crearProductos">
       <Pantalla
-        titulo="Categorías"
+        titulo="Menú"
+        detalle={contar(categorias.length, 'grupo', 'grupos')}
         acciones={
           <Boton
-            variante="oscuro"
+            variante="primario"
+            tamano="principal"
             onClick={() =>
               setEditando({
                 id: crypto.randomUUID(),
                 nombre: '',
-                color: COLORES_CATEGORIA[categorias.length % COLORES_CATEGORIA.length]!.valor,
+                color: colorParaGrupoNuevo(categorias.length).fondo,
                 orden: siguienteOrden(categorias),
                 activa: true,
               })
             }
           >
-            <Plus aria-hidden /> Nueva categoría
+            <Plus aria-hidden size={20} /> Nuevo grupo
           </Boton>
         }
       >
-        {categorias.length === 0 ? (
-          <p className="p-8 text-center text-grafito-suave">Aún no hay categorías.</p>
-        ) : (
-          <ul className="flex flex-col rounded-hoja border border-linea bg-papel">
-            {categorias.map((c, i) => (
-              <li
-                key={c.id}
-                className="flex min-h-16 flex-wrap items-center gap-3 border-b border-linea px-4 py-2 last:border-b-0"
-              >
-                <span aria-hidden className="h-10 w-1.5 rounded-full" style={{ background: c.color }} />
-                <span className="min-w-0 flex-1">
-                  <span className="text-producto font-semibold">{c.nombre}</span>
-                  <span className="ml-2 text-etiqueta text-grafito-suave">
-                    {cuantos(c.id)} {cuantos(c.id) === 1 ? 'producto' : 'productos'}
-                  </span>
-                </span>
-                <Interruptor
-                  etiqueta={`${c.nombre} activa`}
-                  soloInterruptor
-                  activo={c.activa}
-                  alCambiar={(activa) => void guardar('categorias', { ...c, activa })}
-                />
-                <Boton
-                  className="w-12 px-0"
-                  aria-label={`Subir ${c.nombre}`}
-                  disabled={i === 0}
-                  onClick={() => void guardarVarios('categorias', mover(categorias, c.id, -1))}
-                >
-                  <ChevronUp aria-hidden size={28} />
-                </Boton>
-                <Boton
-                  className="w-12 px-0"
-                  aria-label={`Bajar ${c.nombre}`}
-                  disabled={i === categorias.length - 1}
-                  onClick={() => void guardarVarios('categorias', mover(categorias, c.id, 1))}
-                >
-                  <ChevronDown aria-hidden size={28} />
-                </Boton>
-                <Boton variante="fantasma" aria-label={`Editar ${c.nombre}`} onClick={() => setEditando(c)}>
-                  <Pencil aria-hidden size={18} /> Editar
-                </Boton>
-                <Boton
-                  variante="fantasma"
-                  className="w-12 px-0 text-faltante"
-                  aria-label={`Eliminar ${c.nombre}`}
-                  onClick={() => setEliminando(c)}
-                >
-                  <Trash aria-hidden size={20} />
-                </Boton>
-              </li>
-            ))}
-          </ul>
-        )}
+        <div className="relative grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_360px]">
+          <Panel sinRelleno>
+            <ListaTabla
+              etiqueta="Grupos"
+              columnas={columnas}
+              filas={categorias}
+              clave={(c) => c.id}
+              elegida={editando?.id}
+              anchoMinimo={520}
+              vacio={
+                <Vacio titulo="Aún no hay grupos.">
+                  Los grupos ordenan los productos en Orden y les dan su color.
+                </Vacio>
+              }
+            />
+          </Panel>
+          <div className="order-first lg:sticky lg:top-0 lg:order-none">
+            {editando ? (
+              <EditorGrupo
+                key={editando.id}
+                inicial={editando}
+                esNuevo={esNuevo}
+                productos={deGrupo(editando.id)}
+                alCerrar={() => setEditando(null)}
+                alGuardar={async (c) => {
+                  await guardar('categorias', c);
+                  setEditando(null);
+                }}
+                alEliminar={() => {
+                  const c = categorias.find((x) => x.id === editando.id);
+                  if (c) setEliminando(c);
+                }}
+              />
+            ) : (
+              <Panel titulo="Así se ve en Orden" detalle="Toca un grupo para cambiar su nombre o su color.">
+                {activas.length === 0 ? (
+                  <p className="text-secundario">Ningún grupo sale en Orden.</p>
+                ) : (
+                  <div inert aria-hidden className="grid grid-cols-2 gap-2 rounded-bloque bg-fondo p-3">
+                    {activas.map((c) => (
+                      <BloqueColor
+                        key={c.id}
+                        tabIndex={-1}
+                        forma="categoria"
+                        color={colorDeGrupo(c.color)}
+                        titulo={c.nombre}
+                      />
+                    ))}
+                  </div>
+                )}
+              </Panel>
+            )}
+          </div>
+        </div>
       </Pantalla>
-      {editando && (
-        <FormularioCategoria
-          inicial={editando}
-          alCerrar={() => setEditando(null)}
-          alGuardar={async (c) => {
-            await guardar('categorias', c);
-            setEditando(null);
-          }}
-        />
-      )}
       {eliminando &&
-        (cuantos(eliminando.id) > 0 ? (
+        (deGrupo(eliminando.id).length > 0 ? (
           <Confirmar
             titulo={`No se puede eliminar ${eliminando.nombre}`}
             textoAccion="Entendido"
-            variante="oscuro"
+            variante="primario"
             alConfirmar={() => setEliminando(null)}
             alCancelar={() => setEliminando(null)}
           >
-            <p>Mueve o elimina sus productos primero.</p>
+            <p>Mueve sus productos a otro grupo o elimínalos primero.</p>
           </Confirmar>
         ) : (
           <Confirmar
@@ -192,11 +315,12 @@ export function Categorias() {
             textoCancelar="Conservar"
             alConfirmar={() => {
               void borrar('categorias', eliminando.id);
+              if (editando?.id === eliminando.id) setEditando(null);
               setEliminando(null);
             }}
             alCancelar={() => setEliminando(null)}
           >
-            <p>La categoría no tiene productos.</p>
+            <p>El grupo no tiene productos.</p>
           </Confirmar>
         ))}
     </RequierePermiso>

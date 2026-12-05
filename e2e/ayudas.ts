@@ -54,7 +54,7 @@ export async function esperarSubida(page: Page) {
 export async function irAVentaConCajaAbierta(page: Page, fondo = '500') {
   await page
     .getByRole('navigation', { name: 'Secciones' })
-    .getByRole('link', { name: 'Venta', exact: true })
+    .getByRole('link', { name: 'Orden', exact: true })
     .click();
   const abrir = page.getByRole('button', { name: 'Abrir caja' });
   const catalogo = page.getByRole('tablist', { name: 'Categorías' });
@@ -68,6 +68,15 @@ export async function irAVentaConCajaAbierta(page: Page, fondo = '500') {
 }
 
 export const panelVenta = (page: Page) => page.getByRole('complementary', { name: 'Venta actual' });
+
+/** Pantalla completa "Cobro listo" que aparece al confirmar un cobro. */
+export const cobroListo = (page: Page) => page.getByRole('dialog', { name: 'Cobro listo' });
+
+/** "Nueva venta" en Cobro listo: de regreso a la venta con el carrito vacío. */
+export async function nuevaVenta(page: Page) {
+  await cobroListo(page).getByRole('button', { name: 'Nueva venta' }).click();
+  await expect(cobroListo(page)).toBeHidden();
+}
 
 /** Lee un valor de `meta` directamente de IndexedDB (para esperar a que una escritura quede confirmada). */
 export function leerMetaLocal(page: Page, clave: string) {
@@ -163,4 +172,61 @@ export async function cancelarCuentasAbiertas(request: APIRequestContext) {
       })),
     },
   });
+}
+
+/**
+ * Web Bluetooth simulado con una impresora ya emparejada. Como Chrome, acepta una sola escritura
+ * GATT a la vez: otra mientras la primera no termina falla con "GATT operation already in progress".
+ * Regresa una función que lee el texto recibido por la impresora (bytes ESC/POS como caracteres).
+ */
+export async function simularBluetooth(page: Page) {
+  await page.addInitScript(() => {
+    const w = window as unknown as { escritosBT: number[] };
+    w.escritosBT = [];
+    let ocupada = false;
+    const caracteristica = {
+      uuid: '0000ff02-0000-1000-8000-00805f9b34fb',
+      properties: { write: true, writeWithoutResponse: true },
+      writeValueWithoutResponse: async (datos: Uint8Array) => {
+        if (ocupada) throw new DOMException('GATT operation already in progress.', 'NetworkError');
+        ocupada = true;
+        await new Promise((r) => setTimeout(r, 5));
+        ocupada = false;
+        w.escritosBT.push(...Array.from(datos));
+      },
+      writeValue: async () => {},
+    };
+    const servidor = {
+      connected: false,
+      connect: async () => ((servidor.connected = true), servidor),
+      disconnect: () => (servidor.connected = false),
+      getPrimaryServices: async () => [
+        { uuid: '0000ff00-0000-1000-8000-00805f9b34fb', getCharacteristics: async () => [caracteristica] },
+      ],
+    };
+    const dispositivo = Object.assign(new EventTarget(), {
+      id: 'BT-58LL',
+      name: '58-LL thermal printer',
+      gatt: servidor,
+      forget: async () => {},
+    });
+    Object.defineProperty(navigator, 'bluetooth', {
+      configurable: true,
+      value: { requestDevice: async () => dispositivo, getDevices: async () => [dispositivo] },
+    });
+  });
+  return () =>
+    page.evaluate(() => String.fromCharCode(...(window as unknown as { escritosBT: number[] }).escritosBT));
+}
+
+/** Configuración › Impresora: Bluetooth (simulado) conectada; por defecto, con impresión automática. */
+export async function conectarBluetooth(page: Page, { automatica = true } = {}) {
+  await page.getByRole('link', { name: 'Ajustes' }).click();
+  await page.getByRole('link', { name: 'Impresora' }).click();
+  await page.getByRole('button', { name: 'Bluetooth', exact: true }).click();
+  await page.getByRole('button', { name: 'Buscar impresora' }).click();
+  await expect(page.getByText('Conectada', { exact: true })).toBeVisible();
+  const interruptor = page.getByRole('switch', { name: 'Imprimir automáticamente' });
+  if ((await interruptor.getAttribute('aria-checked')) !== String(automatica)) await interruptor.click();
+  await expect(interruptor).toHaveAttribute('aria-checked', String(automatica));
 }

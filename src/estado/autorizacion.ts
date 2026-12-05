@@ -27,7 +27,7 @@ export function pedirAutorizacion(permiso: Permiso): Promise<RefUsuario | null> 
   });
 }
 
-export interface Permitido {
+interface Permitido {
   /** Usuario que hace la acción (el activo). */
   usuario: RefUsuario;
   /** Quién autorizó, si el usuario activo no tenía el permiso. */

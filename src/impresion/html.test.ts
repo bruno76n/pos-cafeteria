@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { configPrueba, ventaPrueba } from '@/dominio/datosPrueba';
+import { configPrueba, ventaPrueba } from '@/pruebas/datosPrueba';
 import { documentoImpresion, ticketAHTML } from './html';
 import { construirTicketVenta } from './ticket';
 

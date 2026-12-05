@@ -1,7 +1,7 @@
 // Fechas de negocio: hora del dispositivo (ISO 8601) + `dia` (YYYY-MM-DD) en la zona del negocio.
 // Solo Intl; nada de librerías de fechas.
 
-export const ZONA_NEGOCIO = 'America/Mexico_City';
+const ZONA_NEGOCIO = 'America/Mexico_City';
 
 /** Días de ventas, movimientos, devoluciones y turnos que guarda la tablet. */
 export const DIAS_LOCALES = 35;

@@ -2,7 +2,8 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { normalizarConfigImpresora, type ConfigImpresora } from '@/impresion/configImpresora';
 import { bd, guardarMeta, leerMeta } from './bd';
 
-// Configuración de la impresora de este dispositivo (local, no se sincroniza).
+// Configuración de la impresora de este dispositivo (local, no se sincroniza): leerla y guardarla en
+// Dexie. El tipo, los valores por defecto y la normalización están en impresion/configImpresora.ts.
 
 export async function leerConfigImpresora(): Promise<ConfigImpresora> {
   return normalizarConfigImpresora(await leerMeta('impresora'));

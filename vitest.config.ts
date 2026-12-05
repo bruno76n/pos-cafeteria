@@ -12,7 +12,7 @@ export default mergeConfig(
             name: 'app',
             environment: 'jsdom',
             include: ['src/**/*.test.{ts,tsx}'],
-            setupFiles: ['src/pruebas.setup.ts'],
+            setupFiles: ['src/pruebas/setup.ts'],
           },
         },
         {

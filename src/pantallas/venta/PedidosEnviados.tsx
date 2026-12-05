@@ -1,5 +1,5 @@
-import { Ban, Printer } from 'lucide-react';
-import { Boton } from '@/componentes/Boton';
+import { Ban } from 'lucide-react';
+import type { ComandaCuenta, LineaCuenta } from '@/componentes/CuentaPanel';
 import { etiquetaComanda } from '@/dominio/cuentas';
 import { formatearDinero } from '@/dominio/dinero';
 import { formatearHora } from '@/dominio/fechas';
@@ -7,106 +7,96 @@ import { detalleLinea, nombreLinea } from '@/dominio/personalizacion';
 import type { LineaVenta, Pedido } from '@/dominio/tipos';
 
 /**
- * Lo que ya se mandó a cocina, en solo lectura y agrupado por comanda. Las líneas son las vigentes
- * (pedidos menos anulaciones); cada anulación aparece como su propio renglón.
+ * Una línea de venta (enviada o por enviar) como renglón de CuentaPanel: "Latte Mediano 16 oz",
+ * con "2 × $85.00" (si hay varias piezas) y lo elegido en el detalle.
  */
-export function PedidosEnviados({
+export function aLineaCuenta(linea: LineaVenta, { negativa = false } = {}): LineaCuenta {
+  const partes = [
+    linea.cantidad > 1 && !negativa ? `${linea.cantidad} × ${formatearDinero(linea.precioUnitario)}` : null,
+    detalleLinea(linea) || null,
+  ].filter(Boolean);
+  return {
+    id: linea.id,
+    cantidad: linea.cantidad,
+    nombre: nombreLinea(linea),
+    detalle: partes.length > 0 ? partes.join(' · ') : null,
+    nota: linea.nota,
+    importe: negativa ? -linea.importe : linea.importe,
+  };
+}
+
+/**
+ * Lo ya mandado a cocina, agrupado por comanda para CuentaPanel: "Comanda 1 · enviada 8:42" con
+ * Reimprimir (o Imprimir) y Anular en cada línea vigente. Una anulación es su propia comanda, con
+ * las piezas en negativo. Las comandas que se anularon completas no se muestran.
+ */
+export function comandasEnviadas({
   pedidos,
   lineas,
   zona,
   alAnular,
   alImprimir,
   imprimiendo,
+  reimprimir,
 }: {
   pedidos: Pedido[];
   /** Líneas vigentes de la cuenta, cada una con el número de su comanda. */
   lineas: LineaVenta[];
   zona: string;
-  alAnular: (linea: LineaVenta) => void;
-  alImprimir: (pedido: Pedido) => void;
-  imprimiendo: boolean;
-}) {
-  return (
-    <ul aria-label="Enviado a cocina">
-      {pedidos.map((pedido) => {
-        const suyas = lineas.filter((l) => l.comanda === pedido.numero);
-        const hora = formatearHora(pedido.fecha, zona);
-        if (pedido.tipo === 'anulacion') {
-          return (
-            <li key={pedido.id} className="border-b border-linea bg-faltante/5 px-4 py-2 text-etiqueta">
-              <p className="font-semibold text-faltante">
-                {etiquetaComanda(pedido.numero)} · anulación · {hora}
-              </p>
-              {pedido.lineas.map((l) => (
-                <p key={l.id} className="text-grafito-suave line-through">
-                  {l.cantidad} {nombreLinea(l)}
-                </p>
-              ))}
-              <Boton
-                variante="fantasma"
-                className="min-h-9 px-2 text-etiqueta"
-                aria-label={`Imprimir ${etiquetaComanda(pedido.numero).toLowerCase()}`}
-                disabled={imprimiendo}
-                onClick={() => alImprimir(pedido)}
-              >
-                <Printer aria-hidden size={16} /> Imprimir aviso
-              </Boton>
-            </li>
-          );
+  /** Sin esto, solo lectura (sin Anular ni Reimprimir). */
+  alAnular?: (linea: LineaVenta) => void;
+  alImprimir?: (pedido: Pedido) => void;
+  imprimiendo?: boolean;
+  /** Las comandas ya salieron solas al enviarse: el botón dice "Reimprimir". */
+  reimprimir: boolean;
+}): ComandaCuenta[] {
+  const verbo = reimprimir ? 'Reimprimir' : 'Imprimir';
+  return pedidos.flatMap((pedido): ComandaCuenta[] => {
+    const hora = formatearHora(pedido.fecha, zona);
+    const etiqueta = etiquetaComanda(pedido.numero);
+    const accion = alImprimir
+      ? {
+          etiqueta: `${verbo} ${etiqueta.toLowerCase()}`,
+          alTocar: () => alImprimir(pedido),
+          deshabilitado: imprimiendo,
         }
-        if (suyas.length === 0) return null;
-        return (
-          <li key={pedido.id} className="border-b border-linea">
-            <div className="flex items-center gap-2 bg-acero px-4 py-1.5">
-              <p className="flex-1 text-etiqueta font-semibold text-grafito-suave">
-                {etiquetaComanda(pedido.numero)} · {hora}
-              </p>
-              <Boton
-                variante="fantasma"
-                className="min-h-9 px-2 text-etiqueta"
-                aria-label={`Imprimir ${etiquetaComanda(pedido.numero).toLowerCase()}`}
-                disabled={imprimiendo}
-                onClick={() => alImprimir(pedido)}
-              >
-                <Printer aria-hidden size={16} /> Imprimir
-              </Boton>
-            </div>
-            <ul>
-              {suyas.map((l) => (
-                <LineaEnviada key={l.id} linea={l} alAnular={() => alAnular(l)} />
-              ))}
-            </ul>
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
-
-function LineaEnviada({ linea, alAnular }: { linea: LineaVenta; alAnular: () => void }) {
-  const nombre = nombreLinea(linea);
-  const resumen = detalleLinea(linea);
-  return (
-    <li className="flex items-start gap-2 px-4 py-2">
-      <div className="min-w-0 flex-1">
-        <div className="flex items-baseline gap-3">
-          <span className="cifras w-6 shrink-0 text-right font-semibold">{linea.cantidad}</span>
-          <span className="min-w-0 flex-1 font-semibold">{nombre}</span>
-          <span className="cifras text-grafito-suave">{formatearDinero(linea.importe)}</span>
-        </div>
-        <div className="ml-9 flex flex-col text-etiqueta text-grafito-suave">
-          {resumen && <span>{resumen}</span>}
-          {linea.nota && <span>Nota: {linea.nota}</span>}
-        </div>
-      </div>
-      <Boton
-        variante="fantasma"
-        className="min-h-10 px-2 text-etiqueta text-faltante"
-        aria-label={`Anular ${nombre}`}
-        onClick={alAnular}
-      >
-        <Ban aria-hidden size={16} /> Anular
-      </Boton>
-    </li>
-  );
+      : undefined;
+    if (pedido.tipo === 'anulacion') {
+      return [
+        {
+          id: pedido.id,
+          titulo: `${etiqueta} · anulación · ${hora}`,
+          lineas: pedido.lineas.map((l) => aLineaCuenta(l, { negativa: true })),
+          accion: accion && { ...accion, texto: `${verbo} aviso` },
+        },
+      ];
+    }
+    const suyas = lineas.filter((l) => l.comanda === pedido.numero);
+    if (suyas.length === 0) return [];
+    return [
+      {
+        id: pedido.id,
+        titulo: `${etiqueta} · enviada ${hora}`,
+        lineas: suyas.map((l) => aLineaCuenta(l)),
+        accion: accion && { ...accion, texto: verbo },
+        accionLinea: alAnular
+          ? (l) => {
+              const linea = suyas.find((s) => s.id === l.id);
+              return (
+                linea && (
+                  <button
+                    type="button"
+                    aria-label={`Anular ${l.nombre}`}
+                    onClick={() => alAnular(linea)}
+                    className="-my-3.5 -ml-2 inline-flex min-h-11 items-center gap-1 px-2 text-[12.5px] font-bold text-error active:opacity-70"
+                  >
+                    <Ban aria-hidden size={13} strokeWidth={2.4} /> Anular
+                  </button>
+                )
+              );
+            }
+          : undefined,
+      },
+    ];
+  });
 }

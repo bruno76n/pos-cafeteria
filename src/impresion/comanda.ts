@@ -2,7 +2,14 @@ import { etiquetaComanda, numeroDeCuenta } from '@/dominio/cuentas';
 import { formatearHora } from '@/dominio/fechas';
 import { resumenModificadores } from '@/dominio/modificadores';
 import type { ConfigGeneral, ConfigTicket, Cuenta, LineaVenta, Pedido, Venta } from '@/dominio/tipos';
-import { SEPARADOR, texto, type LineaTicket, type OpcionesTicket, type TicketDocumento } from './ticket';
+import {
+  SEPARADOR,
+  texto,
+  ticketDeVenta,
+  type LineaTicket,
+  type OpcionesTicket,
+  type TicketDocumento,
+} from './ticket';
 
 // Comanda de cocina: el mismo TicketDocumento que el del cliente, solo con lo que hay que
 // preparar y sin precios. Letra doble donde ayuda a leerla de lejos.
@@ -13,7 +20,7 @@ export interface OpcionesComanda {
   copias: number;
 }
 
-export const COMANDA_POR_DEFECTO: OpcionesComanda = { imprimir: true, orden: 'cocina', copias: 1 };
+const COMANDA_POR_DEFECTO: OpcionesComanda = { imprimir: true, orden: 'cocina', copias: 1 };
 
 /** Opciones de la comanda (las configuraciones anteriores no las traen). */
 export const opcionesComanda = (ticket: ConfigGeneral['ticket']): OpcionesComanda =>
@@ -23,7 +30,7 @@ export const opcionesComanda = (ticket: ConfigGeneral['ticket']): OpcionesComand
 export const vaACocina = (linea: Pick<LineaVenta, 'vaACocina'>) => linea.vaACocina !== false;
 
 /** Lo que una comanda necesita saber, venga de un pedido o de una venta. */
-export interface DatosComanda {
+interface DatosComanda {
   /**
    * Lo que se lee en grande bajo "COCINA", una línea por elemento (la letra doble solo cabe en la
    * mitad de las columnas): el folio de la venta, o la cuenta y la comanda.
@@ -82,7 +89,7 @@ export function datosDeCuenta(
   };
 }
 
-export interface OpcionesDocComanda extends OpcionesTicket {
+interface OpcionesDocComanda extends OpcionesTicket {
   /** Aviso para barra de que la venta (o la cuenta) se canceló. */
   cancelada?: boolean;
   /** Pedido de anulación: avisa que NO se prepare lo que ya se había pedido. */
@@ -150,6 +157,45 @@ export function trabajosDePedido(
   const ajustes = opcionesComanda(config.ticket);
   const doc = ajustes.imprimir ? construirComanda(datos, config, { ...opciones, columnas }) : null;
   return doc ? [{ tipo: 'comanda', doc, copias: ajustes.copias }] : [];
+}
+
+/**
+ * Todas las comandas de una cuenta, en el orden en que se enviaron (anulaciones incluidas), para
+ * "Reimprimir comandas". Una reimpresión lleva su marca y, si hubo varias, "Comanda 2 de 3".
+ */
+export function trabajosDeComandas(
+  cuenta: Pick<Cuenta, 'numero' | 'nombre' | 'dispositivoNombre'>,
+  pedidos: Pedido[],
+  config: ConfigGeneral,
+  columnas: 32 | 48,
+  opciones: { reimpresion: boolean },
+): TrabajoImpresion[] {
+  const total = pedidos.length;
+  return pedidos.flatMap((p) =>
+    trabajosDePedido(
+      datosDePedido(cuenta, p, opciones.reimpresion && total > 1 ? { totalPedidos: total } : {}),
+      config,
+      columnas,
+      { reimpresion: opciones.reimpresion, anulacion: p.tipo === 'anulacion' },
+    ),
+  );
+}
+
+/**
+ * Lo que sale solo al cobrar (si la tablet imprime sola): de una cuenta, solo el ticket (sus
+ * comandas salieron al enviarse); de una venta rápida, ticket y comanda en el orden configurado.
+ */
+export function trabajosAlCobrar(
+  cobro: { venta: Venta; cuenta: Pick<Cuenta, 'numero' | 'nombre' | 'dispositivoNombre'>; pedidos: Pedido[] },
+  config: ConfigGeneral,
+  columnas: 32 | 48,
+  opciones: { deCuenta: boolean; origen?: string },
+): TrabajoImpresion[] {
+  const ticket = ticketDeVenta(cobro.venta, config, { columnas, origen: opciones.origen });
+  const [pedido] = cobro.pedidos;
+  return opciones.deCuenta || !pedido
+    ? trabajosDeCobro(ticket)
+    : trabajosDeVentaRapida(datosDePedido(cobro.cuenta, pedido), config, ticket, columnas);
 }
 
 /** El ticket del cliente al cobrar. */

@@ -6,6 +6,8 @@ import {
   PIN,
   prepararDispositivo,
   respaldarConfig,
+  cobroListo,
+  nuevaVenta,
 } from './ayudas';
 
 let restaurar: () => Promise<void>;
@@ -21,7 +23,7 @@ test('QR en el ticket y ticket digital público sin sesión', async ({ page, bro
   await entrarCon(page, PIN.dueno);
   await page
     .getByRole('navigation', { name: 'Secciones', exact: true })
-    .getByRole('link', { name: 'Configuración' })
+    .getByRole('link', { name: 'Ajustes' })
     .click();
   await page.getByRole('link', { name: 'Ticket', exact: true }).click();
   await page.getByRole('switch', { name: 'QR con el ticket digital' }).click();
@@ -36,9 +38,16 @@ test('QR en el ticket y ticket digital público sin sesión', async ({ page, bro
   await panelVenta(page)
     .getByRole('button', { name: /^Cobrar/ })
     .click();
-  await page.getByRole('dialog', { name: 'Cobro' }).getByRole('button', { name: 'Exacto' }).click();
-  await page.getByRole('dialog', { name: 'Cobro' }).getByRole('button', { name: 'Confirmar cobro' }).click();
-  const folio = (await panelVenta(page).getByRole('status').textContent())!.match(/O-\d{6}/)![0];
+  await page
+    .getByRole('dialog', { name: 'Cobro', exact: true })
+    .getByRole('button', { name: 'Exacto' })
+    .click();
+  await page
+    .getByRole('dialog', { name: 'Cobro', exact: true })
+    .getByRole('button', { name: 'Confirmar cobro' })
+    .click();
+  const folio = (await cobroListo(page).textContent())!.match(/O-\d{6}/)![0];
+  await nuevaVenta(page);
 
   await page
     .getByRole('navigation', { name: 'Secciones', exact: true })

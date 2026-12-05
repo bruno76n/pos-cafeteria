@@ -6,6 +6,8 @@ import {
   PIN,
   prepararDispositivo,
   respaldarConfig,
+  cobroListo,
+  nuevaVenta,
 } from './ayudas';
 
 let restaurar: () => Promise<void>;
@@ -19,7 +21,7 @@ test.afterEach(async () => {
 const irA = async (page: Page, pestana: string) => {
   await page
     .getByRole('navigation', { name: 'Secciones' })
-    .getByRole('link', { name: 'Configuración' })
+    .getByRole('link', { name: 'Ajustes' })
     .click();
   await page.getByRole('link', { name: pestana, exact: true }).click();
 };
@@ -96,7 +98,7 @@ test('impuestos, descuentos y pagos cambian el cobro', async ({ page }) => {
   await panelVenta(page)
     .getByRole('button', { name: /^Cobrar/ })
     .click();
-  const cobro = page.getByRole('dialog', { name: 'Cobro' });
+  const cobro = page.getByRole('dialog', { name: 'Cobro', exact: true });
   await cobro.getByRole('tab', { name: 'Transferencia' }).click();
   await cobro.getByRole('button', { name: 'Nómina' }).click();
   await expect(cobro).toContainText('9999 9999 9999 9999 99');
@@ -104,7 +106,8 @@ test('impuestos, descuentos y pagos cambian el cobro', async ({ page }) => {
   await expect(cobro.getByRole('alert')).toHaveText('Escribe la referencia de la transferencia.');
   await cobro.getByLabel('Referencia').fill('SPEI123');
   await cobro.getByRole('button', { name: 'Marcar como pagada' }).click();
-  await expect(panelVenta(page).getByRole('status')).toContainText('Venta X-000001');
+  await expect(cobroListo(page)).toContainText('Folio X-000001');
+  await nuevaVenta(page);
 
   // Caso G: descuento de $60 sobre $45 (con tope 100 %) deja el total en cero y se confirma sin pagos
   await page.getByRole('button', { name: /^Brownie/ }).click();
@@ -119,7 +122,7 @@ test('impuestos, descuentos y pagos cambian el cobro', async ({ page }) => {
     .click();
   await expect(cobro).toContainText('Nada que cobrar');
   await cobro.getByRole('button', { name: 'Confirmar' }).click();
-  await expect(panelVenta(page).getByRole('status')).toContainText('Venta X-000002');
+  await expect(cobroListo(page)).toContainText('Folio X-000002');
 });
 
 test('dispositivo: renombrar y almacenamiento visible', async ({ page }) => {

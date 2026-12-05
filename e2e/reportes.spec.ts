@@ -8,6 +8,7 @@ import {
   panelVenta,
   PIN,
   prepararDispositivo,
+  nuevaVenta,
 } from './ayudas';
 
 const pesos = (centavos: number) =>
@@ -18,7 +19,7 @@ async function vender(page: Page, cantidad: number, metodo: 'Efectivo' | 'Tarjet
   await panelVenta(page)
     .getByRole('button', { name: /^Cobrar/ })
     .click();
-  const cobro = page.getByRole('dialog', { name: 'Cobro' });
+  const cobro = page.getByRole('dialog', { name: 'Cobro', exact: true });
   if (metodo === 'Efectivo') {
     await cobro.getByRole('button', { name: 'Exacto' }).click();
     await cobro.getByRole('button', { name: 'Confirmar cobro' }).click();
@@ -27,6 +28,7 @@ async function vender(page: Page, cantidad: number, metodo: 'Efectivo' | 'Tarjet
     await cobro.getByRole('button', { name: 'Pagado con tarjeta' }).click();
   }
   await expect(cobro).toBeHidden();
+  await nuevaVenta(page);
 }
 
 test('las cifras de Reportes coinciden con las ventas', async ({ page, request }) => {
@@ -60,9 +62,14 @@ test('las cifras de Reportes coinciden con las ventas', async ({ page, request }
   await esperarSubida(page);
 
   await page.getByRole('navigation', { name: 'Secciones' }).getByRole('link', { name: 'Reportes' }).click();
+  await expect(page.getByRole('list', { name: 'Ventas por hora' })).toBeVisible();
 
   // Productos: 4 tamales vendidos por $120 (la venta cancelada no cuenta)
-  await page.getByRole('tab', { name: 'Productos' }).click();
+  await page.getByRole('button', { name: 'Productos', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Productos', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
   const fila = page.getByRole('row').filter({ hasText: 'Tamal de reporte' });
   await expect(fila).toContainText('Extras4$120.00');
 
@@ -94,7 +101,7 @@ test('las cifras de Reportes coinciden con las ventas', async ({ page, request }
       .filter((p) => p.metodo === m)
       .reduce((s, p) => s + p.monto, 0);
 
-  await page.getByRole('tab', { name: 'Resumen' }).click();
+  // El panel Resumen está siempre a la vista (ya no es una pestaña).
   const resumen = page.getByRole('region', { name: 'Resumen' });
   await expect(resumen).toContainText(`Ventas brutas${pesos(brutas)}`);
   await expect(resumen).toContainText(`Ventas netas${pesos(brutas - canceladas - devuelto)}`);
@@ -103,6 +110,6 @@ test('las cifras de Reportes coinciden con las ventas', async ({ page, request }
   await expect(resumen).toContainText(`Tarjeta${pesos(porMetodo('tarjeta'))}`);
 
   // Cajeros: el Dueño tiene al menos estas ventas y la cancelación
-  await page.getByRole('tab', { name: 'Cajeros' }).click();
+  await page.getByRole('button', { name: 'Cajeros', exact: true }).click();
   await expect(page.getByRole('row').filter({ hasText: 'Dueño' })).toBeVisible();
 });

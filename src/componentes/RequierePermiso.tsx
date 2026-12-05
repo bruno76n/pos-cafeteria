@@ -17,7 +17,7 @@ export function RequierePermiso({ permiso, children }: { permiso: Permiso; child
     <div className="flex flex-col items-center gap-4 p-8 text-center">
       <p className="text-producto">Tu usuario no puede {ACCION_PERMISO[permiso]}.</p>
       <Boton
-        variante="oscuro"
+        variante="primario"
         tamano="grande"
         onClick={async () => setAutorizado(Boolean(await pedirAutorizacion(permiso)))}
       >

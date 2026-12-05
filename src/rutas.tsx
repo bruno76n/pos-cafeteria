@@ -3,13 +3,10 @@ import { createBrowserRouter, Navigate, Outlet, useLocation } from 'react-router
 import { Boton } from '@/componentes/Boton';
 import { Cargando } from '@/componentes/Cargando';
 import { Pestanas, type Pestana } from '@/componentes/Pestanas';
-import { Shell } from '@/componentes/Shell';
 import { SinAcceso } from '@/componentes/SinAcceso';
-import { useConfig, useMeta } from '@/datos/consultas';
+import { useBaseBloqueada, useConfig, useDispositivoActual, useMeta } from '@/datos/consultas';
 import { useEstadoSync } from '@/datos/estadoSync';
 import { motorSync } from '@/datos/sync';
-import { useBaseBloqueada } from '@/estado/baseLocal';
-import { useDispositivoActual } from '@/estado/dispositivo';
 import { useSeccionesPermitidas } from '@/estado/secciones';
 import { useUsuarioActivo } from '@/estado/sesion';
 import { Acceso } from '@/pantallas/acceso/Acceso';
@@ -42,6 +39,7 @@ import { Devoluciones } from '@/pantallas/ventas/Devoluciones';
 import { TicketPublico } from '@/pantallas/ticket/TicketPublico';
 import { Historial } from '@/pantallas/ventas/Historial';
 import { seccion, type IdSeccion } from '@/secciones';
+import { Marco } from './Marco';
 
 type EstadoAcceso =
   'cargando' | 'acceso' | 'descargando' | 'dispositivo' | 'bienvenida' | 'bloqueo' | 'listo';
@@ -83,10 +81,10 @@ function Esperando() {
   if (!bloqueada && !tarda) return <Cargando />;
   return (
     <Cargando mensaje={bloqueada ? 'Hay que terminar de actualizar la app' : 'Esto está tardando'}>
-      <p className="max-w-sm text-grafito-suave">
+      <p className="max-w-sm text-secundario">
         Cierra las otras pestañas o ventanas de la app (incluida la app instalada) y vuelve a abrir esta.
       </p>
-      <Boton variante="oscuro" onClick={() => location.reload()}>
+      <Boton variante="primario" onClick={() => location.reload()}>
         Recargar
       </Boton>
     </Cargando>
@@ -99,8 +97,8 @@ function Descargando() {
     <Cargando mensaje="Descargando datos del servidor…">
       {error && (
         <>
-          <p className="text-faltante">{error}</p>
-          <Boton variante="oscuro" onClick={() => void motorSync.sincronizar({ forzar: true })}>
+          <p className="text-error">{error}</p>
+          <Boton variante="primario" onClick={() => void motorSync.sincronizar({ forzar: true })}>
             Reintentar
           </Boton>
         </>
@@ -152,6 +150,15 @@ function ConPestanas({ pestanas }: { pestanas: Pestana[] }) {
 export const router = createBrowserRouter([
   // Ticket digital público (QR): no pide sesión.
   { path: '/t/:id', element: <TicketPublico /> },
+  // Muestrario de componentes (solo en desarrollo; no entra al build de producción).
+  ...(import.meta.env.DEV
+    ? [
+        {
+          path: '/componentes',
+          lazy: async () => ({ Component: (await import('@/componentes/muestrario/Muestrario')).Muestrario }),
+        },
+      ]
+    : []),
   {
     element: <Guardian />,
     children: [
@@ -160,7 +167,7 @@ export const router = createBrowserRouter([
       { path: '/bienvenida', element: <Bienvenida /> },
       { path: '/bloqueo', element: <Bloqueo /> },
       {
-        element: <Shell />,
+        element: <Marco />,
         children: [
           { index: true, element: <Navigate to="/inicio" replace /> },
           { path: 'inicio', element: <Inicio /> },
@@ -182,7 +189,12 @@ export const router = createBrowserRouter([
                 element: (
                   <ConPestanas
                     pestanas={[
-                      { a: '/ventas', texto: 'Historial', exacta: true },
+                      // Historial sigue elegido con una venta abierta (/ventas/:id).
+                      {
+                        a: '/ventas',
+                        texto: 'Historial',
+                        activa: (ruta) => ruta.startsWith('/ventas') && !ruta.startsWith('/ventas/devoluciones'),
+                      },
                       { a: '/ventas/devoluciones', texto: 'Devoluciones' },
                     ]}
                   />
@@ -190,9 +202,9 @@ export const router = createBrowserRouter([
                 children: [
                   { index: true, element: <Historial /> },
                   { path: 'devoluciones', element: <Devoluciones /> },
+                  { path: ':id', element: <DetalleVenta /> },
                 ],
               },
-              { path: ':id', element: <DetalleVenta /> },
             ],
           },
           {
@@ -204,7 +216,7 @@ export const router = createBrowserRouter([
                   <ConPestanas
                     pestanas={[
                       { a: '/menu/productos', texto: 'Productos' },
-                      { a: '/menu/categorias', texto: 'Categorías' },
+                      { a: '/menu/categorias', texto: 'Grupos' },
                       { a: '/menu/ingredientes', texto: 'Ingredientes' },
                       { a: '/menu/modificadores', texto: 'Modificadores' },
                     ]}

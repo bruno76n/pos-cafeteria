@@ -1,10 +1,17 @@
 import { expect, test } from '@playwright/test';
-import { entrarCon, irAVentaConCajaAbierta, leerServidor, PIN, prepararDispositivo } from './ayudas';
+import {
+  entrarCon,
+  irAVentaConCajaAbierta,
+  leerServidor,
+  PIN,
+  prepararDispositivo,
+  nuevaVenta,
+} from './ayudas';
 
 test('sin caja abierta no se vende; al abrirla el turno llega a la base', async ({ page, request }) => {
   await prepararDispositivo(page, 'C');
   await entrarCon(page, PIN.cajero);
-  await page.getByRole('link', { name: 'Venta', exact: true }).click();
+  await page.getByRole('link', { name: 'Orden', exact: true }).click();
   await expect(page.getByText('Abre la caja para empezar a vender.')).toBeVisible();
   await page.getByRole('button', { name: 'Abrir caja' }).click();
   await page.getByLabel('Fondo inicial').fill('500');
@@ -49,11 +56,12 @@ test('movimientos: entradas, retiros y gastos suman o restan; anular deja de con
   await expect(esperado).toContainText('$320.00'); // 500 + 200 − 300 − 80
 
   await page.getByRole('link', { name: 'Movimientos' }).click();
-  await expect(page.getByRole('listitem').filter({ hasText: 'Gasto' })).toContainText(
+  const movimientos = page.getByRole('table', { name: 'Movimientos del turno' });
+  await expect(movimientos.getByRole('row').filter({ hasText: 'Gasto' })).toContainText(
     'Hielo · Bolsa de hielo',
   );
-  await page
-    .getByRole('listitem')
+  await movimientos
+    .getByRole('row')
     .filter({ hasText: 'Retiro' })
     .getByRole('button', { name: 'Anular' })
     .click();
@@ -61,7 +69,7 @@ test('movimientos: entradas, retiros y gastos suman o restan; anular deja de con
     .getByRole('dialog', { name: '¿Anular el movimiento?' })
     .getByRole('button', { name: 'Anular' })
     .click();
-  await expect(page.getByRole('listitem').filter({ hasText: 'Retiro' })).toContainText(
+  await expect(movimientos.getByRole('row').filter({ hasText: 'Retiro' })).toContainText(
     'Anulado por Encargada',
   );
   await page.getByRole('link', { name: 'Caja actual' }).click();
@@ -82,8 +90,15 @@ test('abrir, vender, registrar gasto y cerrar con faltante; el corte muestra la 
     .getByRole('complementary', { name: 'Venta actual' })
     .getByRole('button', { name: /^Cobrar/ })
     .click();
-  await page.getByRole('dialog', { name: 'Cobro' }).getByRole('button', { name: 'Exacto' }).click();
-  await page.getByRole('dialog', { name: 'Cobro' }).getByRole('button', { name: 'Confirmar cobro' }).click();
+  await page
+    .getByRole('dialog', { name: 'Cobro', exact: true })
+    .getByRole('button', { name: 'Exacto' })
+    .click();
+  await page
+    .getByRole('dialog', { name: 'Cobro', exact: true })
+    .getByRole('button', { name: 'Confirmar cobro' })
+    .click();
+  await nuevaVenta(page);
 
   await page.getByRole('navigation', { name: 'Secciones' }).getByRole('link', { name: 'Caja' }).click();
   await page.getByRole('button', { name: 'Registrar gasto' }).click();
@@ -91,11 +106,12 @@ test('abrir, vender, registrar gasto y cerrar con faltante; el corte muestra la 
   await page.getByRole('dialog').getByLabel('Monto').fill('80');
   await page.getByRole('dialog').getByRole('button', { name: 'Registrar gasto' }).click();
 
-  // Caja y cierre en la misma pantalla: mientras cuenta, ve cuánto debe haber (500 + 45 − 80 = 465)
-  const resumen = page.getByRole('region', { name: 'Resumen del turno' });
+  // Caja y cierre en la misma pantalla: mientras cuenta, ve cuánto debe haber (500 + 45 − 80 = 465).
+  // "Cerrar caja" va en la barra y no se puede tocar hasta contar.
+  const resumen = page.getByRole('region', { name: 'Efectivo en caja' });
   await expect(resumen).toContainText('Efectivo esperado$465.00');
   await expect(resumen.getByRole('status', { name: 'Diferencia' })).toHaveText('Cuenta el efectivo');
-  await expect(resumen.getByRole('button', { name: 'Cerrar caja' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Cerrar caja' })).toBeDisabled();
   await page.getByLabel('Piezas de Billete de $200', { exact: true }).fill('2');
   await page.getByLabel('Piezas de Billete de $50', { exact: true }).fill('1');
   await expect(resumen).toContainText('Efectivo contado$450.00');

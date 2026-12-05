@@ -7,20 +7,28 @@ import {
   panelVenta,
   PIN,
   prepararDispositivo,
+  nuevaVenta,
 } from './ayudas';
 
 async function venderEnEfectivo(page: Page, productos: string[]) {
   await page
     .getByRole('navigation', { name: 'Secciones' })
-    .getByRole('link', { name: 'Venta', exact: true })
+    .getByRole('link', { name: 'Orden', exact: true })
     .click();
   await page.getByRole('tab', { name: 'Postres' }).click();
   for (const p of productos) await page.getByRole('button', { name: new RegExp(`^${p}`) }).click();
   await panelVenta(page)
     .getByRole('button', { name: /^Cobrar/ })
     .click();
-  await page.getByRole('dialog', { name: 'Cobro' }).getByRole('button', { name: 'Exacto' }).click();
-  await page.getByRole('dialog', { name: 'Cobro' }).getByRole('button', { name: 'Confirmar cobro' }).click();
+  await page
+    .getByRole('dialog', { name: 'Cobro', exact: true })
+    .getByRole('button', { name: 'Exacto' })
+    .click();
+  await page
+    .getByRole('dialog', { name: 'Cobro', exact: true })
+    .getByRole('button', { name: 'Confirmar cobro' })
+    .click();
+  await nuevaVenta(page);
 }
 
 const autorizarCon = async (page: Page, pin: string) => {
@@ -68,7 +76,11 @@ test('cancelar y devolver con autorización; la caja se ajusta', async ({ page, 
   await devolucion.getByRole('button', { name: 'Devolver', exact: true }).click();
   await autorizarCon(page, PIN.encargada);
   await expect(page.getByRole('region', { name: 'Devoluciones' })).toContainText('Estaba quemada');
-  await expect(page.getByText('Devuelta parcial')).toBeVisible();
+  // El estado se ve en el detalle (y también en la fila de la lista, a la izquierda).
+  await expect(
+    page.getByRole('region', { name: 'Venta T-000001' }).getByText('Devuelta parcial'),
+  ).toBeVisible();
+  await expect(page.getByRole('row').filter({ hasText: 'T-000001' })).toContainText('Devuelta parcial');
 
   // Filtros y lista de devoluciones
   await page.getByRole('link', { name: 'Historial' }).click();

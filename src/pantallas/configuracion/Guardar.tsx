@@ -1,29 +1,38 @@
 import { useState } from 'react';
 import { Boton } from '@/componentes/Boton';
 
-/** "Guardar cambios" con aviso de guardado y error de validación. */
+/**
+ * "Guardar cambios" para la barra superior (siempre a la vista aunque el formulario sea largo),
+ * con el aviso de guardado o el error de validación a su izquierda.
+ */
 export function BotonGuardar({ alGuardar }: { alGuardar: () => Promise<string | null> }) {
   const [estado, setEstado] = useState<{ tipo: 'ok' | 'error'; texto: string } | null>(null);
+  const [guardando, setGuardando] = useState(false);
   return (
-    <div className="flex flex-wrap items-center justify-end gap-3">
+    <>
       {estado && (
         <p
           role={estado.tipo === 'error' ? 'alert' : 'status'}
-          className={estado.tipo === 'error' ? 'text-faltante' : 'text-cafeto'}
+          className={`max-w-[18rem] text-right text-etiqueta leading-tight font-bold ${
+            estado.tipo === 'error' ? 'text-error' : 'text-exito'
+          }`}
         >
           {estado.texto}
         </p>
       )}
       <Boton
-        variante="oscuro"
-        tamano="grande"
+        variante="primario"
+        tamano="principal"
+        disabled={guardando}
         onClick={async () => {
+          setGuardando(true);
           const error = await alGuardar();
+          setGuardando(false);
           setEstado(error ? { tipo: 'error', texto: error } : { tipo: 'ok', texto: 'Cambios guardados.' });
         }}
       >
         Guardar cambios
       </Boton>
-    </div>
+    </>
   );
 }

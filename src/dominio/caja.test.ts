@@ -1,6 +1,13 @@
 import { describe, expect, test } from 'vitest';
-import { avisoCajaAbierta, DENOMINACIONES, resumirTurno, tipoDiferencia, totalConteo } from './caja.js';
-import { ventaPrueba } from './datosPrueba.js';
+import {
+  avisoCajaAbierta,
+  DENOMINACIONES,
+  resumirTurno,
+  textoDiferencia,
+  tipoDiferencia,
+  totalConteo,
+} from './caja.js';
+import { ventaPrueba } from '../pruebas/datosPrueba.js';
 import type { Devolucion, Movimiento, Venta } from './tipos.js';
 
 const ana = { id: 'cajero', nombre: 'Ana' };
@@ -158,4 +165,10 @@ test('aviso de caja abierta desde otro día', () => {
     'La caja está abierta desde ayer. Ciérrala para empezar el día con cuentas claras.',
   );
   expect(avisoCajaAbierta('2026-09-15', '2026-09-19')).toContain('desde el 15/09/2026');
+});
+
+test('textoDiferencia dice si faltan, sobran o cuadra, con su tono', () => {
+  expect(textoDiferencia(-1500)).toEqual({ texto: 'Faltan $15.00', tono: 'error' });
+  expect(textoDiferencia(2000)).toEqual({ texto: 'Sobran $20.00', tono: 'exito' });
+  expect(textoDiferencia(0)).toEqual({ texto: 'Cuadra exacto' });
 });

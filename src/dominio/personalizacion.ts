@@ -1,3 +1,5 @@
+// Personalización de un producto al venderlo: tamaño, ingredientes ("se arma con") y, a través de
+// modificadores.ts, sus opciones adicionales; precio unitario, validación y textos de la línea.
 import { formatearDinero, type Centavos } from './dinero.js';
 import {
   gruposDelProducto,
@@ -19,7 +21,7 @@ export interface Eleccion {
   seleccion: Seleccion;
 }
 
-export type IngredientesElegidos = NonNullable<LineaVenta['ingredientes']>;
+type IngredientesElegidos = NonNullable<LineaVenta['ingredientes']>;
 
 /** ¿Tocar el producto abre la hoja de personalización? */
 export function sePersonaliza(producto: Producto, grupos: GrupoModificadores[]): boolean {
@@ -73,7 +75,7 @@ export function incluidosDe(producto: Producto, tamanoId: string | null): number
 }
 
 /** Los que pasan de los incluidos se cobran como extra (elegir menos no descuenta). */
-export function extrasDeIngredientes(elegidos: number, incluidos: number): number {
+function extrasDeIngredientes(elegidos: number, incluidos: number): number {
   return Math.max(0, elegidos - incluidos);
 }
 

@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import { resumirTurno } from '@/dominio/caja';
-import { configPrueba, ventaPrueba } from '@/dominio/datosPrueba';
+import { configPrueba, ventaPrueba } from '@/pruebas/datosPrueba';
 import type { ConfigGeneral, LineaVenta, Turno } from '@/dominio/tipos';
-import { construirTicketCorte, construirTicketVenta, envolver, ticketATexto } from './ticket';
+import { construirTicketCorte, construirTicketVenta, envolver, ticketATexto, ticketDeVenta } from './ticket';
 
 const config: ConfigGeneral = {
   ...configPrueba,
@@ -255,4 +255,17 @@ describe('ticket de una cuenta', () => {
     );
     expect(texto).not.toContain('Comanda');
   });
+});
+
+test('ticketDeVenta: QR al ticket digital solo si la configuración lo pide', () => {
+  const venta = ventaPrueba();
+  const conQR = { ...configPrueba, ticket: { ...configPrueba.ticket, mostrarQR: true } };
+  const sinQR = { ...configPrueba, ticket: { ...configPrueba.ticket, mostrarQR: false } };
+  expect(ticketDeVenta(venta, conQR, { origen: 'https://pos.example' }).lineas).toContainEqual({
+    tipo: 'qr',
+    contenido: `https://pos.example/t/${venta.id}`,
+  });
+  expect(
+    ticketDeVenta(venta, sinQR, { origen: 'https://pos.example' }).lineas.some((l) => l.tipo === 'qr'),
+  ).toBe(false);
 });

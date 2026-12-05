@@ -1,6 +1,6 @@
 import { SECCIONES, type ContextoSeccion } from '@/secciones';
-import { useDispositivoActual } from './dispositivo';
 import { useUsuarioActivo } from './sesion';
+import { useDispositivoActual } from '@/datos/consultas';
 
 /** Secciones que el usuario activo puede ver en este dispositivo. */
 export function useSeccionesPermitidas() {

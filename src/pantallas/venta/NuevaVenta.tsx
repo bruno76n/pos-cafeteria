@@ -1,65 +1,77 @@
-import { useEffect, useState, type ReactNode } from 'react';
-import { Link } from 'react-router';
+import { LockKeyhole, UtensilsCrossed } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { Boton, clasesBoton } from '@/componentes/Boton';
+import { Confirmar } from '@/componentes/Confirmar';
 import { Hoja } from '@/componentes/Hoja';
+import { Panel } from '@/componentes/Panel';
+import { EncabezadoPantalla } from '@/componentes/Shell';
 import {
   useCategorias,
   useConfig,
-  useCuenta,
+  useDispositivoActual,
+  useFavoritos,
   useGruposModificadores,
   useIngredientes,
-  usePedidosDeCuenta,
   useProductos,
   useTurnoAbierto,
 } from '@/datos/consultas';
-import {
-  anularLinea,
-  cargarMenuDeEjemplo,
-  cobrarCuenta,
-  cancelarCuenta,
-  cobrarVentaRapida,
-  enviarPedido,
-  guardar,
-} from '@/datos/escrituras';
-import {
-  calcularTotales,
-  cantidadDeProductos,
-  crearLinea,
-  lineasParaVenta,
-  type LineaCarrito,
-} from '@/dominio/carrito';
-import { consolidarLineas } from '@/dominio/cuentas';
+import { cargarMenuDeEjemplo, guardar } from '@/datos/escrituras';
+import { cantidadDeProductos, crearLinea, type LineaCarrito } from '@/dominio/carrito';
 import { formatearDinero } from '@/dominio/dinero';
 import { sePersonaliza } from '@/dominio/personalizacion';
-import type { Cuenta, LineaVenta, Pago, Pedido, Producto } from '@/dominio/tipos';
+import type { LineaVenta, Producto } from '@/dominio/tipos';
+import { useAutorizar } from '@/estado/autorizacion';
 import { useCarrito } from '@/estado/carrito';
-import { useDispositivoActual } from '@/estado/dispositivo';
-import { refUsuario, useUsuarioActivo } from '@/estado/sesion';
+import { useUsuarioActivo } from '@/estado/sesion';
+import { opcionesComanda, vaACocina } from '@/impresion/comanda';
+import { useImpresora } from '@/impresion/usarImpresora';
 import { FormularioAbrirCaja } from '@/pantallas/caja/FormularioAbrirCaja';
 import { CapaCobro } from '@/pantallas/cobro/CapaCobro';
+import { CobroListo } from '@/pantallas/cobro/CobroListo';
+import { BarraCuentas } from './BarraCuentas';
 import { Catalogo } from './Catalogo';
-import { DialogoDescuento } from './DialogoDescuento';
-import { HojaPersonalizacion } from './HojaPersonalizacion';
+import { decidirCobroPedido } from './cobroPedido';
 import { DialogoAnular } from './DialogoAnular';
 import { DialogoCancelarCuenta } from './DialogoCancelarCuenta';
+import { DialogoDescuento } from './DialogoDescuento';
+import { HojaPersonalizacion } from './HojaPersonalizacion';
 import { PanelVenta } from './PanelVenta';
-import { ResultadoVenta } from './ResultadoVenta';
-import {
-  datosDeCuenta,
-  datosDePedido,
-  trabajosDeCobro,
-  trabajosDePedido,
-  opcionesComanda,
-  trabajosDeVentaRapida,
-  vaACocina,
-  type TrabajoImpresion,
-} from '@/impresion/comanda';
-import { ticketDeVenta } from '@/impresion/ticketVenta';
-import { useImpresora } from '@/impresion/usarImpresora';
-import { Confirmar } from '@/componentes/Confirmar';
-import { useAutorizar } from '@/estado/autorizacion';
+import { useAccionesVenta } from './usarAccionesVenta';
 
 type Personalizacion = { producto: Producto; linea?: LineaCarrito };
+
+/** Estado sin catálogo (caja cerrada, menú vacío): un Panel centrado con lo que hay que hacer. */
+function Aviso({
+  icono,
+  titulo,
+  texto,
+  children,
+}: {
+  icono: ReactNode;
+  titulo: string;
+  texto: string;
+  children?: ReactNode;
+}) {
+  return (
+    <div className="flex flex-1 items-center justify-center overflow-y-auto p-4">
+      <EncabezadoPantalla titulo="Orden" />
+      <Panel className="w-full max-w-md">
+        <div className="flex flex-col items-center gap-2 py-4 text-center">
+          <span
+            aria-hidden
+            className="mb-2 grid size-14 place-items-center rounded-bloque bg-pista text-tinta"
+          >
+            {icono}
+          </span>
+          <h2 className="text-seccion font-extrabold">{titulo}</h2>
+          <p className="text-secundario">{texto}</p>
+          {children && <div className="mt-4 flex w-full flex-col gap-2">{children}</div>}
+        </div>
+      </Panel>
+    </div>
+  );
+}
 
 export function NuevaVenta() {
   const dispositivo = useDispositivoActual();
@@ -67,36 +79,58 @@ export function NuevaVenta() {
   const config = useConfig();
   const categorias = useCategorias();
   const productos = useProductos();
+  const favoritos = useFavoritos();
   const grupos = useGruposModificadores();
   const ingredientes = useIngredientes();
   const { usuario, puede } = useUsuarioActivo();
-  const carrito = useCarrito((s) => s.carrito);
-  const cuentaActivaId = useCarrito((s) => s.cuentaActivaId);
   const ultimaVenta = useCarrito((s) => s.ultimaVenta);
-  const { agregar, reemplazar, terminarVenta } = useCarrito.getState();
-  const cuenta = useCuenta(cuentaActivaId);
-  const pedidos = usePedidosDeCuenta(cuentaActivaId);
+  const { agregar, reemplazar } = useCarrito.getState();
   const [abriendo, setAbriendo] = useState(false);
   const [personalizando, setPersonalizando] = useState<Personalizacion | null>(null);
   const [ventaAbierta, setVentaAbierta] = useState(false);
   const [descontando, setDescontando] = useState(false);
-  /** Total que se está cobrando (null = el cobro está cerrado). Se fija al abrirlo. */
-  const [cobrando, setCobrando] = useState<number | null>(null);
-  const [enviando, setEnviando] = useState(false);
   const [anulando, setAnulando] = useState<LineaVenta | null>(null);
   const [cancelandoCuenta, setCancelandoCuenta] = useState(false);
-  const [errorEnvio, setErrorEnvio] = useState<string | null>(null);
-  const [comandaPendiente, setComandaPendiente] = useState<TrabajoImpresion[] | null>(null);
   const [disponibilidad, setDisponibilidad] = useState<Producto | null>(null);
   const autorizar = useAutorizar();
   const impresora = useImpresora();
+  const acciones = useAccionesVenta({ config, turno, dispositivo, usuario, impresora });
+  const { carrito, cuenta, pedidos, enviadas, totales, cobrando, enviando, errorEnvio, comandaFallida } =
+    acciones;
 
-  // Si la cuenta activa ya no está abierta (se cobró o canceló en otro dispositivo), se suelta su borrador.
+  // "Cobrar" en Cuentas activa la cuenta y llega aquí con state.cobrar: el cobro se abre una sola vez
+  // cuando la cuenta cargó, y el state se limpia para que recargar o volver no lo repita.
+  const ubicacion = useLocation();
+  const navegar = useNavigate();
+  const cuentaActivaId = useCarrito((s) => s.cuentaActivaId);
+  const atendido = useRef<string | null>(null);
+  const decisionCobro = decidirCobroPedido({
+    pedido: (ubicacion.state as { cobrar?: unknown } | null)?.cobrar === true,
+    cargando:
+      turno === undefined ||
+      !totales ||
+      (cuentaActivaId !== null && (cuenta === undefined || pedidos === undefined)),
+    cajaAbierta: Boolean(turno),
+    cuentaAbierta: cuenta?.estado === 'abierta',
+    sinNada: enviadas.length === 0 && carrito.lineas.length === 0,
+  });
   useEffect(() => {
-    if (cuentaActivaId && cuenta !== undefined && cuenta?.estado !== 'abierta') {
-      useCarrito.getState().soltarCuenta(cuentaActivaId);
+    if (decisionCobro !== 'abrir' && decisionCobro !== 'descartar') return;
+    if (atendido.current === ubicacion.key) return;
+    atendido.current = ubicacion.key;
+    // Misma ruta sin el state ('.' desde una ruta index agregaría "?index").
+    void navegar({ pathname: ubicacion.pathname, search: ubicacion.search }, { replace: true, state: null });
+    if (decisionCobro === 'abrir') void acciones.empezarCobro();
+  }, [decisionCobro, ubicacion.key, ubicacion.pathname, ubicacion.search, navegar, acciones]);
+
+  /** Piezas de cada producto en la cuenta activa (enviadas y por enviar), para el contador del bloque. */
+  const enCuenta = useMemo(() => {
+    const piezas = new Map<string, number>();
+    for (const l of [...enviadas, ...carrito.lineas]) {
+      piezas.set(l.productoId, (piezas.get(l.productoId) ?? 0) + l.cantidad);
     }
-  }, [cuentaActivaId, cuenta]);
+    return piezas;
+  }, [enviadas, carrito.lineas]);
 
   if (
     turno === undefined ||
@@ -106,16 +140,20 @@ export function NuevaVenta() {
     !grupos ||
     !ingredientes ||
     !dispositivo ||
-    !usuario
+    !usuario ||
+    !totales
   ) {
     return null;
   }
 
   if (!turno) {
     return (
-      <div className="flex flex-1 flex-col items-center justify-center gap-4 p-8 text-center">
-        <p className="text-seccion font-semibold">Abre la caja para empezar a vender.</p>
-        <Boton variante="oscuro" tamano="grande" onClick={() => setAbriendo(true)}>
+      <Aviso
+        icono={<LockKeyhole size={26} strokeWidth={2} />}
+        titulo="La caja está cerrada"
+        texto="Abre la caja para empezar a vender."
+      >
+        <Boton variante="primario" tamano="grande" onClick={() => setAbriendo(true)}>
           Abrir caja
         </Boton>
         {abriendo && (
@@ -123,171 +161,44 @@ export function NuevaVenta() {
             <FormularioAbrirCaja alAbrir={() => setAbriendo(false)} />
           </Hoja>
         )}
-      </div>
+      </Aviso>
     );
   }
 
   if (productos.length === 0) {
+    const puedeCrear = puede('crearProductos');
     return (
-      <div className="flex flex-1 flex-col items-center justify-center gap-4 p-8 text-center">
-        <p className="text-seccion font-semibold">Aún no hay productos.</p>
-        {puede('crearProductos') && (
-          <div className="flex flex-wrap justify-center gap-2">
-            <Link to="/menu/productos/nuevo" className={clasesBoton('oscuro', 'grande')}>
+      <Aviso
+        icono={<UtensilsCrossed size={26} strokeWidth={2} />}
+        titulo="Aún no hay productos."
+        texto={
+          puedeCrear
+            ? 'Agrega tus productos o empieza con el menú de ejemplo y cámbialo después.'
+            : 'Quien tenga permiso de editar el menú puede agregarlos en Menú.'
+        }
+      >
+        {puedeCrear && (
+          <>
+            <Link to="/menu/productos/nuevo" className={clasesBoton('primario', 'grande')}>
               Agregar producto
             </Link>
             <Boton tamano="grande" onClick={() => void cargarMenuDeEjemplo()}>
               Cargar menú de ejemplo
             </Boton>
-          </div>
+          </>
         )}
-      </div>
+      </Aviso>
     );
   }
 
-  const enviadas = consolidarLineas(pedidos ?? []);
-  const totales = calcularTotales(
-    [...enviadas, ...lineasParaVenta(carrito)],
-    carrito.descuento,
-    config.ventas,
-  );
   const etiquetaDescuento =
     carrito.descuento?.tipo === 'porcentaje' ? `Descuento ${carrito.descuento.valor}%` : 'Descuento';
   const productoDe = (linea: LineaCarrito) => productos.find((p) => p.id === linea.productoId);
   const sinNada = enviadas.length === 0 && carrito.lineas.length === 0;
-  const cajero = refUsuario(usuario);
-
-  /** Manda la comanda de un pedido (o su aviso de anulación) a la impresora y guarda el intento para reintentarlo. */
-  function imprimirComanda(c: Cuenta, pedido: Pedido, opciones: { alEnviar: boolean }) {
-    // Una reimpresión lleva su marca y "Comanda 2 de 3" solo si la comanda ya salió sola al enviarse.
-    const reimpresion = !opciones.alEnviar && impresora.imprimirAlCobrar;
-    const trabajos = trabajosDePedido(
-      datosDePedido(c, pedido, {
-        ...(opciones.alEnviar ? { dispositivoNombre: dispositivo!.nombre } : {}),
-        ...(reimpresion ? { totalPedidos: pedidos?.length } : {}),
-      }),
-      config!,
-      impresora.columnas,
-      { reimpresion, anulacion: pedido.tipo === 'anulacion' },
-    );
-    if (trabajos.length === 0) return;
-    setComandaPendiente(trabajos);
-    void impresora.imprimirTrabajos(trabajos);
-  }
-
-  /** "Enviar a cocina": el borrador pasa a ser un pedido de la cuenta (que se abre si hace falta) y sale su comanda. */
-  async function enviarACocina(): Promise<boolean> {
-    if (cuentaActivaId && !cuenta) return false;
-    setEnviando(true);
-    setErrorEnvio(null);
-    try {
-      const { cuenta: enCurso, pedido } = await enviarPedido({
-        destino: cuenta
-          ? { cuentaId: cuenta.id }
-          : { abrir: { nombre: null, turno: turno!, dispositivo: dispositivo!, usuario: cajero } },
-        lineas: lineasParaVenta(carrito),
-        usuario: cajero,
-        nombre: carrito.cliente,
-      });
-      useCarrito.getState().pedidoEnviado(enCurso.id);
-      if (impresora.imprimirAlCobrar) imprimirComanda(enCurso, pedido, { alEnviar: true });
-      return true;
-    } catch (e) {
-      setErrorEnvio((e as Error).message);
-      return false;
-    } finally {
-      setEnviando(false);
-    }
-  }
-
-  /** Cobrar: con una cuenta, lo que falte por enviar sale a cocina primero; sin cuenta es venta de mostrador. */
-  async function empezarCobro() {
-    if (cuentaActivaId && !cuenta) return;
-    const total = totales.total;
-    if (cuenta && carrito.lineas.length > 0 && !(await enviarACocina())) return;
-    setCobrando(total);
-  }
-
-  async function anular(linea: LineaVenta, cantidad: number) {
-    setAnulando(null);
-    if (!cuenta) return;
-    const permitido = await autorizar('cancelarVentas');
-    if (!permitido) return;
-    setErrorEnvio(null);
-    try {
-      const { cuenta: enCurso, pedido } = await anularLinea({
-        cuentaId: cuenta.id,
-        lineaId: linea.id,
-        cantidad,
-        usuario: permitido.usuario,
-        autorizadoPor: permitido.autorizadoPor,
-      });
-      if (impresora.imprimirAlCobrar) imprimirComanda(enCurso, pedido, { alEnviar: true });
-    } catch (e) {
-      setErrorEnvio((e as Error).message);
-    }
-  }
-
-  /** Cancela la cuenta (con permiso o PIN si ya tenía pedidos) y, si se pide, avisa a cocina. */
-  async function cancelarLaCuenta(motivo: string, avisar: boolean) {
-    setCancelandoCuenta(false);
-    if (!cuenta) return;
-    const permitido =
-      enviadas.length > 0 || (pedidos?.length ?? 0) > 0
-        ? await autorizar('cancelarVentas')
-        : { usuario: cajero, autorizadoPor: null };
-    if (!permitido) return;
-    setErrorEnvio(null);
-    try {
-      const cancelada = await cancelarCuenta({
-        cuentaId: cuenta.id,
-        motivo,
-        usuario: permitido.usuario,
-        autorizadoPor: permitido.autorizadoPor,
-      });
-      if (avisar) {
-        const trabajos = trabajosDePedido(datosDeCuenta(cancelada, enviadas), config!, impresora.columnas, {
-          cancelada: true,
-        });
-        setComandaPendiente(trabajos);
-        void impresora.imprimirTrabajos(trabajos);
-      }
-    } catch (e) {
-      setErrorEnvio((e as Error).message);
-    }
-  }
-
-  async function confirmarVenta(pagos: Pago[]) {
-    const datos = {
-      descuento: carrito.descuento,
-      cliente: carrito.cliente,
-      config: config!.ventas,
-      pagos,
-      turno: turno!,
-      dispositivo: dispositivo!,
-      cajero,
-    };
-    const {
-      venta,
-      cuenta: cobrada,
-      pedidos: suyos,
-    } = cuenta
-      ? await cobrarCuenta({ ...datos, cuentaId: cuenta.id })
-      : await cobrarVentaRapida({ ...datos, lineas: lineasParaVenta(carrito) });
-    terminarVenta({ ventaId: venta.id, folio: venta.folio, cambio: venta.cambio, total: venta.total });
-    setCobrando(null);
-    setComandaPendiente(null);
-    if (impresora.imprimirAlCobrar) {
-      const { columnas } = impresora;
-      const ticket = ticketDeVenta(venta, config!, { columnas });
-      void impresora.imprimirTrabajos(
-        cuenta
-          ? trabajosDeCobro(ticket)
-          : trabajosDeVentaRapida(datosDePedido(cobrada, suyos[0]!), config!, ticket, columnas),
-      );
-    }
-    setVentaAbierta(false);
-  }
+  const cobrar = () => {
+    setPersonalizando(null);
+    void acciones.empezarCobro();
+  };
 
   function tocarProducto(producto: Producto) {
     if (sePersonaliza(producto, grupos!)) return setPersonalizando({ producto });
@@ -295,17 +206,18 @@ export function NuevaVenta() {
     agregar(crearLinea({ producto, categoria, grupos: grupos! }));
   }
 
-  const fallaComanda = Boolean(comandaPendiente && impresora.fallo?.fallidos.includes('comanda'));
-  const aviso: ReactNode = (errorEnvio || fallaComanda) && (
-    <div role="alert" className="flex flex-col gap-1 text-etiqueta">
-      {errorEnvio && <p className="text-faltante">{errorEnvio}</p>}
-      {fallaComanda && comandaPendiente && (
+  const aviso: ReactNode = (errorEnvio || comandaFallida) && (
+    <div role="alert" className="flex flex-col gap-1.5 rounded-boton bg-error/10 p-3 text-etiqueta">
+      {errorEnvio && <p className="font-bold text-error">{errorEnvio}</p>}
+      {comandaFallida && (
         <>
-          <p className="text-faltante">{impresora.error}</p>
-          {impresora.fallo?.ayuda && <p className="text-grafito-suave">{impresora.fallo.ayuda}</p>}
+          <p className="font-bold text-error">{impresora.error}</p>
+          {impresora.fallo?.ayuda && <p className="text-secundario">{impresora.fallo.ayuda}</p>}
           <Boton
+            tamano="chico"
+            className="self-start"
             disabled={impresora.imprimiendo}
-            onClick={() => void impresora.imprimirTrabajos(comandaPendiente)}
+            onClick={() => void impresora.imprimirTrabajos(comandaFallida)}
           >
             Reintentar comanda
           </Boton>
@@ -314,25 +226,22 @@ export function NuevaVenta() {
     </div>
   );
 
-  const panel = (
+  const datosPanel = {
+    cuenta: cuenta ?? null,
+    pedidos: pedidos ?? [],
+    enviadas,
+    zona: config.zonaHoraria,
+    totales,
+    etiquetaDescuento,
+    mostrarIVA: config.ventas.tasaIVA > 0,
+    imprimeSola: impresora.imprimirAlCobrar,
+  };
+
+  const panel = (className: string) => (
     <PanelVenta
-      cuenta={cuenta ?? null}
-      pedidos={pedidos ?? []}
-      enviadas={enviadas}
-      zona={config.zonaHoraria}
-      totales={totales}
-      etiquetaDescuento={etiquetaDescuento}
-      mostrarIVA={config.ventas.tasaIVA > 0}
-      resultado={
-        !cuenta && ultimaVenta ? <ResultadoVenta ultima={ultimaVenta} impresora={impresora} /> : null
-      }
-      acciones={
-        config.ventas.descuentosPermitidos && (
-          <Boton className="flex-1" onClick={() => setDescontando(true)}>
-            Descuento
-          </Boton>
-        )
-      }
+      {...datosPanel}
+      className={className}
+      alDescontar={config.ventas.descuentosPermitidos ? () => setDescontando(true) : undefined}
       puedeEditar={(l) => {
         const p = productoDe(l);
         return Boolean(p && sePersonaliza(p, grupos));
@@ -340,54 +249,84 @@ export function NuevaVenta() {
       alEditar={(linea) => {
         const producto = productoDe(linea);
         if (producto) setPersonalizando({ producto, linea });
+        setVentaAbierta(false);
       }}
-      alEnviar={() => void enviarACocina()}
+      alEnviar={() => void acciones.enviarACocina()}
       enviando={enviando}
       alAnular={setAnulando}
-      alImprimirPedido={(pedido) => cuenta && imprimirComanda(cuenta, pedido, { alEnviar: false })}
+      alImprimirPedido={(pedido) => cuenta && acciones.imprimirComanda(cuenta, pedido, { alEnviar: false })}
       imprimiendo={impresora.imprimiendo}
       aviso={aviso}
       alCancelarCuenta={() => setCancelandoCuenta(true)}
-      alCobrar={() => void empezarCobro()}
+      alCobrar={cobrar}
     />
   );
 
   return (
-    <div className="flex min-h-0 flex-1 portrait:flex-col">
-      <Catalogo
-        categorias={categorias}
-        productos={productos}
-        alTocarProducto={tocarProducto}
-        alMantenerProducto={setDisponibilidad}
-      />
-      <div className="flex w-[380px] shrink-0 flex-col border-l border-linea max-[1100px]:w-[340px] portrait:hidden">
-        {panel}
+    <div className="flex min-h-0 flex-1 flex-col">
+      <EncabezadoPantalla>
+        <h1 className="sr-only">Orden</h1>
+        <BarraCuentas alCambiar={acciones.cerrarCobro} />
+      </EncabezadoPantalla>
+      <div className="flex min-h-0 flex-1">
+        <div className={`min-h-0 min-w-0 flex-1 ${personalizando ? 'hidden' : 'flex'}`}>
+          <Catalogo
+            categorias={categorias}
+            productos={productos}
+            favoritos={favoritos ?? []}
+            enCuenta={enCuenta}
+            alTocarProducto={tocarProducto}
+            alMantenerProducto={setDisponibilidad}
+          />
+        </div>
+        {personalizando && (
+          <div className="flex min-h-0 min-w-0 flex-1 p-3">
+            <HojaPersonalizacion
+              key={personalizando.linea?.id ?? personalizando.producto.id}
+              producto={personalizando.producto}
+              categoria={categorias.find((c) => c.id === personalizando.producto.categoriaId)}
+              grupos={grupos}
+              ingredientes={ingredientes}
+              linea={personalizando.linea}
+              alTerminar={(linea) => {
+                if (personalizando.linea) reemplazar(personalizando.linea.id, linea);
+                else agregar(linea);
+                setPersonalizando(null);
+              }}
+              alCerrar={() => setPersonalizando(null)}
+            />
+          </div>
+        )}
+        {panel('my-3 mr-3 w-[380px] shrink-0 max-[1100px]:w-[340px] portrait:hidden')}
       </div>
-      <div className="flex gap-2 border-t border-linea bg-papel p-2 landscape:hidden">
-        <Boton tamano="grande" className="flex-1" onClick={() => setVentaAbierta(true)}>
+      <div className="flex gap-2 border-t border-borde bg-superficie p-2 landscape:hidden">
+        <Boton tamano="grande" className="flex-1 px-3" onClick={() => setVentaAbierta(true)}>
           Ver venta ({cantidadDeProductos(carrito) + enviadas.reduce((n, l) => n + l.cantidad, 0)})
         </Boton>
         <Boton
-          variante="oscuro"
+          variante="primario"
           tamano="grande"
+          className="px-4"
           disabled={carrito.lineas.length === 0 || enviando}
-          onClick={() => void enviarACocina()}
+          onClick={() => void acciones.enviarACocina()}
         >
           Enviar
         </Boton>
         <Boton
           variante="dinero"
           tamano="grande"
-          className="flex-1"
+          className="flex-1 px-3"
           disabled={sinNada || enviando}
-          onClick={() => void empezarCobro()}
+          onClick={cobrar}
         >
           Cobrar <span className="cifras">{formatearDinero(totales.total)}</span>
         </Boton>
       </div>
       {ventaAbierta && (
         <Hoja titulo="Venta actual" alCerrar={() => setVentaAbierta(false)}>
-          <div className="-m-4 flex h-[70vh] flex-col">{panel}</div>
+          <div className="-m-4 flex h-[70vh] flex-col">
+            {panel('min-h-0 flex-1 rounded-none! shadow-none!')}
+          </div>
         </Hoja>
       )}
       {disponibilidad && (
@@ -395,7 +334,7 @@ export function NuevaVenta() {
           titulo={`¿Marcar ${disponibilidad.nombre} como ${disponibilidad.disponible ? 'no disponible' : 'disponible'}?`}
           textoAccion={disponibilidad.disponible ? 'Marcar no disponible' : 'Marcar disponible'}
           textoCancelar="Volver"
-          variante="oscuro"
+          variante="primario"
           alCancelar={() => setDisponibilidad(null)}
           alConfirmar={async () => {
             const producto = disponibilidad;
@@ -416,8 +355,22 @@ export function NuevaVenta() {
         <CapaCobro
           total={cobrando}
           config={config}
-          alConfirmar={confirmarVenta}
-          alVolver={() => setCobrando(null)}
+          panelCuenta={
+            <PanelVenta {...datosPanel} soloLectura etiqueta="Cuenta por cobrar" className="min-h-0 flex-1" />
+          }
+          alConfirmar={async (pagos) => {
+            await acciones.confirmarVenta(pagos);
+            setVentaAbierta(false);
+          }}
+          alVolver={acciones.cerrarCobro}
+        />
+      )}
+      {ultimaVenta && cobrando === null && (
+        <CobroListo
+          ultima={ultimaVenta}
+          impresora={impresora}
+          alEntrar={acciones.imprimirAlEntrar}
+          alTerminar={acciones.terminarCobroListo}
         />
       )}
       {cancelandoCuenta && cuenta && (
@@ -425,14 +378,20 @@ export function NuevaVenta() {
           cuenta={cuenta}
           tienePedidos={(pedidos?.length ?? 0) > 0}
           ofreceAviso={opcionesComanda(config.ticket).imprimir && enviadas.some(vaACocina)}
-          alCancelar={(motivo, avisar) => void cancelarLaCuenta(motivo, avisar)}
+          alCancelar={(motivo, avisar) => {
+            setCancelandoCuenta(false);
+            void acciones.cancelarLaCuenta(motivo, avisar);
+          }}
           alCerrar={() => setCancelandoCuenta(false)}
         />
       )}
       {anulando && (
         <DialogoAnular
           linea={anulando}
-          alAnular={(cantidad) => void anular(anulando, cantidad)}
+          alAnular={(cantidad) => {
+            setAnulando(null);
+            void acciones.anular(anulando, cantidad);
+          }}
           alCerrar={() => setAnulando(null)}
         />
       )}
@@ -441,21 +400,6 @@ export function NuevaVenta() {
           subtotal={totales.subtotal}
           config={config.ventas}
           alCerrar={() => setDescontando(false)}
-        />
-      )}
-      {personalizando && (
-        <HojaPersonalizacion
-          producto={personalizando.producto}
-          categoria={categorias.find((c) => c.id === personalizando.producto.categoriaId)}
-          grupos={grupos}
-          ingredientes={ingredientes}
-          linea={personalizando.linea}
-          alTerminar={(linea) => {
-            if (personalizando.linea) reemplazar(personalizando.linea.id, linea);
-            else agregar(linea);
-            setPersonalizando(null);
-          }}
-          alCerrar={() => setPersonalizando(null)}
         />
       )}
     </div>

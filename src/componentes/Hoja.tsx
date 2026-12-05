@@ -58,11 +58,11 @@ export function Hoja({
         aria-modal="true"
         aria-labelledby={idTitulo}
         tabIndex={-1}
-        className={`flex max-h-[92vh] w-full ${ancho} flex-col bg-papel shadow-xl focus:outline-none ${
-          centrada ? 'animate-aparecer rounded-hoja' : 'animate-subir rounded-t-hoja'
+        className={`flex max-h-[92vh] w-full ${ancho} flex-col bg-superficie shadow-xl focus:outline-none ${
+          centrada ? 'animate-aparecer rounded-panel' : 'animate-subir rounded-t-panel'
         }`}
       >
-        <header className="flex items-center gap-3 border-b border-linea px-4 py-3">
+        <header className="flex items-center gap-3 border-b border-borde px-4 py-3">
           <h2 id={idTitulo} className="flex-1 text-seccion font-semibold">
             {titulo}
           </h2>
@@ -73,14 +73,14 @@ export function Hoja({
               data-cerrar
               aria-label="Cerrar"
               onClick={alCerrar}
-              className="flex size-12 items-center justify-center rounded-boton text-grafito active:bg-acero"
+              className="flex size-12 items-center justify-center rounded-boton text-tinta active:bg-fondo"
             >
               <X aria-hidden />
             </button>
           )}
         </header>
         <div className="min-h-0 flex-1 overflow-y-auto p-4">{children}</div>
-        {pie && <footer className="border-t border-linea p-4">{pie}</footer>}
+        {pie && <footer className="border-t border-borde p-4">{pie}</footer>}
       </div>
     </div>,
     document.body,

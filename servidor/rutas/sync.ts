@@ -4,10 +4,17 @@ import { bodyLimit } from 'hono/body-limit';
 import { esquemaPeticionPush, TABLAS_SYNC } from '../../src/dominio/esquemas.js';
 import { DIAS_LOCALES, diaLocal, sumarDias } from '../../src/dominio/fechas.js';
 import { evaluarOperacion, TABLAS_BORRABLES, TABLAS_CON_ALCANCE } from '../../src/dominio/reglasServidor.js';
-import type { FilaPull, Operacion, ResultadoOperacion, TablaSync } from '../../src/dominio/tipos.js';
+import type {
+  FilaPull,
+  Operacion,
+  ResultadoOperacion,
+  RespuestaPull,
+  TablaSync,
+} from '../../src/dominio/tipos.js';
 import type { BaseDatos } from '../db/cliente.js';
 import type { categorias } from '../db/esquema.js';
 import { cuentasVenta, operacionesAplicadas, pedidos, TABLAS, turnos, ventas } from '../db/esquema.js';
+import { esValorRepetido, faltaMigracion, MENSAJE_FALTA_MIGRACION } from '../db/errores.js';
 import { aFila, aRegistro } from '../db/registros.js';
 
 /** Todas las tablas sincronizables tienen id, rev y actualizadoEn; para consultas genéricas. */
@@ -15,12 +22,7 @@ type TablaGenerica = typeof categorias;
 const tablaDe = (nombre: TablaSync) => TABLAS[nombre] as unknown as TablaGenerica;
 const siguienteRev = sql`nextval('rev_global')`;
 
-export const FILAS_POR_PAGINA = 500;
-
-function esValorRepetido(error: unknown): boolean {
-  const e = error as { code?: string; cause?: { code?: string } };
-  return (e.cause?.code ?? e.code) === '23505';
-}
+const FILAS_POR_PAGINA = 500;
 
 /** Una venta puede chocar por su folio (otro dispositivo con el mismo prefijo) o por su cuenta (doble cobro). */
 async function motivoDeRepetido(db: BaseDatos, op: Operacion): Promise<string> {
@@ -36,7 +38,7 @@ async function motivoDeRepetido(db: BaseDatos, op: Operacion): Promise<string> {
 }
 
 /** Aplica una operación con una sola sentencia idempotente (sin transacciones interactivas). */
-export async function aplicarOperacion(db: BaseDatos, op: Operacion): Promise<ResultadoOperacion> {
+async function aplicarOperacion(db: BaseDatos, op: Operacion): Promise<ResultadoOperacion> {
   const [previa] = await db
     .select({ id: operacionesAplicadas.id })
     .from(operacionesAplicadas)
@@ -115,59 +117,112 @@ export async function aplicarOperacion(db: BaseDatos, op: Operacion): Promise<Re
   return { id: op.id, resultado: cambio.length > 0 ? 'aplicada' : 'duplicada' };
 }
 
-/** Filas con rev mayor al cursor, de todas las tablas, en orden de rev (máximo una página). */
+/** Filas de una tabla con rev mayor al cursor (y dentro del alcance), hasta `limite + 1`. */
+async function leerTabla(
+  db: BaseDatos,
+  nombre: TablaSync,
+  desde: number,
+  diaMinimo: string,
+  limite: number,
+): Promise<FilaPull[]> {
+  const t = tablaDe(nombre);
+  const condiciones: (SQL | undefined)[] = [gt(t.rev, desde)];
+  if (TABLAS_CON_ALCANCE.includes(nombre)) {
+    const conDia = TABLAS[nombre] as unknown as typeof turnos;
+    condiciones.push(
+      nombre === 'turnos'
+        ? or(gte(turnos.dia, diaMinimo), eq(turnos.estado, 'abierto'))
+        : nombre === 'cuentasVenta'
+          ? or(gte(cuentasVenta.dia, diaMinimo), eq(cuentasVenta.estado, 'abierta'))
+          : nombre === 'pedidos'
+            ? or(
+                gte(pedidos.dia, diaMinimo),
+                inArray(
+                  pedidos.cuentaId,
+                  db
+                    .select({ id: cuentasVenta.id })
+                    .from(cuentasVenta)
+                    .where(eq(cuentasVenta.estado, 'abierta')),
+                ),
+              )
+            : gte(conDia.dia, diaMinimo),
+    );
+  }
+  const filas = await db
+    .select()
+    .from(t)
+    .where(and(...condiciones))
+    .orderBy(asc(t.rev))
+    .limit(limite + 1);
+  return filas.map((f) => {
+    const fila = f as Record<string, unknown>;
+    return {
+      tabla: nombre,
+      rev: Number(fila.rev),
+      borrado: fila.borrado === true,
+      registro: aRegistro(nombre, fila),
+    };
+  });
+}
+
+/** rev de la primera fila pendiente de una tabla que no se pudo leer; null si no tiene (o no existe). */
+async function primerRevPendiente(db: BaseDatos, nombre: TablaSync, desde: number): Promise<number | null> {
+  try {
+    const t = tablaDe(nombre);
+    const [fila] = await db
+      .select({ rev: t.rev })
+      .from(t)
+      .where(gt(t.rev, desde))
+      .orderBy(asc(t.rev))
+      .limit(1);
+    return fila ? Number(fila.rev) : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Filas con rev mayor al cursor, de todas las tablas, en orden de rev (máximo una página).
+ * Si una tabla no se puede leer, las demás bajan igual y la tabla va en `errores`. Sus filas no se
+ * brincan: la página se corta antes de la primera para que el cursor no la pase (bajan en cuanto
+ * se arregle). Una tabla que no existe no tiene filas y no corta nada.
+ */
 export async function leerCambios(
   db: BaseDatos,
   desde: number,
   opciones: { limite?: number; hoy?: string } = {},
-): Promise<{ filas: FilaPull[]; rev: number; hayMas: boolean }> {
+): Promise<RespuestaPull> {
   const limite = opciones.limite ?? FILAS_POR_PAGINA;
   const diaMinimo = sumarDias(opciones.hoy ?? diaLocal(), -DIAS_LOCALES);
   const porTabla = await Promise.all(
     TABLAS_SYNC.map(async (nombre) => {
-      const t = tablaDe(nombre);
-      const condiciones: (SQL | undefined)[] = [gt(t.rev, desde)];
-      if (TABLAS_CON_ALCANCE.includes(nombre)) {
-        const conDia = TABLAS[nombre] as unknown as typeof turnos;
-        condiciones.push(
-          nombre === 'turnos'
-            ? or(gte(turnos.dia, diaMinimo), eq(turnos.estado, 'abierto'))
-            : nombre === 'cuentasVenta'
-              ? or(gte(cuentasVenta.dia, diaMinimo), eq(cuentasVenta.estado, 'abierta'))
-              : nombre === 'pedidos'
-                ? or(
-                    gte(pedidos.dia, diaMinimo),
-                    inArray(
-                      pedidos.cuentaId,
-                      db
-                        .select({ id: cuentasVenta.id })
-                        .from(cuentasVenta)
-                        .where(eq(cuentasVenta.estado, 'abierta')),
-                    ),
-                  )
-                : gte(conDia.dia, diaMinimo),
-        );
-      }
-      const filas = await db
-        .select()
-        .from(t)
-        .where(and(...condiciones))
-        .orderBy(asc(t.rev))
-        .limit(limite + 1);
-      return filas.map((f) => {
-        const fila = f as Record<string, unknown>;
+      try {
+        const filas = await leerTabla(db, nombre, desde, diaMinimo, limite);
+        return { nombre, filas, error: null, primerRev: null };
+      } catch (error) {
+        console.error(`pull: no se pudo leer la tabla ${nombre}`, error);
         return {
-          tabla: nombre,
-          rev: Number(fila.rev),
-          borrado: fila.borrado === true,
-          registro: aRegistro(nombre, fila),
+          nombre,
+          filas: [],
+          error: faltaMigracion(error) ? MENSAJE_FALTA_MIGRACION : 'Error del servidor al leer la tabla.',
+          primerRev: await primerRevPendiente(db, nombre, desde),
         };
-      });
+      }
     }),
   );
-  const todas = porTabla.flat().sort((a, b) => a.rev - b.rev);
+  const corte = Math.min(...porTabla.map((t) => t.primerRev ?? Infinity));
+  const todas = porTabla
+    .flatMap((t) => t.filas)
+    .filter((f) => f.rev < corte)
+    .sort((a, b) => a.rev - b.rev);
   const filas = todas.slice(0, limite);
-  return { filas, rev: filas.at(-1)?.rev ?? desde, hayMas: todas.length > limite };
+  const errores = porTabla.flatMap((t) => (t.error ? [{ tabla: t.nombre, mensaje: t.error }] : []));
+  return {
+    filas,
+    rev: filas.at(-1)?.rev ?? desde,
+    hayMas: todas.length > limite,
+    ...(errores.length > 0 ? { errores } : {}),
+  };
 }
 
 export function rutasSync(db: BaseDatos) {

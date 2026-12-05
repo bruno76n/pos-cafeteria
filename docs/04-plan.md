@@ -184,3 +184,38 @@ Modelo y decisiones en `docs/01-especificacion.md` §5.2b, `docs/02-arquitectura
 - [x] 19.8 Cierre de caja con cuentas abiertas (avisa y permite) y contador en Inicio. → e2e.
 - [x] 19.9 Reimpresión por pedido, cancelar cuenta abierta (aviso a cocina) y `DetalleVenta` enlazado a su cuenta. → e2e.
 - [x] 19.10 Pruebas, docs y bitácora: e2e existentes ajustados, flujo completo, cobrar desde otra tablet, "Para probar a mano". → typecheck, lint, test y e2e completos.
+
+## Fase 20: Errores tras la Fase 19 y limpieza
+
+Dos errores en producción después de las cuentas abiertas y una limpieza de la estructura sin cambiar comportamiento.
+
+- [x] 20.1 "Sin conexión" falso: reproducirlo con una prueba antes de arreglar. Revisar la máquina de estados de `estadoSync` (qué la pone en "sin conexión" y qué la regresa), si un error del servidor (500 en el pull, validación Zod de cuentas/pedidos, tabla inexistente) o un rechazo de la outbox se clasifica como "sin red", si el pull falla por las tablas nuevas o la migración 0006 sin aplicar, y si `/api/salud` queda en la caché del service worker. → Prueba que falla con el comportamiento actual.
+- [x] 20.2 Arreglo de raíz: estados separados "Sin conexión" (no hay red), "Error de sincronización" (el servidor respondió con error; detalle para el Administrador y Reintentar) y "En línea"; cualquier push, pull o `/api/salud` exitoso regresa a "En línea"; una tabla que falla en el pull no frena el push ni las demás tablas. Pruebas: 500 en el pull, tabla desconocida, recuperación tras un error, push exitoso con pull fallido. "Para probar a mano": `npm run db:migrar` contra Neon. → Pruebas nuevas pasan.
+- [x] 20.3 El ticket no se imprime al cobrar una cuenta: encontrar por qué (trabajosDeCobro, si el handler recibe la venta recién creada o una cuenta sin venta, si se pierde el gesto del usuario que exige Web Bluetooth, si `imprimirAlCobrar` se lee de la configuración correcta). → Causa anotada y prueba que la reproduce.
+- [x] 20.4 Pantalla "Cobro listo" a pantalla completa en lugar del resultado actual: encabezado negro (Cobro listo, folio, cuenta y nombre), izquierda "Cambio" en 132 px con Total, Recibido y método; derecha (440 px) estado de impresión, "Imprimir ticket" negro de 84 px, "Compartir" y "Reimprimir comandas" de 68 px y "Nueva venta" con borde negro de 76 px; ningún botón bajo 64 px; se elimina el menú pequeño actual; con `imprimirAlCobrar` imprime solo al entrar y el botón reimprime. → e2e y pruebas pasan.
+- [x] 20.5 Panel de la cuenta según el diseño: barra superior de cuentas abiertas (botones de 56 px "7 · Luis" y total, la activa en negro, "+ Nueva cuenta" con borde punteado); encabezado "Cuenta 7 · Luis" con hora y quién la abrió; "Comanda N · en cocina HH:MM" con "Reimprimir"; "Por enviar" con borde negro; abajo "Total de la cuenta", "Enviar a cocina (N)" negro de 64 px y "Cobrar $X" verde de 76 px. `docs/03-interfaz.md` con las dos pantallas. → e2e pasan.
+- [x] 20.6 e2e: cobrar una cuenta manda el ticket a la impresora (simulada) al tocar "Imprimir ticket" y también solo si está activado; ningún botón de "Cobro listo" baja de 64 px. → `npm run test:e2e`.
+- [x] 20.7 Auditoría de estructura (archivos grandes, duplicados, código de pruebas en producción, `estado/`, código muerto, exports y dependencias sin uso, LEEME.md); la lista de problemas va a la bitácora antes de mover nada. → Lista en la bitácora.
+- [x] 20.8 Reorganización en commits pequeños, uno por grupo, con typecheck, lint, test y e2e en verde después de cada uno; sin cambiar comportamiento ni debilitar pruebas; árbol de carpetas actualizado en `docs/02-arquitectura.md`. → Todo en verde.
+- [x] 20.9 Cierre: resumen de 10 líneas en la bitácora (causas de los dos errores, qué se reorganizó, qué probar a mano en la tablet). → Escrito.
+
+## Fase 21: Rediseño completo, dirección B (agentes en paralelo)
+
+Interfaz nueva con la dirección B de `docs/diseno/direccion-b.html` (solo la B) y el contenido de las 14 pantallas de `docs/diseno/pantallas-referencia.html` (su aspecto no se usa). Cambia la interfaz, no la lógica: sin tocar negocio, sync, esquemas ni API (salvo el color del grupo del menú), sin dependencias nuevas, sin push ni deploy.
+
+- [x] 21.0a Análisis en `docs/diseno/analisis-b.md` (< 80 líneas): tokens exactos de B, reglas de composición, inventario de componentes y cómo se aplica B fuera de Orden. → Archivo escrito.
+- [x] 21.0b Tokens de B en `src/estilos/global.css` (fondo, superficies, bordes, textos, verde pantano, ámbar), paleta por grupo (fondo/texto) que el grupo del menú guarda y sus productos heredan (también en Favoritos), Plus Jakarta Sans autoalojada 400–800 con cifras tabulares, radios 12/16/18. → typecheck, lint, test y e2e.
+- [x] 21.0c Componentes compartidos en `src/componentes/` con pruebas (Shell, PestanaCuenta, BloqueColor, Panel, Boton, Switch, Tabla, Fila, Interruptor, Insignia, TecladoNumerico, Campo, VistaTicket, CuentaPanel), solo props y sin `src/datos/`; página `/componentes` solo en desarrollo. → Pruebas pasan.
+- [x] 21.0d Shell aplicado a toda la app (riel de 84 px y barra de 64 px), todas las rutas funcionando con su aspecto viejo. Commit "fase 21.0: base visual B". → typecheck, lint, test y e2e.
+- [x] 21.0e Reparto en `docs/diseno/reparto.md`: una fila por agente con pantallas, carpetas permitidas, archivos prohibidos y criterios de aceptación; ningún archivo en dos agentes. → Archivo escrito.
+- [x] 21.1 Ocho subagentes en paralelo, cada uno en su worktree y rama `rediseno/<área>` desde el commit de 21.0. → Ocho reportes recibidos.
+- [x] 21.2.1 Integrar 1 (Orden y Opciones de producto). → Todo en verde.
+- [x] 21.2.2 Integrar 2 (Cobro y Cambio y ticket). → Todo en verde.
+- [x] 21.2.3 Integrar 3 (Cuentas abiertas). → Todo en verde.
+- [x] 21.2.4 Integrar 4 (Ventas, detalle y devoluciones). → Todo en verde.
+- [x] 21.2.5 Integrar 5 (Caja, movimientos, cierre y cortes). → Todo en verde.
+- [x] 21.2.6 Integrar 6 (Menú). → Todo en verde.
+- [x] 21.2.7 Integrar 7 (Resumen y Reportes). → Todo en verde.
+- [x] 21.2.8 Integrar 8 (Usuarios, Ajustes, PIN y acceso). → Todo en verde.
+- [x] 21.2.9 Candidatos a compartidos subidos a `src/componentes/` sin duplicados, código y estilos viejos sin uso borrados, e2e al diseño nuevo y presupuesto de 6 toques (Crepa dulce → Grande → 2 ingredientes → Agregar → Cobrar → Exacto). → Todo en verde.
+- [x] 21.3 Revisión final: capturas de las 14 pantallas en `docs/diseno/capturas/final/`, inconsistencias corregidas, verde pantano solo en dinero, color de grupo en cada producto, `docs/03-interfaz.md` con el sistema final y bitácora (una línea por integración y resumen de 10 líneas). → Todo en verde.

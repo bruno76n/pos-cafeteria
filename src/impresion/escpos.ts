@@ -5,7 +5,7 @@ import { renglonesDe, type TicketDocumento } from './ticket';
 // Renderizador ESC/POS: bytes para impresoras térmicas (Bluetooth directo o RawBT).
 
 /** Ancho del logo en puntos (múltiplo de 8): ~60 % del área imprimible (384 en 58 mm, 576 en 80 mm). */
-export const anchoLogo = (columnas: 32 | 48) => (columnas === 48 ? 320 : 224);
+const anchoLogo = (columnas: 32 | 48) => (columnas === 48 ? 320 : 224);
 
 /**
  * DC2 # n (densidad de las impresoras térmicas genéricas): bits 0–4 densidad (50 % + 5 % × n),
@@ -17,7 +17,7 @@ const DENSIDAD: Record<Densidad, number[]> = {
   alta: [0x12, 0x23, (2 << 5) | 15],
 };
 
-export type OpcionesEscPos = Partial<Pick<ConfigImpresora, 'densidad' | 'avance' | 'cortar' | 'copias'>> & {
+type OpcionesEscPos = Partial<Pick<ConfigImpresora, 'densidad' | 'avance' | 'cortar' | 'copias'>> & {
   logo?: ImageInput & { width: number; height: number };
 };
 
@@ -66,7 +66,7 @@ export function ticketAEscPos(doc: TicketDocumento, opciones: OpcionesEscPos = {
 }
 
 /** Carga el logo (data URL) en un canvas en blanco y negro con medidas múltiplo de 8. Solo navegador. */
-export async function prepararLogo(dataUrl: string, anchoMaximo: number): Promise<HTMLCanvasElement> {
+async function prepararLogo(dataUrl: string, anchoMaximo: number): Promise<HTMLCanvasElement> {
   const img = new Image();
   img.src = dataUrl;
   await img.decode();

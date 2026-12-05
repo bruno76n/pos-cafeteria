@@ -1,18 +1,18 @@
-import { beforeEach, describe, expect, test } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import {
   categoriaPrueba,
   categoriasPrueba,
   cuentaPrueba,
   pedidoPrueba,
   ventaPrueba,
-} from '@/dominio/datosPrueba';
+} from '@/pruebas/datosPrueba';
 import { diaLocal, sumarDias } from '@/dominio/fechas';
 import type { FilaPull, Operacion, RespuestaPull, RespuestaPush } from '@/dominio/tipos';
-import { ErrorApi, type ClienteApi } from './api';
+import { api, ErrorApi, type ClienteApi } from './api';
 import { bd, guardarMeta, leerMeta } from './bd';
 import { crear } from './escrituras';
 import { describirError, reintentarErrorSync } from './erroresSync';
-import { useEstadoSync } from './estadoSync';
+import { conexionDe, detalleError, useEstadoSync } from './estadoSync';
 import { ESPERAS_MS, MotorSync } from './sync';
 
 /** Servidor simulado: registra lo recibido y responde según el escenario. */
@@ -25,6 +25,9 @@ class ServidorSimulado implements ClienteApi {
   });
   paginas: RespuestaPull[] = [];
   pullsPedidos: number[] = [];
+  /** Falla solo del pull (el push responde bien). */
+  fallaPull: ErrorApi | null = null;
+  saludes = 0;
 
   async push(_token: string, operaciones: Operacion[]): Promise<RespuestaPush> {
     if (this.falla) throw this.falla;
@@ -34,10 +37,19 @@ class ServidorSimulado implements ClienteApi {
 
   async pull(_token: string, desde: number): Promise<RespuestaPull> {
     if (this.falla) throw this.falla;
+    if (this.fallaPull) throw this.fallaPull;
     this.pullsPedidos.push(desde);
     return this.paginas.shift() ?? { filas: [], rev: desde, hayMas: false };
   }
+
+  async salud(): Promise<{ ok: boolean }> {
+    this.saludes += 1;
+    if (this.falla?.tipo === 'red') throw this.falla;
+    return { ok: true };
+  }
 }
+
+const conexion = () => conexionDe(useEstadoSync.getState());
 
 let servidor: ServidorSimulado;
 let reloj: number;
@@ -49,6 +61,7 @@ beforeEach(async () => {
   servidor = new ServidorSimulado();
   reloj = 1_000_000;
   motor = new MotorSync(servidor, () => reloj);
+  useEstadoSync.setState({ sinRed: false, errores: { push: null, pull: null }, ultimoError: null });
 });
 
 async function crearCategorias(n: number) {
@@ -66,7 +79,7 @@ describe('push', () => {
     expect(servidor.lotes[0]!.map((o) => o.registroId)).toEqual(['c0', 'c1', 'c2']);
     expect(servidor.lotes[0]![0]).not.toHaveProperty('intentos');
     expect(await bd.outbox.count()).toBe(0);
-    expect(useEstadoSync.getState().enLinea).toBe(true);
+    expect(conexion()).toBe('en-linea');
   });
 
   test('lotes de hasta 100', async () => {
@@ -86,7 +99,7 @@ describe('push', () => {
       ultimoError: 'Sin conexión con el servidor.',
     });
     expect(motor.esperaMs).toBe(ESPERAS_MS[0]);
-    expect(useEstadoSync.getState().enLinea).toBe(false);
+    expect(conexion()).toBe('sin-conexion');
 
     // antes de la espera no reintenta
     expect(await motor.push()).toBe('en-espera');
@@ -105,11 +118,29 @@ describe('push', () => {
     expect(motor.esperaMs).toBe(0);
   });
 
-  test('5xx se trata como error de red', async () => {
+  test('5xx: error del servidor (no "sin conexión"); se reintenta con espera', async () => {
     await crearCategorias(1);
-    servidor.falla = new ErrorApi('red', 'Error del servidor.', 500);
-    expect(await motor.push()).toBe('error-red');
+    servidor.falla = new ErrorApi('servidor', 'Error del servidor.', 500);
+    expect(await motor.push()).toBe('error-servidor');
     expect(await bd.outbox.count()).toBe(1);
+    expect(motor.esperaMs).toBe(ESPERAS_MS[0]);
+    expect(conexion()).toBe('error');
+    expect(detalleError(useEstadoSync.getState())).toBe('Al subir: Error del servidor. (500)');
+  });
+
+  test('un 5xx en un lote se manda una por una: lo anterior a la operación que revienta sube', async () => {
+    await crearCategorias(3);
+    const [, mala] = await bd.outbox.orderBy('orden').toArray();
+    const push = servidor.push.bind(servidor);
+    servidor.push = async (token, operaciones) => {
+      if (operaciones.some((o) => o.id === mala!.id))
+        throw new ErrorApi('servidor', 'Error del servidor.', 500);
+      return push(token, operaciones);
+    };
+    expect(await motor.push()).toBe('error-servidor');
+    expect(servidor.lotes.map((l) => l.map((o) => o.registroId))).toEqual([['c0']]);
+    expect((await bd.outbox.orderBy('orden').toArray()).map((o) => o.registroId)).toEqual(['c1', 'c2']);
+    expect(conexion()).toBe('error');
   });
 
   test('401: marca la sesión como expirada sin borrar la outbox', async () => {
@@ -160,7 +191,7 @@ describe('push', () => {
       primera = false;
       return r;
     };
-    expect(await motor.push()).toBe('error-red');
+    expect(await motor.push()).toBe('error-servidor');
     expect((await bd.outbox.toArray()).map((o) => o.registroId)).toEqual(['c1']);
   });
 
@@ -395,5 +426,138 @@ describe('errores de sincronización', () => {
     expect(describirError({ tabla: 'ventas', registroId: 'v', datos: { folio: 'A-000123' } })).toBe(
       'La venta A-000123',
     );
+  });
+});
+
+/**
+ * Fase 20: el "Sin conexión" falso. Usa el cliente HTTP real (`api`) con `fetch` simulado para que
+ * la clasificación de errores sea la de producción.
+ */
+describe('estado de la conexión', () => {
+  let respuestaPull: () => Response;
+  let pushes: number;
+  let sinRed: boolean;
+
+  beforeEach(() => {
+    pushes = 0;
+    sinRed = false;
+    respuestaPull = () => Response.json({ filas: [], rev: 0, hayMas: false });
+    vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
+      if (sinRed) throw new TypeError('Failed to fetch');
+      if (url.includes('/sync/push')) {
+        pushes += 1;
+        const { operaciones } = JSON.parse(String(init?.body)) as { operaciones: Operacion[] };
+        return Response.json({ resultados: operaciones.map((o) => ({ id: o.id, resultado: 'aplicada' })) });
+      }
+      if (url.includes('/sync/pull')) return respuestaPull();
+      if (url.includes('/salud')) return Response.json({ ok: true });
+      throw new TypeError('Failed to fetch');
+    });
+    motor = new MotorSync(api, () => reloj);
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  const error500 = () => Response.json({ error: 'Error del servidor.' }, { status: 500 });
+
+  test('push exitoso con pull fallido: la venta sube y dice "Error de sincronización", no "Sin conexión"', async () => {
+    await crearCategorias(1);
+    respuestaPull = error500;
+    expect(await motor.sincronizar()).toBe('error-servidor');
+    expect(await bd.outbox.count()).toBe(0);
+    expect(conexion()).toBe('error');
+    expect(detalleError(useEstadoSync.getState())).toBe('Al bajar: Error del servidor. (500)');
+  });
+
+  test('un pull fallido no retrasa la subida de la siguiente venta', async () => {
+    respuestaPull = error500;
+    await motor.sincronizar();
+    await crearCategorias(1);
+    reloj += 1_000;
+    await motor.sincronizar();
+    expect(pushes).toBe(1);
+    expect(await bd.outbox.count()).toBe(0);
+    // El pull sí espera antes de reintentar.
+    expect(motor.esperaPullMs).toBe(ESPERAS_MS[0]);
+    expect(motor.esperaMs).toBe(0);
+  });
+
+  test('500 en el pull con la outbox vacía: el servidor contesta, así que no es "Sin conexión"', async () => {
+    useEstadoSync.setState({ sinRed: true });
+    respuestaPull = error500;
+    for (let i = 0; i < 5; i++) {
+      reloj += 60_000;
+      await motor.sincronizar();
+    }
+    expect(conexion()).toBe('error');
+  });
+
+  test('recuperación tras un error del servidor: el siguiente pull exitoso regresa a "En línea"', async () => {
+    respuestaPull = error500;
+    await motor.sincronizar();
+    expect(conexion()).toBe('error');
+    respuestaPull = () => Response.json({ filas: [], rev: 0, hayMas: false });
+    // Antes de la espera no lo vuelve a pedir; después sí.
+    await motor.sincronizar();
+    expect(conexion()).toBe('error');
+    reloj += ESPERAS_MS[0]!;
+    expect(await motor.sincronizar()).toBe('ok');
+    expect(conexion()).toBe('en-linea');
+  });
+
+  test('recuperación tras quedarse sin red: /api/salud responde y se sube lo pendiente', async () => {
+    sinRed = true;
+    await crearCategorias(1);
+    expect(await motor.sincronizar()).toBe('error-red');
+    expect(conexion()).toBe('sin-conexion');
+    // Sigue sin red: solo pregunta a /api/salud (no reintenta el push).
+    expect(await motor.sincronizar()).toBe('error-red');
+    sinRed = false;
+    expect(await motor.sincronizar()).toBe('ok');
+    expect(conexion()).toBe('en-linea');
+    expect(await bd.outbox.count()).toBe(0);
+  });
+
+  test('un push exitoso no esconde un pull que sigue fallando', async () => {
+    respuestaPull = error500;
+    await motor.sincronizar();
+    await crearCategorias(1);
+    await motor.push();
+    expect(await bd.outbox.count()).toBe(0);
+    expect(conexion()).toBe('error');
+  });
+
+  test('una tabla desconocida en el pull no es un error', async () => {
+    respuestaPull = () =>
+      Response.json({
+        filas: [{ tabla: 'mesas', rev: 4, borrado: false, registro: { id: 'm1' } }],
+        rev: 4,
+        hayMas: false,
+      });
+    expect(await motor.sincronizar()).toBe('ok');
+    expect(conexion()).toBe('en-linea');
+    expect(await leerMeta('cursorPull')).toBe(4);
+  });
+
+  test('una tabla que el servidor no pudo leer: lo demás baja y se avisa sin "Sin conexión"', async () => {
+    const cafes = categoriaPrueba('cafes');
+    respuestaPull = () =>
+      Response.json({
+        filas: [{ tabla: 'categorias', rev: 5, borrado: false, registro: cafes }],
+        rev: 5,
+        hayMas: false,
+        errores: [
+          { tabla: 'pedidos', mensaje: 'Falta aplicar las migraciones en el servidor (npm run db:migrar).' },
+        ],
+      });
+    await crearCategorias(1);
+    expect(await motor.sincronizar()).toBe('error-servidor');
+    expect(await bd.outbox.count()).toBe(0);
+    expect(await bd.categorias.get(cafes.id)).toBeDefined();
+    expect(await leerMeta('cursorPull')).toBe(5);
+    expect(await leerMeta('primerPullCompleto')).toBe(true);
+    expect(conexion()).toBe('error');
+    expect(detalleError(useEstadoSync.getState())).toContain('pedidos');
+    // No espera: las demás tablas siguen bajando cada vez.
+    expect(motor.esperaPullMs).toBe(0);
   });
 });

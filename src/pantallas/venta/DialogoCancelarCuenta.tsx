@@ -43,27 +43,34 @@ export function DialogoCancelarCuenta({
             Cancelar cuenta
           </Boton>
           {ofreceAviso && (
-            <Boton tamano="grande" variante="oscuro" onClick={() => cancelar(true)}>
+            <Boton tamano="grande" variante="primario" onClick={() => cancelar(true)}>
               Cancelar y avisar a cocina
             </Boton>
           )}
         </div>
       }
     >
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-4">
         {ofreceAviso && (
-          <p className="rounded-boton bg-ambar-fondo p-3 text-ambar">
+          <p className="rounded-boton bg-aviso-fondo px-3.5 py-3 font-semibold text-aviso">
             Esta cuenta ya se mandó a cocina. Avisa en barra que no la preparen.
           </p>
         )}
         {tienePedidos ? (
-          <Campo
-            etiqueta="Motivo"
-            value={motivo}
-            maxLength={120}
-            error={error}
-            onChange={(e) => setMotivo(e.target.value)}
-          />
+          <>
+            <p className="text-secundario">No se cobra y no genera venta. Queda registrada con su motivo.</p>
+            <Campo
+              etiqueta="Motivo"
+              value={motivo}
+              maxLength={120}
+              error={error}
+              placeholder="Se fue el cliente, pedido duplicado…"
+              onChange={(e) => {
+                setMotivo(e.target.value);
+                setError(null);
+              }}
+            />
+          </>
         ) : (
           <p>La cuenta no tiene pedidos; se descarta.</p>
         )}

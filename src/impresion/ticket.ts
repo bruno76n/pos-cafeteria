@@ -32,7 +32,7 @@ export interface TicketDocumento {
   lineas: LineaTicket[];
 }
 
-export type AnchoPapel = 58 | 80;
+type AnchoPapel = 58 | 80;
 export const columnasDeAncho = (ancho: AnchoPapel): 32 | 48 => (ancho === 80 ? 48 : 32);
 
 export const texto = (
@@ -71,7 +71,7 @@ export interface OpcionesTicket {
   reimpresion?: boolean;
 }
 
-export interface OpcionesTicketVenta extends OpcionesTicket {
+interface OpcionesTicketVenta extends OpcionesTicket {
   /** Contenido del QR (enlace al ticket digital), si se usa. */
   qr?: string;
 }
@@ -238,7 +238,7 @@ function alinear(t: string, ancho: number, alineacion: Alineacion = 'izquierda')
   return alineacion === 'derecha' ? ' '.repeat(libre) + t : ' '.repeat(Math.floor(libre / 2)) + t;
 }
 
-export interface RenglonTicket {
+interface RenglonTicket {
   texto: string;
   negrita?: boolean;
   doble?: boolean;
@@ -287,4 +287,21 @@ export function ticketATexto(doc: TicketDocumento): string {
     .map((r) => r.texto.trimEnd())
     .join('\n')
     .trimEnd();
+}
+
+/** Enlace público al ticket digital (lo sirve GET /api/tickets/:id). */
+const urlTicketPublico = (ventaId: string, origen: string) => `${origen}/t/${ventaId}`;
+
+/**
+ * Ticket de una venta con el QR al ticket digital si la configuración lo pide. El origen del
+ * enlace es el de la app (se lee al llamar, así el módulo sigue sin depender del navegador).
+ */
+export function ticketDeVenta(
+  venta: Venta,
+  config: ConfigGeneral,
+  opciones: OpcionesTicket & { origen?: string } = {},
+): TicketDocumento {
+  const { origen = globalThis.location?.origin ?? '', ...resto } = opciones;
+  const qr = config.ticket.mostrarQR ? urlTicketPublico(venta.id, origen) : undefined;
+  return construirTicketVenta(venta, config, { ...resto, qr });
 }

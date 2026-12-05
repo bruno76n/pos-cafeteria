@@ -8,6 +8,12 @@ import {
   prepararDispositivo,
 } from './ayudas';
 
+const lineaPorEnviar = (page: Page, nombre: string) =>
+  panelVenta(page)
+    .getByRole('region', { name: 'Por enviar' })
+    .getByRole('button')
+    .filter({ hasText: nombre });
+
 /** Caso A: 2 Latte mediano con almendra + 1 Brownie. */
 async function armarCasoA(page: Page) {
   await page.getByRole('tab', { name: 'Cafés' }).click();
@@ -16,7 +22,7 @@ async function armarCasoA(page: Page) {
   await hoja.getByRole('button', { name: /Mediano 16 oz/ }).click();
   await hoja.getByRole('button', { name: /Almendra/ }).click();
   await hoja.getByRole('button', { name: 'Más' }).click();
-  await expect(hoja.getByRole('button', { name: /^Agregar/ })).toHaveText('Agregar $170.00');
+  await expect(hoja.getByRole('button', { name: /^Agregar/ })).toHaveText('Agregar a la cuenta $170.00');
   await hoja.getByRole('button', { name: /^Agregar/ }).click();
   await page.getByRole('tab', { name: 'Postres' }).click();
   await page.getByRole('button', { name: /^Brownie/ }).click();
@@ -49,6 +55,8 @@ test('abrir caja, armar venta con modificadores y descuento, recargar y el carri
   await armarCasoA(page);
   const panel = panelVenta(page);
   await panel.getByPlaceholder('Nombre del cliente').fill('Luis');
+  // Tocar una línea por enviar muestra sus acciones (cantidad, editar, nota, quitar).
+  await lineaPorEnviar(page, 'Brownie').click();
   await panel.getByRole('button', { name: 'Nota de Brownie' }).click();
   await page.getByRole('dialog', { name: 'Nota para Brownie' }).getByLabel('Nota').fill('calientito');
   await page.getByRole('button', { name: 'Guardar nota' }).click();
@@ -74,6 +82,7 @@ test('abrir caja, armar venta con modificadores y descuento, recargar y el carri
   await expect(panel.getByRole('button', { name: /Cobrar/ })).toHaveText('Cobrar$193.50');
 
   // editar la línea reabre la hoja con lo elegido
+  await lineaPorEnviar(page, 'Latte').click();
   await panel.getByRole('button', { name: 'Editar Latte Mediano 16 oz' }).click();
   const hoja = page.getByRole('dialog', { name: 'Latte' });
   await expect(hoja.getByRole('button', { name: /Almendra/ })).toHaveAttribute('aria-pressed', 'true');
@@ -99,6 +108,7 @@ test('buscar sin acentos en todas las categorías', async ({ page }) => {
   await prepararDispositivo(page, 'G');
   await entrarCon(page, PIN.cajero);
   await irAVentaConCajaAbierta(page);
+  await page.getByRole('button', { name: 'Buscar producto' }).click();
   await page.getByLabel('Buscar producto').fill('frappe');
   const productos = page.getByRole('region', { name: 'Productos' });
   await expect(productos.getByRole('button', { name: /Frappé de café/ })).toBeVisible();

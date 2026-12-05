@@ -1,3 +1,5 @@
+// Grupos de modificadores ("Opciones adicionales" del producto: leche, extras…): elegir opciones,
+// validarlas y resumirlas. Tamaños e ingredientes, y la línea completa, viven en personalizacion.ts.
 import { formatearDineroCorto } from './dinero.js';
 import type { GrupoModificadores, LineaVenta, Producto } from './tipos.js';
 
@@ -16,12 +18,12 @@ export function gruposDelProducto(producto: Producto, grupos: GrupoModificadores
 }
 
 /** Mínimo de opciones que exige un grupo. */
-export function minimoDelGrupo(grupo: GrupoModificadores): number {
+function minimoDelGrupo(grupo: GrupoModificadores): number {
   return grupo.obligatorio ? Math.max(grupo.min, 1) : grupo.min;
 }
 
 /** Máximo de opciones de un grupo (uno si es de una sola opción). */
-export function maximoDelGrupo(grupo: GrupoModificadores): number {
+function maximoDelGrupo(grupo: GrupoModificadores): number {
   return grupo.tipo === 'unico' ? 1 : grupo.max;
 }
 
@@ -66,7 +68,7 @@ export function puedeAgregarOpcion(grupo: GrupoModificadores, seleccion: Selecci
   return grupo.tipo === 'unico' || (seleccion[grupo.id] ?? []).length < maximoDelGrupo(grupo);
 }
 
-export interface ErrorModificador {
+interface ErrorModificador {
   grupoId: string;
   mensaje: string;
 }

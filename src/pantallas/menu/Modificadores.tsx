@@ -1,22 +1,33 @@
-import { ChevronDown, ChevronUp, Pencil, Plus, Trash, X } from 'lucide-react';
+import { Plus, Trash, X } from 'lucide-react';
 import { useState } from 'react';
 import { Boton } from '@/componentes/Boton';
 import { Campo, clasesEntrada } from '@/componentes/Campo';
 import { CampoDinero } from '@/componentes/CampoDinero';
 import { Confirmar } from '@/componentes/Confirmar';
+import { Fila } from '@/componentes/Fila';
 import { Hoja } from '@/componentes/Hoja';
 import { Interruptor } from '@/componentes/Interruptor';
+import { Panel } from '@/componentes/Panel';
 import { Pantalla } from '@/componentes/Pantalla';
 import { RequierePermiso } from '@/componentes/RequierePermiso';
-import { Segmentos } from '@/componentes/Segmentos';
+import { Switch } from '@/componentes/Switch';
 import { useGruposModificadores, useProductos } from '@/datos/consultas';
 import { borrar, guardar, guardarVarios } from '@/datos/escrituras';
 import { esquemaGrupoModificadores } from '@/dominio/esquemas';
 import { indicacionGrupo, resumenOpciones } from '@/dominio/modificadores';
 import { mover, siguienteOrden } from '@/dominio/orden';
 import type { GrupoModificadores, OpcionModificador } from '@/dominio/tipos';
+import { BotonesOrden } from './componentes/BotonesOrden';
+import { BotonIcono } from './componentes/BotonIcono';
+import { CUBRE_RENGLON, ListaTabla, type ColumnaLista } from './componentes/ListaTabla';
+import { Vacio } from '@/componentes/Vacio';
+import { EN_FILA } from './estilos';
+import { contar } from '@/dominio/textos';
+import { leerEntero } from './numeros';
 
 type Grupo = Omit<GrupoModificadores, 'actualizadoEn'>;
+
+const NUEVO = 'Nuevo grupo de opciones';
 
 const opcionNueva = (): OpcionModificador => ({
   id: crypto.randomUUID(),
@@ -48,8 +59,11 @@ function normalizar(g: Grupo): Grupo {
 function FormularioGrupo({ inicial, alCerrar }: { inicial: Grupo; alCerrar: () => void }) {
   const [grupo, setGrupo] = useState<Grupo>(inicial);
   const [error, setError] = useState<string | null>(null);
-  const cambiar = (cambios: Partial<Grupo>) => setGrupo((g) => ({ ...g, ...cambios }));
-  const cambiarOpcion = (id: string, cambios: Partial<OpcionModificador>) =>
+  const cambiar = (cambios: Partial<Grupo>) => {
+    setGrupo((g) => ({ ...g, ...cambios }));
+    setError(null);
+  };
+  const cambiarOpcion = (id: string, cambios: Partial<OpcionModificador>) => {
     setGrupo((g) => ({
       ...g,
       opciones: g.opciones.map((o) =>
@@ -60,31 +74,100 @@ function FormularioGrupo({ inicial, alCerrar }: { inicial: Grupo; alCerrar: () =
             : o,
       ),
     }));
+    setError(null);
+  };
 
   async function guardarGrupo() {
     const listo = normalizar(grupo);
+    if (!listo.nombre.trim()) return setError('Escribe el nombre del grupo.');
     if (listo.opciones.length === 0) return setError('Agrega al menos una opción.');
     if (listo.tipo === 'multiple' && listo.max > listo.opciones.length) {
       return setError(`El máximo no puede pasar de ${listo.opciones.length} (las opciones del grupo).`);
     }
     const r = esquemaGrupoModificadores.safeParse({ ...listo, actualizadoEn: new Date().toISOString() });
     if (!r.success) return setError(r.error.issues[0]?.message ?? 'Revisa los datos del grupo.');
-    await guardar('gruposModificadores', listo);
+    await guardar('gruposModificadores', { ...listo, nombre: listo.nombre.trim() });
     alCerrar();
   }
 
+  const columnas: ColumnaLista<OpcionModificador>[] = [
+    {
+      titulo: 'Opción',
+      ancho: 'minmax(0,1fr)',
+      celda: (o, i) => (
+        <input
+          aria-label={`Nombre de la opción ${i + 1}`}
+          className={clasesEntrada}
+          value={o.nombre}
+          maxLength={30}
+          placeholder="Entera, Avena…"
+          onChange={(e) => cambiarOpcion(o.id, { nombre: e.target.value })}
+        />
+      ),
+    },
+    {
+      titulo: 'Precio extra',
+      ancho: '120px',
+      celda: (o, i) => (
+        <CampoDinero
+          etiqueta={`Precio extra de la opción ${i + 1}`}
+          className={EN_FILA}
+          valor={o.precioExtra}
+          alCambiar={(precioExtra) => cambiarOpcion(o.id, { precioExtra: precioExtra ?? 0 })}
+        />
+      ),
+    },
+    {
+      titulo: 'Por defecto',
+      ancho: '88px',
+      alinear: 'centro',
+      celda: (o, i) => (
+        <Interruptor
+          soloInterruptor
+          etiqueta={`Opción ${i + 1} por defecto`}
+          activo={o.porDefecto}
+          alCambiar={(porDefecto) => cambiarOpcion(o.id, { porDefecto })}
+        />
+      ),
+    },
+    {
+      titulo: 'Disponible',
+      ancho: '80px',
+      alinear: 'centro',
+      celda: (o, i) => (
+        <Interruptor
+          soloInterruptor
+          etiqueta={`Opción ${i + 1} disponible`}
+          activo={o.disponible}
+          alCambiar={(disponible) => cambiarOpcion(o.id, { disponible })}
+        />
+      ),
+    },
+    {
+      ancho: '44px',
+      celda: (o, i) => (
+        <BotonIcono
+          etiqueta={`Quitar la opción ${i + 1}`}
+          onClick={() => cambiar({ opciones: grupo.opciones.filter((x) => x.id !== o.id) })}
+        >
+          <X aria-hidden size={22} strokeWidth={2} />
+        </BotonIcono>
+      ),
+    },
+  ];
+
   return (
     <Hoja
-      titulo={inicial.nombre ? `Editar ${inicial.nombre}` : 'Nuevo grupo'}
+      titulo={inicial.nombre ? `Editar ${inicial.nombre}` : NUEVO}
       alCerrar={alCerrar}
       pie={
         <div className="flex items-center justify-end gap-4">
           {error && (
-            <p className="text-faltante" role="alert">
+            <p className="flex-1 font-bold text-error" role="alert">
               {error}
             </p>
           )}
-          <Boton variante="oscuro" tamano="grande" onClick={guardarGrupo}>
+          <Boton variante="primario" tamano="grande" className="min-w-40" onClick={guardarGrupo}>
             Guardar
           </Boton>
         </div>
@@ -98,114 +181,70 @@ function FormularioGrupo({ inicial, alCerrar }: { inicial: Grupo; alCerrar: () =
           maxLength={30}
           onChange={(e) => cambiar({ nombre: e.target.value })}
         />
-        <div className="flex flex-wrap items-end gap-6">
-          <Segmentos
-            etiqueta="Tipo"
-            valor={grupo.tipo}
-            alCambiar={(tipo) => cambiar({ tipo, max: tipo === 'unico' ? 1 : Math.max(grupo.max, 2) })}
-            opciones={[
-              { valor: 'unico', texto: 'Una opción' },
-              { valor: 'multiple', texto: 'Varias opciones' },
-            ]}
-          />
-          <div className="w-48">
+        <div className="rounded-panel px-5 shadow-anillo">
+          <Fila etiqueta="Tipo" descripcion="Se elige una sola opción o varias.">
+            <Switch
+              etiqueta="Tipo"
+              valor={grupo.tipo}
+              alCambiar={(tipo) => cambiar({ tipo, max: tipo === 'unico' ? 1 : Math.max(grupo.max, 2) })}
+              opciones={[
+                { valor: 'unico', texto: 'Una opción' },
+                { valor: 'multiple', texto: 'Varias opciones' },
+              ]}
+            />
+          </Fila>
+          <div className="border-b border-divisor py-1 last:border-b-0">
             <Interruptor
               etiqueta="Obligatorio"
+              descripcion="No se puede agregar el producto sin elegir."
               activo={grupo.obligatorio}
               alCambiar={(obligatorio) => cambiar({ obligatorio })}
             />
           </div>
           {grupo.tipo === 'multiple' && (
-            <>
+            <Fila etiqueta="Mínimo y máximo" descripcion="Cuántas opciones se pueden elegir.">
               <Campo
                 etiqueta="Mínimo"
                 inputMode="numeric"
-                className="w-24"
+                className={`w-20 ${EN_FILA}`}
                 value={String(grupo.min)}
-                onChange={(e) => cambiar({ min: Number(e.target.value.replace(/\D/g, '')) || 0 })}
+                onChange={(e) => cambiar({ min: leerEntero(e.target.value) ?? 0 })}
               />
+              <span aria-hidden className="text-secundario">
+                a
+              </span>
               <Campo
                 etiqueta="Máximo"
                 inputMode="numeric"
-                className="w-24"
+                className={`w-20 ${EN_FILA}`}
                 value={String(grupo.max)}
-                onChange={(e) => cambiar({ max: Number(e.target.value.replace(/\D/g, '')) || 1 })}
+                onChange={(e) => cambiar({ max: leerEntero(e.target.value) || 1 })}
               />
-            </>
+            </Fila>
           )}
         </div>
-        <table className="w-full">
-          <thead>
-            <tr className="text-left text-etiqueta text-grafito-suave">
-              <th className="py-2 font-normal">Opción</th>
-              <th className="py-2 font-normal">Precio extra</th>
-              <th className="py-2 font-normal">Por defecto</th>
-              <th className="py-2 font-normal">Disponible</th>
-              <th />
-            </tr>
-          </thead>
-          <tbody>
-            {grupo.opciones.map((o, i) => (
-              <tr key={o.id} className="border-t border-linea">
-                <td className="py-1 pr-2">
-                  <input
-                    aria-label={`Nombre de la opción ${i + 1}`}
-                    className={clasesEntrada}
-                    value={o.nombre}
-                    maxLength={30}
-                    onChange={(e) => cambiarOpcion(o.id, { nombre: e.target.value })}
-                  />
-                </td>
-                <td className="w-36 py-1 pr-2">
-                  <CampoDinero
-                    etiqueta={`Precio extra de la opción ${i + 1}`}
-                    className="[&>label]:sr-only"
-                    valor={o.precioExtra}
-                    alCambiar={(precioExtra) => cambiarOpcion(o.id, { precioExtra: precioExtra ?? 0 })}
-                  />
-                </td>
-                <td className="py-1">
-                  <Interruptor
-                    soloInterruptor
-                    etiqueta={`Opción ${i + 1} por defecto`}
-                    activo={o.porDefecto}
-                    alCambiar={(porDefecto) => cambiarOpcion(o.id, { porDefecto })}
-                  />
-                </td>
-                <td className="py-1">
-                  <Interruptor
-                    soloInterruptor
-                    etiqueta={`Opción ${i + 1} disponible`}
-                    activo={o.disponible}
-                    alCambiar={(disponible) => cambiarOpcion(o.id, { disponible })}
-                  />
-                </td>
-                <td className="py-1 text-right">
-                  <Boton
-                    variante="fantasma"
-                    className="w-12 px-0"
-                    aria-label={`Quitar la opción ${i + 1}`}
-                    onClick={() => cambiar({ opciones: grupo.opciones.filter((x) => x.id !== o.id) })}
-                  >
-                    <X aria-hidden />
-                  </Boton>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <div className="overflow-hidden rounded-panel shadow-anillo">
+          <ListaTabla
+            etiqueta="Opciones"
+            columnas={columnas}
+            filas={grupo.opciones}
+            clave={(o) => o.id}
+            anchoMinimo={560}
+            vacio={<p className="px-5 py-4 text-secundario">Sin opciones todavía.</p>}
+          />
+        </div>
         <Boton
           className="self-start"
           onClick={() => cambiar({ opciones: [...grupo.opciones, opcionNueva()] })}
         >
-          <Plus aria-hidden /> Agregar opción
+          <Plus aria-hidden size={18} /> Agregar opción
         </Boton>
       </div>
     </Hoja>
   );
 }
 
-/** Grupos de modificadores: lista, orden, crear/editar con sus opciones y eliminar. */
+/** Grupos de opciones (extras y modificadores): lista, orden, crear/editar con sus opciones y eliminar. */
 export function Modificadores() {
   const grupos = useGruposModificadores();
   const productos = useProductos();
@@ -224,13 +263,72 @@ export function Modificadores() {
     await borrar('gruposModificadores', g.id);
   }
 
+  const columnas: ColumnaLista<GrupoModificadores>[] = [
+    {
+      titulo: 'Grupo',
+      ancho: 'minmax(0,1fr)',
+      celda: (g) => (
+        <button
+          type="button"
+          aria-label={`Editar ${g.nombre}`}
+          data-cubre
+          onClick={() => setEditando(g)}
+          className={`block w-full ${CUBRE_RENGLON}`}
+        >
+          <span className="font-bold">{g.nombre}</span>{' '}
+          <span className="text-secundario">{indicacionGrupo(g)}</span>
+        </button>
+      ),
+    },
+    {
+      titulo: 'Opciones',
+      ancho: 'minmax(0,1.6fr)',
+      celda: (g) => <span className="line-clamp-2 text-etiqueta text-secundario">{resumenOpciones(g)}</span>,
+    },
+    {
+      titulo: 'Productos',
+      ancho: '120px',
+      alinear: 'derecha',
+      celda: (g) => (
+        <span className="text-secundario">En {contar(usanGrupo(g.id).length, 'producto', 'productos')}</span>
+      ),
+    },
+    {
+      titulo: 'Mover',
+      ancho: '88px',
+      alinear: 'centro',
+      control: true,
+      celda: (g, i) => (
+        <BotonesOrden
+          nombre={g.nombre}
+          primero={i === 0}
+          ultimo={i === grupos.length - 1}
+          alMover={(delta) => void guardarVarios('gruposModificadores', mover(grupos, g.id, delta))}
+        />
+      ),
+    },
+    {
+      ancho: '44px',
+      control: true,
+      celda: (g) => (
+        <BotonIcono peligro etiqueta={`Eliminar ${g.nombre}`} onClick={() => setEliminando(g)}>
+          <Trash aria-hidden size={22} strokeWidth={2} />
+        </BotonIcono>
+      ),
+    },
+  ];
+
+  const usos = eliminando ? usanGrupo(eliminando.id).length : 0;
+
   return (
     <RequierePermiso permiso="crearProductos">
       <Pantalla
-        titulo="Modificadores"
+        titulo="Menú"
+        detalle={contar(grupos.length, 'grupo de opciones', 'grupos de opciones')}
         acciones={
           <Boton
-            variante="oscuro"
+            variante="primario"
+            tamano="principal"
             onClick={() =>
               setEditando({
                 id: crypto.randomUUID(),
@@ -244,60 +342,29 @@ export function Modificadores() {
               })
             }
           >
-            <Plus aria-hidden /> Nuevo grupo
+            <Plus aria-hidden size={20} /> {NUEVO}
           </Boton>
         }
       >
-        {grupos.length === 0 ? (
-          <p className="p-8 text-center text-grafito-suave">Aún no hay grupos de modificadores.</p>
-        ) : (
-          <ul className="flex flex-col rounded-hoja border border-linea bg-papel">
-            {grupos.map((g, i) => (
-              <li
-                key={g.id}
-                className="flex min-h-16 flex-wrap items-center gap-3 border-b border-linea px-4 py-2 last:border-b-0"
-              >
-                <span className="min-w-0 flex-1">
-                  <span className="text-producto font-semibold">{g.nombre}</span>{' '}
-                  <span className="text-grafito-suave">{indicacionGrupo(g)}</span>
-                  <span className="block truncate text-etiqueta text-grafito-suave">
-                    {resumenOpciones(g)}
-                  </span>
-                </span>
-                <span className="text-etiqueta text-grafito-suave">
-                  En {usanGrupo(g.id).length} {usanGrupo(g.id).length === 1 ? 'producto' : 'productos'}
-                </span>
-                <Boton
-                  className="w-12 px-0"
-                  aria-label={`Subir ${g.nombre}`}
-                  disabled={i === 0}
-                  onClick={() => void guardarVarios('gruposModificadores', mover(grupos, g.id, -1))}
-                >
-                  <ChevronUp aria-hidden size={28} />
-                </Boton>
-                <Boton
-                  className="w-12 px-0"
-                  aria-label={`Bajar ${g.nombre}`}
-                  disabled={i === grupos.length - 1}
-                  onClick={() => void guardarVarios('gruposModificadores', mover(grupos, g.id, 1))}
-                >
-                  <ChevronDown aria-hidden size={28} />
-                </Boton>
-                <Boton variante="fantasma" aria-label={`Editar ${g.nombre}`} onClick={() => setEditando(g)}>
-                  <Pencil aria-hidden size={18} /> Editar
-                </Boton>
-                <Boton
-                  variante="fantasma"
-                  className="w-12 px-0 text-faltante"
-                  aria-label={`Eliminar ${g.nombre}`}
-                  onClick={() => setEliminando(g)}
-                >
-                  <Trash aria-hidden size={20} />
-                </Boton>
-              </li>
-            ))}
-          </ul>
-        )}
+        <Panel
+          sinRelleno
+          titulo="Extras y modificadores"
+          detalle="Se asignan a cada producto en Opciones adicionales."
+        >
+          <ListaTabla
+            etiqueta="Grupos de opciones"
+            columnas={columnas}
+            filas={grupos}
+            clave={(g) => g.id}
+            elegida={editando?.id}
+            anchoMinimo={640}
+            vacio={
+              <Vacio titulo="Aún no hay grupos de opciones.">
+                Leche, jarabes, toppings: se ofrecen al vender los productos que los tengan.
+              </Vacio>
+            }
+          />
+        </Panel>
       </Pantalla>
       {editando && <FormularioGrupo inicial={editando} alCerrar={() => setEditando(null)} />}
       {eliminando && (
@@ -309,8 +376,8 @@ export function Modificadores() {
           alCancelar={() => setEliminando(null)}
         >
           <p>
-            {usanGrupo(eliminando.id).length > 0
-              ? `Se quitará de ${usanGrupo(eliminando.id).length} productos. Las ventas pasadas no cambian.`
+            {usos > 0
+              ? `Se quitará de ${contar(usos, 'producto', 'productos')}. Las ventas pasadas no cambian.`
               : 'Ningún producto lo usa.'}
           </p>
         </Confirmar>

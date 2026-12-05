@@ -33,13 +33,19 @@ export default defineConfig({
       env: entorno,
       reuseExistingServer: false,
     },
-    {
-      // Build de producción con service worker, para la prueba de la PWA sin red.
-      command: `vite build && vite preview --port ${PUERTO_PWA} --strictPort`,
-      url: `http://localhost:${PUERTO_PWA}`,
-      env: entorno,
-      reuseExistingServer: false,
-      timeout: 120_000,
-    },
+    // Build de producción con service worker, para la prueba de la PWA sin red (E2E_SIN_PWA=1 lo
+    // salta cuando solo se corren otras pruebas).
+    ...(process.env.E2E_SIN_PWA
+      ? []
+      : [
+          {
+            // Build de producción con service worker, para la prueba de la PWA sin red.
+            command: `vite build && vite preview --port ${PUERTO_PWA} --strictPort`,
+            url: `http://localhost:${PUERTO_PWA}`,
+            env: entorno,
+            reuseExistingServer: false,
+            timeout: 120_000,
+          },
+        ]),
   ],
 });
