@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { ArrowLeft, Banknote, CreditCard, Landmark } from 'lucide-react';
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -27,9 +28,15 @@ export function CapaCobro({
   config,
   alConfirmar,
   alVolver,
+  panelCuenta: _panelCuenta,
 }: {
   total: number;
   config: ConfigGeneral;
+  /**
+   * La cuenta en solo lectura (CuentaPanel sin enviar ni cobrar) que Orden pasa para dibujarla a la
+   * derecha del cobro, como en la referencia. Contrato entre los agentes 1 (la pasa) y 2 (la dibuja).
+   */
+  panelCuenta?: ReactNode;
   /** Registra la venta con estos pagos. */
   alConfirmar: (pagos: Pago[]) => Promise<void>;
   alVolver: () => void;

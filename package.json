@@ -19,7 +19,8 @@
     "test:e2e": "playwright test",
     "typecheck": "tsc -p .",
     "lint": "eslint .",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "capturas": "playwright test -c playwright.capturas.config.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.1.0",

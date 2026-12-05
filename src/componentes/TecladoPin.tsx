@@ -4,7 +4,7 @@ import { ESPERA_PIN_MS, INTENTOS_PIN } from '@/dominio/pin';
 
 const TECLAS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'entrar', '0', 'borrar'] as const;
 const clasesTecla =
-  'flex size-18 items-center justify-center rounded-boton bg-superficie text-pantalla font-semibold border border-borde active:scale-[0.98] active:bg-fondo disabled:opacity-40';
+  'flex h-16 w-24 items-center justify-center rounded-boton bg-superficie text-seccion font-bold shadow-anillo active:scale-[0.98] active:bg-fondo disabled:opacity-40';
 
 /**
  * Teclado de PIN propio. Prueba el PIN al llegar a 4, 5 y 6 dígitos (el PIN identifica al
@@ -91,10 +91,7 @@ export function TecladoPin({ verificar }: { verificar: (pin: string) => Promise<
     <div className="flex flex-col items-center gap-5">
       <div className="flex h-6 items-center gap-4" aria-label={`${pin.length} dígitos escritos`}>
         {Array.from({ length: puntos }, (_, i) => (
-          <span
-            key={i}
-            className={`size-4 rounded-full border-2 border-tinta ${i < pin.length ? 'bg-tinta' : 'bg-transparent'}`}
-          />
+          <span key={i} className={`size-3.5 rounded-full ${i < pin.length ? 'bg-tinta' : 'bg-borde'}`} />
         ))}
       </div>
       <p className="min-h-6 text-error" role="alert">
