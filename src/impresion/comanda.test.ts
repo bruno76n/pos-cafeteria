@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { configPrueba, cuentaPrueba, pedidoPrueba, ventaPrueba } from '@/dominio/datosPrueba';
+import { configPrueba, cuentaPrueba, pedidoPrueba, ventaPrueba } from '@/pruebas/datosPrueba';
 import type { ConfigGeneral, LineaVenta, Venta } from '@/dominio/tipos';
 import {
   construirComanda,

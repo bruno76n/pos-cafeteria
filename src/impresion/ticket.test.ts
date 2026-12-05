@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { resumirTurno } from '@/dominio/caja';
-import { configPrueba, ventaPrueba } from '@/dominio/datosPrueba';
+import { configPrueba, ventaPrueba } from '@/pruebas/datosPrueba';
 import type { ConfigGeneral, LineaVenta, Turno } from '@/dominio/tipos';
 import { construirTicketCorte, construirTicketVenta, envolver, ticketATexto } from './ticket';
 

@@ -12,7 +12,7 @@ import {
   subtotalDe,
   numeroDeCuenta,
 } from './cuentas.js';
-import { cuentaPrueba, pedidoPrueba, ventaPrueba } from './datosPrueba.js';
+import { cuentaPrueba, pedidoPrueba, ventaPrueba } from '../pruebas/datosPrueba.js';
 import type { LineaVenta } from './tipos.js';
 
 const [latte, brownie] = ventaPrueba().lineas as [LineaVenta, LineaVenta];

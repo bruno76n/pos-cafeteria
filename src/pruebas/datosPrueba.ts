@@ -1,5 +1,5 @@
 // Menú, configuración y una venta para las pruebas (a partir de seed/menu-demo.json).
-import { configInicial, menuDeEjemplo } from './menuEjemplo.js';
+import { configInicial, menuDeEjemplo } from '../dominio/menuEjemplo.js';
 import type {
   Categoria,
   ConfigGeneral,
@@ -8,7 +8,7 @@ import type {
   Pedido,
   Producto,
   Venta,
-} from './tipos.js';
+} from '../dominio/tipos.js';
 
 const menu = menuDeEjemplo('2026-09-19T12:00:00.000Z');
 export const categoriasPrueba = menu.categorias;

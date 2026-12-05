@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test } from 'vitest';
-import { categoriaPrueba, configPrueba, cuentaPrueba, ventaPrueba } from '@/dominio/datosPrueba';
+import { categoriaPrueba, configPrueba, cuentaPrueba, ventaPrueba } from '@/pruebas/datosPrueba';
 import { diaLocal } from '@/dominio/fechas';
 import type { LineaVenta } from '@/dominio/tipos';
 import type { VentaNueva } from '@/dominio/cobro';

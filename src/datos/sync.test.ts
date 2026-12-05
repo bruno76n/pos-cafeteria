@@ -5,7 +5,7 @@ import {
   cuentaPrueba,
   pedidoPrueba,
   ventaPrueba,
-} from '@/dominio/datosPrueba';
+} from '@/pruebas/datosPrueba';
 import { diaLocal, sumarDias } from '@/dominio/fechas';
 import type { FilaPull, Operacion, RespuestaPull, RespuestaPush } from '@/dominio/tipos';
 import { api, ErrorApi, type ClienteApi } from './api';

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { ventaPrueba } from './datosPrueba.js';
+import { ventaPrueba } from '../pruebas/datosPrueba.js';
 import {
   aplicarDevolucion,
   calcularReembolso,

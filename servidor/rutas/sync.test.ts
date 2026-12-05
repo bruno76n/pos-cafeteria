@@ -1,6 +1,6 @@
 import { sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
-import { categoriaPrueba } from '../../src/dominio/datosPrueba.js';
+import { categoriaPrueba } from '../../src/pruebas/datosPrueba.js';
 import { crearApp } from '../app.js';
 import { firmarToken, hashContrasena } from '../auth.js';
 import { crearBasePrueba } from '../db/basePrueba.js';

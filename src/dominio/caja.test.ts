@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { avisoCajaAbierta, DENOMINACIONES, resumirTurno, tipoDiferencia, totalConteo } from './caja.js';
-import { ventaPrueba } from './datosPrueba.js';
+import { ventaPrueba } from '../pruebas/datosPrueba.js';
 import type { Devolucion, Movimiento, Venta } from './tipos.js';
 
 const ana = { id: 'cajero', nombre: 'Ana' };

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { gruposPrueba, grupoPrueba, productoPrueba } from './datosPrueba.js';
+import { gruposPrueba, grupoPrueba, productoPrueba } from '../pruebas/datosPrueba.js';
 import {
   alternarOpcion,
   claveSeleccion,

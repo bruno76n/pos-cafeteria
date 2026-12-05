@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, test } from 'vitest';
 import { bd, leerMeta } from '@/datos/bd';
 import { carritoVacio, crearLinea } from '@/dominio/carrito';
-import { categoriaPrueba, productoPrueba } from '@/dominio/datosPrueba';
+import { categoriaPrueba, productoPrueba } from '@/pruebas/datosPrueba';
 import { SIN_CUENTA, useCarrito } from './carrito';
 
 const brownie = () =>

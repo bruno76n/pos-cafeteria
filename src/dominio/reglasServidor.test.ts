@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { categoriaPrueba, cuentaPrueba, pedidoPrueba, ventaPrueba } from './datosPrueba.js';
+import { categoriaPrueba, cuentaPrueba, pedidoPrueba, ventaPrueba } from '../pruebas/datosPrueba.js';
 import { evaluarOperacion } from './reglasServidor.js';
 
 const ahora = '2026-09-19T15:00:00.000Z';

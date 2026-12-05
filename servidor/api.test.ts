@@ -6,7 +6,7 @@ import {
   cuentaPrueba,
   pedidoPrueba,
   ventaPrueba,
-} from '../src/dominio/datosPrueba.js';
+} from '../src/pruebas/datosPrueba.js';
 import { diaLocal, sumarDias } from '../src/dominio/fechas.js';
 import type { Cuenta, Operacion, Pedido, RespuestaPull, RespuestaPush, Venta } from '../src/dominio/tipos.js';
 import { crearApp } from './app.js';
