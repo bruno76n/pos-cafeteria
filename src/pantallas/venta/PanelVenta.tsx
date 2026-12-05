@@ -7,6 +7,7 @@ import { Hoja } from '@/componentes/Hoja';
 import { cantidadDeProductos, type LineaCarrito, type Totales } from '@/dominio/carrito';
 import type { Cuenta, LineaVenta, Pedido } from '@/dominio/tipos';
 import { formatearDinero } from '@/dominio/dinero';
+import { formatearHora } from '@/dominio/fechas';
 import { detalleLinea, nombreLinea } from '@/dominio/personalizacion';
 import { useCarrito } from '@/estado/carrito';
 import { PedidosEnviados } from './PedidosEnviados';
@@ -121,8 +122,9 @@ function DialogoNota({ linea, alCerrar }: { linea: LineaCarrito; alCerrar: () =>
 }
 
 /**
- * Cuenta activa o venta nueva: lo ya enviado a cocina (solo lectura), el borrador "Por enviar",
- * "Para:", totales, acciones, "Enviar a cocina" y la barra de Cobrar.
+ * Cuenta activa o venta nueva: encabezado "Cuenta 7 · Luis" (hora y quién la abrió), lo ya enviado
+ * a cocina por comanda (solo lectura), el borrador "Por enviar" con borde, totales, acciones,
+ * "Enviar a cocina (N)" y la barra de Cobrar.
  */
 export function PanelVenta({
   cuenta,
@@ -140,6 +142,7 @@ export function PanelVenta({
   alAnular,
   alImprimirPedido,
   imprimiendo,
+  imprimeSola,
   aviso,
   alCancelarCuenta,
   alCobrar,
@@ -162,6 +165,8 @@ export function PanelVenta({
   alAnular: (linea: LineaVenta) => void;
   alImprimirPedido: (pedido: Pedido) => void;
   imprimiendo: boolean;
+  /** La tablet imprime sola las comandas al enviarlas: el botón de cada comanda dice "Reimprimir". */
+  imprimeSola: boolean;
   /** Aviso de la impresora (p. ej. "No se pudo imprimir la comanda"). */
   aviso: ReactNode;
   alCancelarCuenta: () => void;
@@ -179,22 +184,30 @@ export function PanelVenta({
   return (
     <aside aria-label="Venta actual" className="flex min-h-0 flex-1 flex-col bg-papel">
       <div className="flex flex-col gap-2 border-b border-linea p-4">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="text-seccion font-semibold">
-            {cuenta ? `Cuenta ${cuenta.numero}` : 'Venta actual'}
-          </h2>
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <h2 className="truncate text-seccion font-semibold">
+              {cuenta
+                ? `Cuenta ${cuenta.numero}${cuenta.nombre ? ` · ${cuenta.nombre}` : ''}`
+                : 'Venta actual'}
+            </h2>
+            {cuenta && (
+              <p className="text-etiqueta text-grafito-suave">
+                Abierta {formatearHora(cuenta.fecha, zona)} por {cuenta.abiertaPor.nombre}
+              </p>
+            )}
+          </div>
           {cuenta && (
-            <Boton variante="fantasma" className="min-h-10 px-2 text-faltante" onClick={alCancelarCuenta}>
+            <Boton
+              variante="fantasma"
+              className="min-h-10 shrink-0 px-2 text-faltante"
+              onClick={alCancelarCuenta}
+            >
               Cancelar cuenta
             </Boton>
           )}
         </div>
-        {cuenta?.nombre ? (
-          <p>
-            <span className="text-grafito-suave">Para:</span>{' '}
-            <span className="font-semibold">{cuenta.nombre}</span>
-          </p>
-        ) : (
+        {!cuenta?.nombre && (
           <label className="flex items-center gap-2">
             <span className="text-grafito-suave">Para:</span>
             <input
@@ -221,16 +234,13 @@ export function PanelVenta({
                 alAnular={alAnular}
                 alImprimir={alImprimirPedido}
                 imprimiendo={imprimiendo}
+                reimprimir={imprimeSola}
               />
             )}
             {!vacio && (
-              <>
-                {enviadas.length > 0 && (
-                  <p className="bg-acero px-4 py-1.5 text-etiqueta font-semibold text-grafito-suave">
-                    Por enviar
-                  </p>
-                )}
-                <ul aria-label="Por enviar">
+              <section className="m-3 overflow-hidden rounded-boton border-2 border-grafito">
+                <h3 className="px-4 pt-2 text-etiqueta font-semibold">Por enviar</h3>
+                <ul aria-label="Por enviar" className="[&>li:last-child]:border-b-0">
                   {carrito.lineas.map((l) => (
                     <Linea
                       key={l.id}
@@ -241,7 +251,7 @@ export function PanelVenta({
                     />
                   ))}
                 </ul>
-              </>
+              </section>
             )}
           </>
         )}
@@ -259,6 +269,10 @@ export function PanelVenta({
               valor={formatearDinero(totales.iva.monto)}
             />
           )}
+          <div className="mt-1 flex items-baseline justify-between gap-2 text-producto font-semibold">
+            <span>{cuenta ? 'Total de la cuenta' : 'Total'}</span>
+            <span className="cifras">{formatearDinero(totales.total)}</span>
+          </div>
           <div className="mt-2 flex gap-2">
             {acciones}
             <Boton className="flex-1" disabled={vacio} onClick={() => setConfirmandoVaciar(true)}>
@@ -271,13 +285,13 @@ export function PanelVenta({
       <div className="flex flex-col gap-2 p-4">
         {aviso}
         <Boton variante="oscuro" tamano="grande" disabled={vacio || enviando} onClick={alEnviar}>
-          <ChefHat aria-hidden /> Enviar a cocina
+          <ChefHat aria-hidden /> Enviar a cocina{productos > 0 && ` (${productos})`}
         </Boton>
         <button
           type="button"
           disabled={sinNada || enviando}
           onClick={alCobrar}
-          className="flex min-h-18 w-full items-center justify-between rounded-boton bg-cafeto px-5 text-papel transition-transform duration-100 active:scale-[0.98] active:bg-cafeto-oscuro disabled:opacity-40"
+          className="flex min-h-[76px] w-full items-center justify-between rounded-boton bg-cafeto px-5 text-papel transition-transform duration-100 active:scale-[0.98] active:bg-cafeto-oscuro disabled:opacity-40"
         >
           <span className="text-seccion font-semibold">Cobrar</span>
           <span className="cifras text-total leading-none font-extrabold">

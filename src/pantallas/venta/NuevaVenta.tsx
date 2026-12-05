@@ -43,6 +43,7 @@ import { DialogoDescuento } from './DialogoDescuento';
 import { HojaPersonalizacion } from './HojaPersonalizacion';
 import { DialogoAnular } from './DialogoAnular';
 import { DialogoCancelarCuenta } from './DialogoCancelarCuenta';
+import { BarraCuentas } from './BarraCuentas';
 import { PanelVenta } from './PanelVenta';
 import {
   datosDeCuenta,
@@ -347,6 +348,7 @@ export function NuevaVenta() {
       alAnular={setAnulando}
       alImprimirPedido={(pedido) => cuenta && imprimirComanda(cuenta, pedido, { alEnviar: false })}
       imprimiendo={impresora.imprimiendo}
+      imprimeSola={impresora.imprimirAlCobrar}
       aviso={aviso}
       alCancelarCuenta={() => setCancelandoCuenta(true)}
       alCobrar={() => void empezarCobro()}
@@ -354,15 +356,18 @@ export function NuevaVenta() {
   );
 
   return (
-    <div className="flex min-h-0 flex-1 portrait:flex-col">
-      <Catalogo
-        categorias={categorias}
-        productos={productos}
-        alTocarProducto={tocarProducto}
-        alMantenerProducto={setDisponibilidad}
-      />
-      <div className="flex w-[380px] shrink-0 flex-col border-l border-linea max-[1100px]:w-[340px] portrait:hidden">
-        {panel}
+    <div className="flex min-h-0 flex-1 flex-col">
+      <BarraCuentas />
+      <div className="flex min-h-0 flex-1 portrait:flex-col">
+        <Catalogo
+          categorias={categorias}
+          productos={productos}
+          alTocarProducto={tocarProducto}
+          alMantenerProducto={setDisponibilidad}
+        />
+        <div className="flex w-[380px] shrink-0 flex-col border-l border-linea max-[1100px]:w-[340px] portrait:hidden">
+          {panel}
+        </div>
       </div>
       <div className="flex gap-2 border-t border-linea bg-papel p-2 landscape:hidden">
         <Boton tamano="grande" className="flex-1" onClick={() => setVentaAbierta(true)}>

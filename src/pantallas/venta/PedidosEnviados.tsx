@@ -17,6 +17,7 @@ export function PedidosEnviados({
   alAnular,
   alImprimir,
   imprimiendo,
+  reimprimir,
 }: {
   pedidos: Pedido[];
   /** Líneas vigentes de la cuenta, cada una con el número de su comanda. */
@@ -25,7 +26,10 @@ export function PedidosEnviados({
   alAnular: (linea: LineaVenta) => void;
   alImprimir: (pedido: Pedido) => void;
   imprimiendo: boolean;
+  /** Las comandas ya salieron solas al enviarse: el botón dice "Reimprimir". */
+  reimprimir: boolean;
 }) {
+  const verbo = reimprimir ? 'Reimprimir' : 'Imprimir';
   return (
     <ul aria-label="Enviado a cocina">
       {pedidos.map((pedido) => {
@@ -44,12 +48,12 @@ export function PedidosEnviados({
               ))}
               <Boton
                 variante="fantasma"
-                className="min-h-9 px-2 text-etiqueta"
-                aria-label={`Imprimir ${etiquetaComanda(pedido.numero).toLowerCase()}`}
+                className="min-h-11 px-2 text-etiqueta"
+                aria-label={`${verbo} ${etiquetaComanda(pedido.numero).toLowerCase()}`}
                 disabled={imprimiendo}
                 onClick={() => alImprimir(pedido)}
               >
-                <Printer aria-hidden size={16} /> Imprimir aviso
+                <Printer aria-hidden size={16} /> {verbo} aviso
               </Boton>
             </li>
           );
@@ -57,18 +61,18 @@ export function PedidosEnviados({
         if (suyas.length === 0) return null;
         return (
           <li key={pedido.id} className="border-b border-linea">
-            <div className="flex items-center gap-2 bg-acero px-4 py-1.5">
+            <div className="flex items-center gap-2 bg-acero py-1 pr-2 pl-4">
               <p className="flex-1 text-etiqueta font-semibold text-grafito-suave">
-                {etiquetaComanda(pedido.numero)} · {hora}
+                {etiquetaComanda(pedido.numero)} · en cocina {hora}
               </p>
               <Boton
                 variante="fantasma"
-                className="min-h-9 px-2 text-etiqueta"
-                aria-label={`Imprimir ${etiquetaComanda(pedido.numero).toLowerCase()}`}
+                className="min-h-11 px-2 text-etiqueta"
+                aria-label={`${verbo} ${etiquetaComanda(pedido.numero).toLowerCase()}`}
                 disabled={imprimiendo}
                 onClick={() => alImprimir(pedido)}
               >
-                <Printer aria-hidden size={16} /> Imprimir
+                <Printer aria-hidden size={16} /> {verbo}
               </Boton>
             </div>
             <ul>

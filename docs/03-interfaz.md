@@ -99,28 +99,32 @@ Teclas de 72 px. Se valida sola al completar un PIN que coincide (4–6 dígitos
 ### Nueva venta
 
 ```
-┌─────┬────────────────────────────────────────────────┬──────────────────────────┐
-│     │ [Crepas] [Cafés] [Bebidas frías] [Alimentos]   │ Venta actual             │
-│ Ini │ [Postres] [Extras]              [ Buscar… ]    │ Para: [______________]   │
-│     │                                                │                          │
-│ Ven │ ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌─────┐ │ 2  Latte Mediano 16 oz   │
-│     │ ▌Espresso │ ▌Americano│ ▌Capuchino│ ▌Latte │ │    Almendra     $170.00  │
-│ Vtas│ ▌         │ ▌         │ ▌         │ ▌      │ │    [−] [+]  Nota  [🗑]   │
-│     │ ▌$40.00   │ ▌Desde $45│ ▌Desde $62│ ▌Desde │ │ 1  Brownie       $45.00  │
-│ Menú│ └──────────┘ └──────────┘ └──────────┘ └─────┘ │                          │
-│     │ ┌──────────┐ ┌──────────┐ ┌──────────┐         │ Subtotal        $215.00  │
-│ Caja│ ▌Flat white│ ▌Moka     │ ▌Chai latte│         │ Descuento 10%   −$21.50  │
-│     │ ▌$62.00   │ ▌$72.00   │ ▌$68.00   │         │ IVA incluido     $26.69  │
-│ Rep │ └──────────┘ └──────────┘ └──────────┘         │ [Descuento]   [Vaciar]   │
-│     │                                                │┌────────────────────────┐│
-│ Conf│                                                ││ Cobrar       $193.50   ││
-│     │                                                │└────────────────────────┘│
+┌─────┬───────────────────────────────────────────────────────────────────────────┐
+│     │ [▇7 · Luis▇] [8 · Mesa 4] [9]  ┆ + Nueva cuenta ┆      (botones de 56 px) │
+│ Ini │ [▇$215.00 ▇] [$85.00    ] [$0]                                            │
+│     ├────────────────────────────────────────────────┬──────────────────────────┤
+│ Ven │ [Crepas] [Cafés] [Bebidas frías] [Alimentos]   │ Cuenta 7 · Luis  Cancelar│
+│     │ [Postres] [Extras]              [ Buscar… ]    │ Abierta 08:42 por Ana    │
+│ Cta │                                                │ Comanda 1 · en cocina    │
+│     │ ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌─────┐ │ 08:42       [Reimprimir] │
+│ Vtas│ ▌Espresso │ ▌Americano│ ▌Capuchino│ ▌Latte │ │ 1  Brownie  $45 [Anular] │
+│     │ ▌         │ ▌         │ ▌         │ ▌      │ │┏━ Por enviar ━━━━━━━━━━┓│
+│ Menú│ ▌$40.00   │ ▌Desde $45│ ▌Desde $62│ ▌Desde │ │┃2 Latte Mediano $170.00┃│
+│     │ └──────────┘ └──────────┘ └──────────┘ └─────┘ │┃  [−] [+]  Nota  [🗑]  ┃│
+│ Caja│                                                │┗━━━━━━━━━━━━━━━━━━━━━━━┛│
+│     │                                                │ Subtotal        $215.00  │
+│ Rep │                                                │ Total de la cuenta $215  │
+│     │                                                │ [Descuento]   [Vaciar]   │
+│ Conf│                                                │[▇ Enviar a cocina (2) ▇] │
+│     │                                                │[▇ Cobrar      $215.00 ▇] │
 └─────┴────────────────────────────────────────────────┴──────────────────────────┘
 ```
 
+- **Barra de cuentas abiertas** (arriba, de lado a lado; solo si hay alguna abierta, de cualquier caja): un botón de 56 px por cuenta con "7 · Luis" y su total debajo (lo ya enviado), con la caja en letra chica si hay cuentas de varias; la activa en Grafito con texto blanco. Al final, "+ Nueva cuenta" con borde punteado de 2 px: regresa al borrador sin cuenta (que se vuelve cuenta al enviarlo o cobrarlo); marcado con fondo Acero cuando es el activo. Se desplaza de lado si no caben.
+
 - Cuadrícula `repeat(auto-fill, minmax(140px, 1fr))`, botones de 104 px de alto: nombre (hasta 2 líneas) arriba, precio abajo a la izquierda ("Desde $55.00" si tiene tamaños), franja de color de categoría a la izquierda. Imagen opcional pequeña a la derecha si el producto tiene. No disponible: 40 % de opacidad y etiqueta "No disponible".
-- Carrito de 380 px (340 px en 1024). La barra Cobrar mide 72 px, fondo Cafeto, texto blanco, total a 40 px. Deshabilitada si no hay nada que cobrar (ni borrador ni pedidos enviados). Encima de ella, un botón "Enviar a cocina" de ancho completo y 56 px en Grafito (deshabilitado con el borrador vacío). No es un paso obligatorio: en una venta de mostrador basta con Cobrar.
-- **Cuenta activa.** Sobre las líneas, un encabezado con "Cuenta 12 · Luis" (o "Venta nueva" si el borrador no tiene cuenta) y un botón "Cuentas" que lleva a la lista. Las líneas ya enviadas aparecen primero, en Grafito suave y sin controles de cantidad, agrupadas por un renglón "Comanda 1 · 08:42"; cada una con un botón pequeño "Anular". Debajo, "Por enviar" con el borrador y sus controles de siempre. Una comanda de anulación se muestra como renglón "Comanda 3 · anulación" con la pieza tachada.
+- Carrito de 380 px (340 px en 1024). Abajo, "Total de la cuenta" ("Total" sin cuenta) en negritas bajo Subtotal/Descuento/IVA, luego Descuento y Vaciar, "Enviar a cocina (N)" de ancho completo y 64 px en Grafito (N = piezas por enviar; deshabilitado con el borrador vacío) y la barra "Cobrar $X" de 76 px, fondo Cafeto, texto blanco, total a 40 px (deshabilitada si no hay nada que cobrar). Enviar no es un paso obligatorio: en una venta de mostrador basta con Cobrar.
+- **Cuenta activa.** Encabezado "Cuenta 7 · Luis" (o "Venta actual" si el borrador no tiene cuenta) con "Abierta 08:42 por Ana" debajo y "Cancelar cuenta" a la derecha; si la cuenta no tiene nombre, el campo "Para:". Lo ya enviado va primero, en solo lectura, por secciones "Comanda 1 · en cocina 08:42" sobre fondo Acero con "Reimprimir" ("Imprimir" si la tablet no imprime sola) y cada línea con "Anular". Debajo, el borrador en un recuadro con borde Grafito de 2 px titulado "Por enviar", con sus controles de siempre. Una comanda de anulación se muestra como renglón "Comanda 3 · anulación" con la pieza tachada.
 - En vertical, la barra inferior suma "Enviar" junto a "Ver venta" y "Cobrar".
 - Carrito vacío sin venta previa: "Toca un producto para empezar."
 

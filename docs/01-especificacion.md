@@ -101,7 +101,7 @@ Criterio de aceptación: las cifras coinciden con la suma de las ventas no cance
 El flujo de restaurante: armar el pedido → **"Enviar a cocina"** (imprime la comanda) → la cuenta queda abierta → opcionalmente más pedidos (cada uno imprime su propia comanda con solo lo nuevo) → **"Cobrar"** desde la cuenta → un solo ticket con todo.
 
 - **Cuenta.** Se abre al enviar el primer pedido o con "Nueva cuenta" en la lista de cuentas (con nombre opcional). Número: 1, 2, 3… que **reinicia cada día en cada dispositivo**, calculado en la misma transacción que la crea. Guarda el turno en que se abrió; la venta toma el turno de quien cobra.
-- **Cuentas abiertas.** Pantalla con una tarjeta por cuenta (número, nombre, total y hora de apertura; el dispositivo si hay más de una caja). Tocar una tarjeta la hace la cuenta activa en Nueva venta. Cualquier dispositivo de caja ve y cobra las cuentas abiertas de los demás (llegan con la sincronización).
+- **Cuentas abiertas.** Pantalla con una tarjeta por cuenta (número, nombre, total y hora de apertura; el dispositivo si hay más de una caja). Tocar una tarjeta la hace la cuenta activa en Nueva venta. En Nueva venta, una barra arriba lista las mismas cuentas ("7 · Luis" y su total) para cambiar de una a otra con un toque, y "+ Nueva cuenta" regresa al borrador sin cuenta. Cualquier dispositivo de caja ve y cobra las cuentas abiertas de los demás (llegan con la sincronización).
 - **Enviar a cocina.** Guarda el borrador como un **pedido** nuevo de la cuenta (número de comanda = la última + 1), vacía el borrador e imprime la comanda de ese pedido (solo sus productos). Si la cuenta aún no existe, la abre. El pedido se guarda primero; si la impresora falla, el aviso permite reintentar sin duplicar nada.
 - **La cuenta activa muestra** los pedidos enviados (solo lectura, agrupados por "Comanda 1", "Comanda 2"…) y debajo el borrador "Por enviar". Los totales (subtotal, descuento, IVA, total) cubren todo.
 - **Anular una línea ya enviada.** Cada línea enviada tiene "Anular" (1 pieza, o todas si hay varias). Requiere `cancelarVentas` o autorización con PIN. Los pedidos no se editan: la anulación se guarda como **un pedido nuevo de tipo anulación** con esa línea, y se imprime una comanda de aviso a cocina ("ANULACIÓN · NO PREPARAR"). Al consolidar la cuenta, las anulaciones restan.
@@ -331,7 +331,7 @@ Desde la pantalla de venta con el carrito vacío y la caja abierta:
 | Brownie, tarjeta | ≤ 4 | Brownie → Cobrar → Tarjeta → Pagado con tarjeta |
 | Latte mediano con almendra, efectivo $100 | ≤ 7 | Latte → Mediano → Almendra → Agregar → Cobrar → $100 → Confirmar cobro |
 
-La venta rápida (borrador sin cuenta → Cobrar) conserva esos mismos toques: abrir la cuenta, el pedido y la venta ocurren al confirmar el pago, sin pasos extra. Con cuentas abiertas: enviar un pedido nuevo = producto(s) → Enviar a cocina; cobrar una cuenta = tarjeta de la cuenta → Cobrar → método → confirmar.
+La venta rápida (borrador sin cuenta → Cobrar) conserva esos mismos toques: abrir la cuenta, el pedido y la venta ocurren al confirmar el pago, sin pasos extra. Con cuentas abiertas: enviar un pedido nuevo = producto(s) → Enviar a cocina; cobrar una cuenta = la cuenta en la barra (o su tarjeta en Cuentas) → Cobrar → método → confirmar.
 
 Cada flujo termina en "Cobro listo"; el toque de "Nueva venta" cierra la venta anterior y no cuenta en la siguiente.
 

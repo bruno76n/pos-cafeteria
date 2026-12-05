@@ -60,7 +60,7 @@ test('enviar a cocina, agregar otro pedido, anular una línea y cobrar la cuenta
   await panelVenta(page).getByPlaceholder('Nombre del cliente').fill('Luis');
   await panelVenta(page).getByRole('button', { name: 'Enviar a cocina' }).click();
   await expect(panelVenta(page).getByRole('heading', { name: 'Cuenta 1' })).toBeVisible();
-  await expect(panelVenta(page)).toContainText('Para: Luis');
+  await expect(panelVenta(page).getByRole('heading', { name: 'Cuenta 1 · Luis' })).toBeVisible();
   await expect(enviado(page)).toContainText('Comanda 1');
   await expect(enviado(page)).toContainText('Brownie');
   await expect(porEnviar(page)).toBeHidden();
@@ -168,7 +168,7 @@ test('cuentas abiertas: lista, nueva cuenta con nombre y un borrador por cuenta 
   // Se abre en Nueva venta con esa cuenta activa.
   await expect(page).toHaveURL(/\/venta$/);
   await expect(panelVenta(page).getByRole('heading', { name: 'Cuenta 1' })).toBeVisible();
-  await expect(panelVenta(page)).toContainText('Para: Mesa 4');
+  await expect(panelVenta(page).getByRole('heading', { name: 'Cuenta 1 · Mesa 4' })).toBeVisible();
   await page.getByRole('tab', { name: 'Postres' }).click();
   await brownie(page).click();
   await panelVenta(page).getByRole('button', { name: 'Enviar a cocina' }).click();
@@ -209,6 +209,27 @@ test('cuentas abiertas: lista, nueva cuenta con nombre y un borrador por cuenta 
   await expect(panelVenta(page).getByRole('heading', { name: 'Cuenta 2' })).toBeVisible();
   await expect(porEnviar(page)).toContainText('Brownie');
   await expect(porEnviar(page).getByText('2', { exact: true })).toBeVisible();
+
+  // En Nueva venta, la barra de cuentas abiertas cambia de cuenta con un toque; la activa va marcada.
+  const barra = page.getByRole('navigation', { name: 'Cuentas abiertas' });
+  await expect(barra.getByRole('button', { name: 'Cuenta 2, $0.00' })).toHaveAttribute(
+    'aria-current',
+    'true',
+  );
+  await barra.getByRole('button', { name: 'Cuenta 1 · Mesa 4, $45.00' }).click();
+  await expect(panelVenta(page).getByRole('heading', { name: 'Cuenta 1 · Mesa 4' })).toBeVisible();
+  await expect(panelVenta(page)).toContainText('Abierta');
+  await expect(barra.getByRole('button', { name: 'Cuenta 1 · Mesa 4, $45.00' })).toHaveAttribute(
+    'aria-current',
+    'true',
+  );
+  await barra.getByRole('button', { name: 'Cuenta 2, $0.00' }).click();
+  await expect(porEnviar(page)).toContainText('Brownie');
+  await expect(panelVenta(page).getByRole('button', { name: 'Enviar a cocina (2)' })).toBeVisible();
+  // "+ Nueva cuenta" regresa al borrador sin cuenta.
+  await barra.getByRole('button', { name: 'Nueva cuenta' }).click();
+  await expect(panelVenta(page).getByRole('heading', { name: 'Venta actual' })).toBeVisible();
+  await expect(porEnviar(page)).toBeHidden();
 });
 
 test('cerrar caja con cuentas abiertas avisa, deja cerrar y la cuenta se cobra en el turno siguiente', async ({
