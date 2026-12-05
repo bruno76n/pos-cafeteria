@@ -76,7 +76,11 @@ test('cancelar y devolver con autorización; la caja se ajusta', async ({ page, 
   await devolucion.getByRole('button', { name: 'Devolver', exact: true }).click();
   await autorizarCon(page, PIN.encargada);
   await expect(page.getByRole('region', { name: 'Devoluciones' })).toContainText('Estaba quemada');
-  await expect(page.getByText('Devuelta parcial')).toBeVisible();
+  // El estado se ve en el detalle (y también en la fila de la lista, a la izquierda).
+  await expect(
+    page.getByRole('region', { name: 'Venta T-000001' }).getByText('Devuelta parcial'),
+  ).toBeVisible();
+  await expect(page.getByRole('row').filter({ hasText: 'T-000001' })).toContainText('Devuelta parcial');
 
   // Filtros y lista de devoluciones
   await page.getByRole('link', { name: 'Historial' }).click();
