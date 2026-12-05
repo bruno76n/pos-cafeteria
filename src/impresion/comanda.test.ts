@@ -8,6 +8,7 @@ import {
   datosDeVenta,
   opcionesComanda,
   trabajosDeCobro,
+  trabajosDeComandas,
   trabajosDePedido,
   trabajosDeVentaRapida,
 } from './comanda';
@@ -175,6 +176,25 @@ describe('trabajos por separado', () => {
 
   test('el cobro solo manda el ticket del cliente', () => {
     expect(trabajosDeCobro(ticket)).toEqual([{ tipo: 'ticket', doc: ticket }]);
+  });
+
+  test('reimprimir comandas: todas las de la cuenta en orden, con su marca y "Comanda k de n"', () => {
+    const cuenta = cuentaPrueba();
+    const pedidos = [
+      pedidoPrueba({ id: 'p1', numero: 1 }),
+      pedidoPrueba({ id: 'p2', numero: 2, tipo: 'anulacion' }),
+    ];
+    const textos = trabajosDeComandas(cuenta, pedidos, configPrueba, 32, { reimpresion: true }).map((t) =>
+      ticketATexto(t.doc),
+    );
+    expect(textos).toHaveLength(2);
+    expect(textos[0]).toContain('Comanda 1 de 2');
+    expect(textos[0]).toContain('REIMPRESIÓN');
+    expect(textos[1]).toContain('ANULACIÓN');
+    // Una sola comanda que no había salido (impresión automática apagada): sin marca ni "de".
+    const [unica] = trabajosDeComandas(cuenta, [pedidos[0]!], configPrueba, 32, { reimpresion: false });
+    expect(ticketATexto(unica!.doc)).not.toContain('REIMPRESIÓN');
+    expect(ticketATexto(unica!.doc)).not.toContain('Comanda 1 de');
   });
 });
 

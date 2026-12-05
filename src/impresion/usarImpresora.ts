@@ -4,7 +4,7 @@ import { formatearDinero } from '@/dominio/dinero';
 import { formatearFechaHora } from '@/dominio/fechas';
 import type { ConfigGeneral } from '@/dominio/tipos';
 import type { TipoTrabajo, TrabajoImpresion } from './comanda';
-import { CONFIG_IMPRESORA_POR_DEFECTO, columnasDeImpresora } from './configImpresora';
+import { CONFIG_IMPRESORA_POR_DEFECTO, columnasDeImpresora, type ConfigImpresora } from './configImpresora';
 import { DRIVERS, driverDe, ErrorImpresion, MENSAJES_IMPRESORA, type DriverImpresora } from './drivers';
 import type { TicketDocumento } from './ticket';
 
@@ -72,6 +72,58 @@ export function falloDeTrabajos(
   return { mensaje: NO_SALIO[primero.tipo], ayuda: mensajeDe(primero.error), fallidos };
 }
 
+/**
+ * Una impresora, un trabajo a la vez. Lo que se pide mientras otro imprime espera su turno: dos
+ * envíos a la vez (p. ej. la comanda de "Cobrar" con algo sin enviar y el ticket al confirmar el
+ * pago) se pisaban en Bluetooth ("GATT operation already in progress") y en RawBT.
+ */
+let cola: Promise<unknown> = Promise.resolve();
+
+export function enColaDeImpresion<T>(tarea: () => Promise<T>): Promise<T> {
+  const turno = cola.then(tarea, tarea);
+  cola = turno.catch(() => undefined);
+  return turno;
+}
+
+export interface EntornoImpresion {
+  leerConfig: () => Promise<ConfigImpresora>;
+  driverDe: (tipo: ConfigImpresora['tipo']) => DriverImpresora;
+  esperar: (ms: number) => Promise<void>;
+}
+
+const entornoNavegador: EntornoImpresion = {
+  leerConfig: leerConfigImpresora,
+  driverDe,
+  esperar: (ms) => new Promise((resolver) => setTimeout(resolver, ms)),
+};
+
+/**
+ * Manda cada documento como un trabajo aparte, en orden y con una pausa entre ellos; si uno falla,
+ * los demás se intentan igual. Regresa los que fallaron.
+ */
+export async function mandarTrabajos(
+  trabajos: TrabajoImpresion[],
+  entorno: EntornoImpresion = entornoNavegador,
+): Promise<{ tipo: TipoTrabajo; error: unknown }[]> {
+  const errores: { tipo: TipoTrabajo; error: unknown }[] = [];
+  try {
+    // Se relee al imprimir: la pantalla pudo cambiarla hace un instante.
+    const vigente = await entorno.leerConfig();
+    const driver = entorno.driverDe(vigente.tipo);
+    for (const [i, t] of trabajos.entries()) {
+      if (i > 0) await entorno.esperar(PAUSA_ENTRE_TRABAJOS_MS);
+      try {
+        await driver.imprimir(t.doc, { ...vigente, copias: t.copias ?? vigente.copias });
+      } catch (error) {
+        errores.push({ tipo: t.tipo, error });
+      }
+    }
+  } catch (error) {
+    errores.push(...trabajos.map((t) => ({ tipo: t.tipo, error })));
+  }
+  return errores;
+}
+
 /** Estado de conexión del driver, en vivo. */
 export function useEstadoImpresora(driver: DriverImpresora) {
   return useSyncExternalStore(driver.suscribir, driver.estado);
@@ -84,32 +136,18 @@ export function useEstadoImpresora(driver: DriverImpresora) {
 export function useImpresora() {
   const config = useConfigImpresora();
   const [fallo, setFallo] = useState<FalloImpresion | null>(null);
-  const [imprimiendo, setImprimiendo] = useState(false);
+  /** Envíos de este componente que no han terminado (en cola o imprimiendo). */
+  const [pendientes, setPendientes] = useState(0);
   const actual = config ?? CONFIG_IMPRESORA_POR_DEFECTO;
 
-  /** Manda cada documento como un trabajo aparte; si uno falla, los demás se intentan igual. */
-  async function imprimirTrabajos(trabajos: TrabajoImpresion[]): Promise<boolean> {
-    setImprimiendo(true);
+  /** Manda los trabajos en la cola de la impresora. Regresa qué falló (null si salió todo). */
+  async function imprimirTrabajos(trabajos: TrabajoImpresion[]): Promise<FalloImpresion | null> {
+    setPendientes((n) => n + 1);
     setFallo(null);
-    const errores: { tipo: TipoTrabajo; error: unknown }[] = [];
-    try {
-      // Se relee al imprimir: la pantalla pudo cambiarla hace un instante.
-      const vigente = await leerConfigImpresora();
-      const driver = driverDe(vigente.tipo);
-      for (const [i, t] of trabajos.entries()) {
-        if (i > 0) await new Promise((resolver) => setTimeout(resolver, PAUSA_ENTRE_TRABAJOS_MS));
-        try {
-          await driver.imprimir(t.doc, { ...vigente, copias: t.copias ?? vigente.copias });
-        } catch (error) {
-          errores.push({ tipo: t.tipo, error });
-        }
-      }
-    } catch (error) {
-      errores.push(...trabajos.map((t) => ({ tipo: t.tipo, error })));
-    }
-    setFallo(falloDeTrabajos(trabajos, errores));
-    setImprimiendo(false);
-    return errores.length === 0;
+    const resultado = falloDeTrabajos(trabajos, await enColaDeImpresion(() => mandarTrabajos(trabajos)));
+    setFallo(resultado);
+    setPendientes((n) => n - 1);
+    return resultado;
   }
 
   const imprimir = (doc: TicketDocumento, tipo: TipoTrabajo = 'ticket') => imprimirTrabajos([{ tipo, doc }]);
@@ -119,7 +157,7 @@ export function useImpresora() {
     imprimirTrabajos,
     error: fallo?.mensaje ?? null,
     fallo,
-    imprimiendo,
+    imprimiendo: pendientes > 0,
     columnas: columnasDeImpresora(actual),
     imprimirAlCobrar: actual.imprimirAlCobrar,
   };

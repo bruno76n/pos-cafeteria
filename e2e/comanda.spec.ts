@@ -7,6 +7,8 @@ import {
   PIN,
   prepararDispositivo,
   respaldarConfig,
+  cobroListo,
+  nuevaVenta,
 } from './ayudas';
 
 let restaurar: () => Promise<void>;
@@ -35,10 +37,11 @@ async function venderCrepaYAgua(page: Page, folio: string) {
   await panelVenta(page)
     .getByRole('button', { name: /^Cobrar/ })
     .click();
-  const cobro = page.getByRole('dialog', { name: 'Cobro' });
+  const cobro = page.getByRole('dialog', { name: 'Cobro', exact: true });
   await cobro.getByRole('button', { name: 'Exacto' }).click();
   await cobro.getByRole('button', { name: 'Confirmar cobro' }).click();
-  await expect(panelVenta(page).getByRole('status')).toContainText(`Venta ${folio}`);
+  await expect(cobroListo(page)).toContainText(`Folio ${folio}`);
+  await nuevaVenta(page);
 }
 
 test('al cobrar salen comanda y ticket como dos trabajos, en el orden configurado', async ({ page }) => {

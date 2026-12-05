@@ -132,7 +132,6 @@ export function PanelVenta({
   totales,
   etiquetaDescuento,
   mostrarIVA,
-  resultado,
   acciones,
   puedeEditar,
   alEditar,
@@ -154,8 +153,6 @@ export function PanelVenta({
   totales: Totales;
   etiquetaDescuento: string;
   mostrarIVA: boolean;
-  /** Resultado de la última venta (se muestra con el carrito vacío). */
-  resultado: ReactNode;
   /** Botones extra junto a Vaciar (Descuento). */
   acciones: ReactNode;
   puedeEditar: (linea: LineaCarrito) => boolean;
@@ -213,7 +210,7 @@ export function PanelVenta({
 
       <div className="min-h-0 flex-1 overflow-y-auto">
         {sinNada ? (
-          (resultado ?? <p className="p-8 text-center text-grafito-suave">Toca un producto para empezar.</p>)
+          <p className="p-8 text-center text-grafito-suave">Toca un producto para empezar.</p>
         ) : (
           <>
             {pedidos.length > 0 && (

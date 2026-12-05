@@ -122,7 +122,6 @@ Teclas de 72 px. Se valida sola al completar un PIN que coincide (4–6 dígitos
 - Carrito de 380 px (340 px en 1024). La barra Cobrar mide 72 px, fondo Cafeto, texto blanco, total a 40 px. Deshabilitada si no hay nada que cobrar (ni borrador ni pedidos enviados). Encima de ella, un botón "Enviar a cocina" de ancho completo y 56 px en Grafito (deshabilitado con el borrador vacío). No es un paso obligatorio: en una venta de mostrador basta con Cobrar.
 - **Cuenta activa.** Sobre las líneas, un encabezado con "Cuenta 12 · Luis" (o "Venta nueva" si el borrador no tiene cuenta) y un botón "Cuentas" que lleva a la lista. Las líneas ya enviadas aparecen primero, en Grafito suave y sin controles de cantidad, agrupadas por un renglón "Comanda 1 · 08:42"; cada una con un botón pequeño "Anular". Debajo, "Por enviar" con el borrador y sus controles de siempre. Una comanda de anulación se muestra como renglón "Comanda 3 · anulación" con la pieza tachada.
 - En vertical, la barra inferior suma "Enviar" junto a "Ver venta" y "Cobrar".
-- Carrito vacío después de una venta: muestra "Venta A-000123" (y "Cuenta 12" si venía de una), la etiqueta "Cambio" con **$6.50** a 64 px y los botones "Imprimir ticket" y "Compartir". Desaparece al agregar el siguiente producto.
 - Carrito vacío sin venta previa: "Toca un producto para empezar."
 
 ### Cuentas abiertas
@@ -203,6 +202,29 @@ Opciones como botones de 56 px; la elegida en Grafito con texto blanco. Los prec
 
 Teclas de 64 px; el cambio en 48 px. El botón de acción vive en el panel de cada método, en Cafeto y a 72 px de alto: en Efectivo dice "Confirmar cobro" si lo recibido cubre el pendiente o "Agregar pago" si no; en Tarjeta, "Pagado con tarjeta" (con monto y referencia opcional); en Transferencia, "Marcar como pagada" (con la tarjeta de datos bancarios: banco, titular y CLABE en grupos de 4 para dictarla fácil, más la referencia). En cuanto el pendiente llega a cero la venta se confirma. La columna derecha solo lista los pagos agregados (con "Quitar") y el pendiente.
 
+### Cobro listo
+
+```
+┌─────────────────────────────────────────────────────────────────────────┐
+│ Cobro listo   Folio A-000123   Cuenta 7 · Luis                  (negro) │
+├──────────────────────────────────────────────┬──────────────────────────┤
+│ Cambio                                       │ Ticket enviado a la      │
+│                                              │ impresora                │
+│ $6.50                              (132 px)  │┌────────────────────────┐│
+│                                              ││ 🖨 Imprimir ticket  84 ││
+│ Total                              $193.50   │└────────────────────────┘│
+│ Recibido                           $200.00   │┌──────────┐┌───────────┐│
+│ Pago                              Efectivo   ││Compartir ││Reimprimir ││
+│                                              ││   68     ││comandas 68││
+│                                              │└──────────┘└───────────┘│
+│                                              │┌────────────────────────┐│
+│                                              ││    Nueva venta     76  ││
+│                                              │└────────────────────────┘│
+└──────────────────────────────────────────────┴──────────────────────────┘
+```
+
+Pantalla completa que aparece al confirmar el cobro (diálogo "Cobro listo"). Encabezado negro con "Cobro listo" (28 px), "Folio A-000123" y, si la venta viene de una cuenta, "Cuenta 7 · Luis". Izquierda: "Cambio" y el monto a 132 px (baja hasta 64 px si no cabe, en vertical), y debajo Total, Recibido y Pago ("Efectivo", "Efectivo y tarjeta"). Derecha, columna de 440 px: el estado de la impresión arriba ("Imprimiendo ticket…", "Ticket enviado a la impresora"; un error en Faltante con la causa y la ayuda en gris), "Imprimir ticket" en Grafito de 84 px, "Compartir" y "Reimprimir comandas" lado a lado de 68 px ("Imprimir comanda(s)" si la tablet no imprime sola; no aparece si nada va a cocina) y "Nueva venta" de 76 px con borde Grafito de 2 px, al fondo. Ningún botón mide menos de 64 px. En vertical las dos columnas se apilan.
+
 ### Caja actual y cierre
 
 - Con cuentas abiertas, un aviso Ámbar arriba del conteo: "Hay 2 cuentas abiertas (Cuenta 3 · Luis, Cuenta 4). Se cobrarán en el turno que esté abierto." No impide cerrar.
@@ -212,7 +234,7 @@ Teclas de 64 px; el cambio en 48 px. El botón de acción vive en el panel de ca
 
 ### Historial y detalle
 
-Tabla con filas de 56 px: folio, hora, productos (una línea, truncada), total (derecha), método(s), cajero, estado. Insignias: Cancelada (Faltante), Devuelta y Devuelta parcial (Ámbar), Por subir (Ámbar con ícono de nube). Detalle: ticket a la izquierda como vista previa, acciones a la derecha (Reimprimir ticket, Reimprimir comanda —o "Imprimir comanda cancelada" si la venta se canceló—, Compartir, Cancelar venta, Devolución). Al cancelar una venta con productos de cocina aparece un aviso Ámbar "Esta venta ya se mandó a cocina. Avisa en barra que no la preparen." con el botón "Imprimir aviso a cocina". Tras cobrar, el resultado de la venta ofrece también "Imprimir comanda" ("Reintentar comanda" si falló). Si la venta viene de una cuenta, el detalle muestra "Cuenta 12" (con enlace a sus pedidos) y un botón "Reimprimir comanda" por cada pedido ("Comanda 2 de 3").
+Tabla con filas de 56 px: folio, hora, productos (una línea, truncada), total (derecha), método(s), cajero, estado. Insignias: Cancelada (Faltante), Devuelta y Devuelta parcial (Ámbar), Por subir (Ámbar con ícono de nube). Detalle: ticket a la izquierda como vista previa, acciones a la derecha (Reimprimir ticket, Reimprimir comanda —o "Imprimir comanda cancelada" si la venta se canceló—, Compartir, Cancelar venta, Devolución). Al cancelar una venta con productos de cocina aparece un aviso Ámbar "Esta venta ya se mandó a cocina. Avisa en barra que no la preparen." con el botón "Imprimir aviso a cocina". Tras cobrar, "Cobro listo" ofrece también "Reimprimir comandas". Si la venta viene de una cuenta, el detalle muestra "Cuenta 12" (con enlace a sus pedidos) y un botón "Reimprimir comanda" por cada pedido ("Comanda 2 de 3").
 
 ### Menú
 

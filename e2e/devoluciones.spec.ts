@@ -7,6 +7,7 @@ import {
   panelVenta,
   PIN,
   prepararDispositivo,
+  nuevaVenta,
 } from './ayudas';
 
 async function venderEnEfectivo(page: Page, productos: string[]) {
@@ -19,8 +20,15 @@ async function venderEnEfectivo(page: Page, productos: string[]) {
   await panelVenta(page)
     .getByRole('button', { name: /^Cobrar/ })
     .click();
-  await page.getByRole('dialog', { name: 'Cobro' }).getByRole('button', { name: 'Exacto' }).click();
-  await page.getByRole('dialog', { name: 'Cobro' }).getByRole('button', { name: 'Confirmar cobro' }).click();
+  await page
+    .getByRole('dialog', { name: 'Cobro', exact: true })
+    .getByRole('button', { name: 'Exacto' })
+    .click();
+  await page
+    .getByRole('dialog', { name: 'Cobro', exact: true })
+    .getByRole('button', { name: 'Confirmar cobro' })
+    .click();
+  await nuevaVenta(page);
 }
 
 const autorizarCon = async (page: Page, pin: string) => {

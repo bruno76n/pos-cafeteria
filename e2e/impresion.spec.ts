@@ -6,6 +6,7 @@ import {
   panelVenta,
   PIN,
   prepararDispositivo,
+  cobroListo,
 } from './ayudas';
 
 const capturarImpresiones = async (page: Page) => {
@@ -61,10 +62,17 @@ test('impresora del sistema: se configura, persiste al recargar e imprime al cob
   await panelVenta(page)
     .getByRole('button', { name: /^Cobrar/ })
     .click();
-  await page.getByRole('dialog', { name: 'Cobro' }).getByRole('button', { name: 'Exacto' }).click();
-  await page.getByRole('dialog', { name: 'Cobro' }).getByRole('button', { name: 'Confirmar cobro' }).click();
+  await page
+    .getByRole('dialog', { name: 'Cobro', exact: true })
+    .getByRole('button', { name: 'Exacto' })
+    .click();
+  await page
+    .getByRole('dialog', { name: 'Cobro', exact: true })
+    .getByRole('button', { name: 'Confirmar cobro' })
+    .click();
   await expect.poll(impresos).toContain('Folio: K-000001');
-  await expect(panelVenta(page).getByRole('button', { name: 'Imprimir ticket' })).toBeVisible();
+  await expect(cobroListo(page).getByRole('status')).toHaveText('Ticket enviado a la impresora');
+  await expect(cobroListo(page).getByRole('button', { name: 'Imprimir ticket' })).toBeVisible();
 });
 
 test('impresora Bluetooth: buscar, errores claros, imprimir en trozos y olvidar', async ({ page }) => {
@@ -182,10 +190,16 @@ test('compartir el ticket digital (hoja del sistema o WhatsApp)', async ({ page 
   await panelVenta(page)
     .getByRole('button', { name: /^Cobrar/ })
     .click();
-  await page.getByRole('dialog', { name: 'Cobro' }).getByRole('button', { name: 'Exacto' }).click();
-  await page.getByRole('dialog', { name: 'Cobro' }).getByRole('button', { name: 'Confirmar cobro' }).click();
+  await page
+    .getByRole('dialog', { name: 'Cobro', exact: true })
+    .getByRole('button', { name: 'Exacto' })
+    .click();
+  await page
+    .getByRole('dialog', { name: 'Cobro', exact: true })
+    .getByRole('button', { name: 'Confirmar cobro' })
+    .click();
 
-  await panelVenta(page).getByRole('button', { name: 'Compartir' }).click();
+  await cobroListo(page).getByRole('button', { name: 'Compartir' }).click();
   const compartidos = () =>
     page.evaluate(() => (window as unknown as { compartidos: string[] }).compartidos.join('\n'));
   await expect.poll(compartidos).toContain('Ticket L-000001');
@@ -193,7 +207,7 @@ test('compartir el ticket digital (hoja del sistema o WhatsApp)', async ({ page 
 
   // Sin hoja de compartir: copiar o WhatsApp
   await page.evaluate(() => ((window as unknown as { conShare: boolean }).conShare = false));
-  await panelVenta(page).getByRole('button', { name: 'Compartir' }).click();
+  await cobroListo(page).getByRole('button', { name: 'Compartir' }).click();
   const whatsapp = page
     .getByRole('dialog', { name: 'Compartir ticket' })
     .getByRole('link', { name: 'Abrir WhatsApp' });

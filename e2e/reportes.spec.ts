@@ -8,6 +8,7 @@ import {
   panelVenta,
   PIN,
   prepararDispositivo,
+  nuevaVenta,
 } from './ayudas';
 
 const pesos = (centavos: number) =>
@@ -18,7 +19,7 @@ async function vender(page: Page, cantidad: number, metodo: 'Efectivo' | 'Tarjet
   await panelVenta(page)
     .getByRole('button', { name: /^Cobrar/ })
     .click();
-  const cobro = page.getByRole('dialog', { name: 'Cobro' });
+  const cobro = page.getByRole('dialog', { name: 'Cobro', exact: true });
   if (metodo === 'Efectivo') {
     await cobro.getByRole('button', { name: 'Exacto' }).click();
     await cobro.getByRole('button', { name: 'Confirmar cobro' }).click();
@@ -27,6 +28,7 @@ async function vender(page: Page, cantidad: number, metodo: 'Efectivo' | 'Tarjet
     await cobro.getByRole('button', { name: 'Pagado con tarjeta' }).click();
   }
   await expect(cobro).toBeHidden();
+  await nuevaVenta(page);
 }
 
 test('las cifras de Reportes coinciden con las ventas', async ({ page, request }) => {

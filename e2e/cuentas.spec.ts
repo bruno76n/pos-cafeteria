@@ -10,6 +10,8 @@ import {
   PIN,
   prepararDispositivo,
   respaldarConfig,
+  cobroListo,
+  nuevaVenta,
 } from './ayudas';
 
 let restaurar: () => Promise<void>;
@@ -104,11 +106,12 @@ test('enviar a cocina, agregar otro pedido, anular una línea y cobrar la cuenta
   await panelVenta(page)
     .getByRole('button', { name: /^Cobrar/ })
     .click();
-  const cobro = page.getByRole('dialog', { name: 'Cobro' });
+  const cobro = page.getByRole('dialog', { name: 'Cobro', exact: true });
   await expect(cobro).toContainText('Total a cobrar$90.00');
   await cobro.getByRole('button', { name: 'Exacto' }).click();
   await cobro.getByRole('button', { name: 'Confirmar cobro' }).click();
-  await expect(panelVenta(page).getByRole('status')).toContainText(/Venta Z-\d{6}/);
+  await expect(cobroListo(page)).toContainText(/Folio Z-\d{6}/);
+  await nuevaVenta(page);
 
   // Un solo ticket con todo, agrupado por comanda.
   await expect.poll(async () => (await trabajos()).length).toBe(4);
@@ -243,10 +246,10 @@ test('cerrar caja con cuentas abiertas avisa, deja cerrar y la cuenta se cobra e
   await panelVenta(page)
     .getByRole('button', { name: /^Cobrar/ })
     .click();
-  const cobro = page.getByRole('dialog', { name: 'Cobro' });
+  const cobro = page.getByRole('dialog', { name: 'Cobro', exact: true });
   await cobro.getByRole('button', { name: 'Exacto' }).click();
   await cobro.getByRole('button', { name: 'Confirmar cobro' }).click();
-  await expect(panelVenta(page).getByRole('status')).toContainText(/Venta X-\d{6}/);
+  await expect(cobroListo(page)).toContainText(/Folio X-\d{6}/);
 
   // La venta toma el turno del cobro; la cuenta conserva el de apertura.
   await esperarSubida(page);
@@ -290,10 +293,11 @@ test('cobrar desde otra tablet y doble cobro rechazado con un mensaje claro', as
   await panelVenta(b)
     .getByRole('button', { name: /^Cobrar/ })
     .click();
-  const cobroB = b.getByRole('dialog', { name: 'Cobro' });
+  const cobroB = b.getByRole('dialog', { name: 'Cobro', exact: true });
   await cobroB.getByRole('button', { name: 'Exacto' }).click();
   await cobroB.getByRole('button', { name: 'Confirmar cobro' }).click();
-  await expect(panelVenta(b).getByRole('status')).toContainText(/Venta V-\d{6}/);
+  await expect(cobroListo(b)).toContainText(/Folio V-\d{6}/);
+  await nuevaVenta(b);
   await esperarSubida(b);
 
   // La tablet A ve que la cuenta ya no está abierta.
@@ -318,10 +322,11 @@ test('cobrar desde otra tablet y doble cobro rechazado con un mensaje claro', as
     await panelVenta(pagina)
       .getByRole('button', { name: /^Cobrar/ })
       .click();
-    const cobro = pagina.getByRole('dialog', { name: 'Cobro' });
+    const cobro = pagina.getByRole('dialog', { name: 'Cobro', exact: true });
     await cobro.getByRole('button', { name: 'Exacto' }).click();
     await cobro.getByRole('button', { name: 'Confirmar cobro' }).click();
-    await expect(panelVenta(pagina).getByRole('status')).toContainText(/Venta [UV]-\d{6}/);
+    await expect(cobroListo(pagina)).toContainText(/Folio [UV]-\d{6}/);
+    await nuevaVenta(pagina);
   }
   await contextoA.setOffline(false);
   await contextoB.setOffline(false);

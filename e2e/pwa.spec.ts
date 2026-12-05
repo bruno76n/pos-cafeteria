@@ -1,5 +1,12 @@
 import { expect, test } from '@playwright/test';
-import { entrarCon, irAVentaConCajaAbierta, panelVenta, PIN, prepararDispositivo } from './ayudas';
+import {
+  entrarCon,
+  irAVentaConCajaAbierta,
+  panelVenta,
+  PIN,
+  prepararDispositivo,
+  cobroListo,
+} from './ayudas';
 import { PUERTO_PWA } from './puertos';
 
 test.use({ baseURL: `http://localhost:${PUERTO_PWA}` });
@@ -35,9 +42,15 @@ test('la app instalada abre y vende sin red', async ({ page, context }) => {
   await panelVenta(page)
     .getByRole('button', { name: /^Cobrar/ })
     .click();
-  await page.getByRole('dialog', { name: 'Cobro' }).getByRole('button', { name: 'Exacto' }).click();
-  await page.getByRole('dialog', { name: 'Cobro' }).getByRole('button', { name: 'Confirmar cobro' }).click();
-  await expect(panelVenta(page).getByRole('status')).toContainText(/Venta P-\d{6}/);
+  await page
+    .getByRole('dialog', { name: 'Cobro', exact: true })
+    .getByRole('button', { name: 'Exacto' })
+    .click();
+  await page
+    .getByRole('dialog', { name: 'Cobro', exact: true })
+    .getByRole('button', { name: 'Confirmar cobro' })
+    .click();
+  await expect(cobroListo(page)).toContainText(/Folio P-\d{6}/);
   await expect(page.getByRole('status').filter({ hasText: 'Sin conexión: 1 venta por subir' })).toBeVisible();
   await context.setOffline(false);
 });

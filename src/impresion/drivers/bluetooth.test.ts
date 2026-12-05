@@ -108,6 +108,23 @@ describe('driver Bluetooth', () => {
     expect(esperar).toHaveBeenCalledTimes(3);
   });
 
+  test('una escritura que no termina se da por perdida (no atora la cola de impresión)', async () => {
+    const { dispositivo } = impresoraSimulada();
+    const driver = crearDriverBluetooth({
+      bluetooth: () => ({ requestDevice: async () => dispositivo }) as unknown as Bluetooth,
+      esperar: async () => {},
+      bytes: async () => Uint8Array.of(1, 2, 3),
+      limiteEscrituraMs: 10,
+    });
+    await driver.conectar();
+    const caracteristica = (
+      await (await dispositivo.gatt!.getPrimaryServices())[0]!.getCharacteristics()
+    )[1]!;
+    caracteristica.writeValueWithoutResponse = () => new Promise(() => {});
+    await expect(driver.imprimir(doc, conImpresora())).rejects.toMatchObject({ message: M.conexionPerdida });
+    expect(driver.estado()).toBe('desconectada');
+  });
+
   test('si no aparece ninguna, sugiere RawBT (Bluetooth clásico)', async () => {
     const noEncontrada = Object.assign(new Error('User cancelled'), { name: 'NotFoundError' });
     const { driver } = crear({

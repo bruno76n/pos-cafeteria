@@ -94,7 +94,7 @@ Criterio de aceptación: las cifras coinciden con la suma de las ventas no cance
 - **Totales:** subtotal, descuento, IVA según configuración (ver §6) y total.
 - **Vaciar** con confirmación.
 - El borrador se guarda localmente en cada cambio y se recupera tras recargar o cerrar la app. Cada cuenta abierta tiene su propio borrador en cada dispositivo.
-- Después de cobrar, el carrito vacío muestra el resultado de la última venta (folio, cambio en grande, "Imprimir ticket", "Compartir") hasta que se agrega el siguiente producto. No hay pantalla intermedia que cerrar.
+- Después de cobrar aparece **"Cobro listo"** a pantalla completa: folio, cuenta y nombre; el cambio en grande con Total, Recibido y método de pago; el estado de la impresión ("Imprimiendo ticket…", "Ticket enviado a la impresora" o el error en rojo con su causa) y los botones "Imprimir ticket", "Compartir", "Reimprimir comandas" y "Nueva venta". Con "Imprimir automáticamente" el ticket sale solo al entrar (una vez); "Imprimir ticket" reimprime. "Nueva venta" regresa a la venta con el carrito vacío. Si la app se recarga antes, la pantalla vuelve a aparecer (sin imprimir otra vez).
 
 ### 5.2b Cuentas abiertas, pedidos y comandas
 
@@ -332,6 +332,8 @@ Desde la pantalla de venta con el carrito vacío y la caja abierta:
 | Latte mediano con almendra, efectivo $100 | ≤ 7 | Latte → Mediano → Almendra → Agregar → Cobrar → $100 → Confirmar cobro |
 
 La venta rápida (borrador sin cuenta → Cobrar) conserva esos mismos toques: abrir la cuenta, el pedido y la venta ocurren al confirmar el pago, sin pasos extra. Con cuentas abiertas: enviar un pedido nuevo = producto(s) → Enviar a cocina; cobrar una cuenta = tarjeta de la cuenta → Cobrar → método → confirmar.
+
+Cada flujo termina en "Cobro listo"; el toque de "Nueva venta" cierra la venta anterior y no cuenta en la siguiente.
 
 Estos flujos llevan prueba e2e que cuenta los toques.
 

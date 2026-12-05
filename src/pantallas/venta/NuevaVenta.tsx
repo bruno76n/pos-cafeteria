@@ -37,13 +37,13 @@ import { useDispositivoActual } from '@/estado/dispositivo';
 import { refUsuario, useUsuarioActivo } from '@/estado/sesion';
 import { FormularioAbrirCaja } from '@/pantallas/caja/FormularioAbrirCaja';
 import { CapaCobro } from '@/pantallas/cobro/CapaCobro';
+import { CobroListo } from '@/pantallas/cobro/CobroListo';
 import { Catalogo } from './Catalogo';
 import { DialogoDescuento } from './DialogoDescuento';
 import { HojaPersonalizacion } from './HojaPersonalizacion';
 import { DialogoAnular } from './DialogoAnular';
 import { DialogoCancelarCuenta } from './DialogoCancelarCuenta';
 import { PanelVenta } from './PanelVenta';
-import { ResultadoVenta } from './ResultadoVenta';
 import {
   datosDeCuenta,
   datosDePedido,
@@ -87,6 +87,8 @@ export function NuevaVenta() {
   const [cancelandoCuenta, setCancelandoCuenta] = useState(false);
   const [errorEnvio, setErrorEnvio] = useState<string | null>(null);
   const [comandaPendiente, setComandaPendiente] = useState<TrabajoImpresion[] | null>(null);
+  /** Lo que "Cobro listo" imprime al aparecer (solo justo después de cobrar; no tras recargar). */
+  const [imprimirAlEntrar, setImprimirAlEntrar] = useState<TrabajoImpresion[] | null>(null);
   const [disponibilidad, setDisponibilidad] = useState<Producto | null>(null);
   const autorizar = useAutorizar();
   const impresora = useImpresora();
@@ -274,18 +276,20 @@ export function NuevaVenta() {
     } = cuenta
       ? await cobrarCuenta({ ...datos, cuentaId: cuenta.id })
       : await cobrarVentaRapida({ ...datos, lineas: lineasParaVenta(carrito) });
+    // Cobro listo imprime al aparecer: una cuenta, solo el ticket (sus comandas salieron al
+    // enviarse); la venta rápida, ticket y comanda en el orden configurado.
+    const { columnas } = impresora;
+    const ticket = ticketDeVenta(venta, config!, { columnas });
+    setImprimirAlEntrar(
+      !impresora.imprimirAlCobrar
+        ? null
+        : cuenta
+          ? trabajosDeCobro(ticket)
+          : trabajosDeVentaRapida(datosDePedido(cobrada, suyos[0]!), config!, ticket, columnas),
+    );
     terminarVenta({ ventaId: venta.id, folio: venta.folio, cambio: venta.cambio, total: venta.total });
     setCobrando(null);
     setComandaPendiente(null);
-    if (impresora.imprimirAlCobrar) {
-      const { columnas } = impresora;
-      const ticket = ticketDeVenta(venta, config!, { columnas });
-      void impresora.imprimirTrabajos(
-        cuenta
-          ? trabajosDeCobro(ticket)
-          : trabajosDeVentaRapida(datosDePedido(cobrada, suyos[0]!), config!, ticket, columnas),
-      );
-    }
     setVentaAbierta(false);
   }
 
@@ -323,9 +327,6 @@ export function NuevaVenta() {
       totales={totales}
       etiquetaDescuento={etiquetaDescuento}
       mostrarIVA={config.ventas.tasaIVA > 0}
-      resultado={
-        !cuenta && ultimaVenta ? <ResultadoVenta ultima={ultimaVenta} impresora={impresora} /> : null
-      }
       acciones={
         config.ventas.descuentosPermitidos && (
           <Boton className="flex-1" onClick={() => setDescontando(true)}>
@@ -418,6 +419,17 @@ export function NuevaVenta() {
           config={config}
           alConfirmar={confirmarVenta}
           alVolver={() => setCobrando(null)}
+        />
+      )}
+      {ultimaVenta && cobrando === null && (
+        <CobroListo
+          ultima={ultimaVenta}
+          impresora={impresora}
+          alEntrar={imprimirAlEntrar}
+          alTerminar={() => {
+            setImprimirAlEntrar(null);
+            useCarrito.getState().descartarResultado();
+          }}
         />
       )}
       {cancelandoCuenta && cuenta && (

@@ -152,6 +152,28 @@ export function trabajosDePedido(
   return doc ? [{ tipo: 'comanda', doc, copias: ajustes.copias }] : [];
 }
 
+/**
+ * Todas las comandas de una cuenta, en el orden en que se enviaron (anulaciones incluidas), para
+ * "Reimprimir comandas". Una reimpresión lleva su marca y, si hubo varias, "Comanda 2 de 3".
+ */
+export function trabajosDeComandas(
+  cuenta: Pick<Cuenta, 'numero' | 'nombre' | 'dispositivoNombre'>,
+  pedidos: Pedido[],
+  config: ConfigGeneral,
+  columnas: 32 | 48,
+  opciones: { reimpresion: boolean },
+): TrabajoImpresion[] {
+  const total = pedidos.length;
+  return pedidos.flatMap((p) =>
+    trabajosDePedido(
+      datosDePedido(cuenta, p, opciones.reimpresion && total > 1 ? { totalPedidos: total } : {}),
+      config,
+      columnas,
+      { reimpresion: opciones.reimpresion, anulacion: p.tipo === 'anulacion' },
+    ),
+  );
+}
+
 /** El ticket del cliente al cobrar. */
 export const trabajosDeCobro = (ticket: TicketDocumento): TrabajoImpresion[] => [
   { tipo: 'ticket', doc: ticket },

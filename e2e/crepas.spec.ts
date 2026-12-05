@@ -6,13 +6,14 @@ import {
   panelVenta,
   PIN,
   prepararDispositivo,
+  cobroListo,
 } from './ayudas';
 
 const cobrarExacto = async (page: Page) => {
   await panelVenta(page)
     .getByRole('button', { name: /^Cobrar/ })
     .click();
-  const cobro = page.getByRole('dialog', { name: 'Cobro' });
+  const cobro = page.getByRole('dialog', { name: 'Cobro', exact: true });
   await cobro.getByRole('button', { name: 'Exacto' }).click();
   await cobro.getByRole('button', { name: 'Confirmar cobro' }).click();
 };
@@ -101,7 +102,7 @@ test('crear ingredientes y una crepa con dos tamaños, y venderla con 4 ingredie
   await expect(panel).toContainText('2 × $85.00');
 
   await cobrarExacto(page);
-  await expect(panel.getByRole('status')).toContainText('Venta Q-000001');
+  await expect(cobroListo(page)).toContainText('Folio Q-000001');
   await expect
     .poll(async () => (await leerServidor(request))('ventas').find((v) => v.folio === 'Q-000001')?.lineas, {
       timeout: 15_000,
@@ -169,7 +170,7 @@ test('crear una bebida con tamaños y un extra, y venderla', async ({ page, requ
   await expect(panelVenta(page)).toContainText('Horchata Mediano');
   await expect(panelVenta(page)).toContainText('Almendra');
   await cobrarExacto(page);
-  await expect(panelVenta(page).getByRole('status')).toContainText('Venta V-000001');
+  await expect(cobroListo(page)).toContainText('Folio V-000001');
   await expect
     .poll(async () => (await leerServidor(request))('ventas').find((v) => v.folio === 'V-000001')?.lineas, {
       timeout: 15_000,

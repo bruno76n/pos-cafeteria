@@ -17,7 +17,7 @@ interface EstadoCarrito {
   borradores: Record<string, Carrito>;
   /** Borrador de la cuenta activa. */
   carrito: Carrito;
-  /** Resultado de la última venta, visible con el carrito vacío hasta agregar el siguiente producto. */
+  /** Resultado de la última venta ("Cobro listo"), hasta tocar "Nueva venta". Sobrevive a recargas. */
   ultimaVenta: UltimaVenta | null;
   /** Línea recién agregada (para resaltarla un momento). */
   ultimaLineaId: string | null;
@@ -38,6 +38,8 @@ interface EstadoCarrito {
   pedidoEnviado: (cuentaId: string) => void;
   /** Tras cobrar: borrador de la cuenta fuera, sin cuenta activa y el resultado de la venta a la vista. */
   terminarVenta: (ultimaVenta: UltimaVenta) => void;
+  /** "Nueva venta" en Cobro listo: el resultado se quita de la vista. */
+  descartarResultado: () => void;
 }
 
 const clave = (cuentaId: string | null) => cuentaId ?? SIN_CUENTA;
@@ -130,6 +132,10 @@ export const useCarrito = create<EstadoCarrito>((set, get) => {
       activar(null, sinBorrador(get().borradores, clave(get().cuentaActivaId)));
       set({ ultimaVenta, ultimaLineaId: null });
       void guardarMeta('ultimaVenta', ultimaVenta);
+    },
+    descartarResultado: () => {
+      set({ ultimaVenta: null });
+      void guardarMeta('ultimaVenta', null);
     },
   };
 });

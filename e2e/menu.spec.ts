@@ -6,6 +6,7 @@ import {
   panelVenta,
   PIN,
   prepararDispositivo,
+  cobroListo,
 } from './ayudas';
 
 const PNG_8X8 = Buffer.from(
@@ -79,9 +80,15 @@ test('crear categoría, grupo y producto con imagen y venderlo', async ({ page, 
   await panelVenta(page)
     .getByRole('button', { name: /^Cobrar/ })
     .click();
-  await page.getByRole('dialog', { name: 'Cobro' }).getByRole('button', { name: 'Exacto' }).click();
-  await page.getByRole('dialog', { name: 'Cobro' }).getByRole('button', { name: 'Confirmar cobro' }).click();
-  await expect(panelVenta(page).getByRole('status')).toContainText('Venta R-000001');
+  await page
+    .getByRole('dialog', { name: 'Cobro', exact: true })
+    .getByRole('button', { name: 'Exacto' })
+    .click();
+  await page
+    .getByRole('dialog', { name: 'Cobro', exact: true })
+    .getByRole('button', { name: 'Confirmar cobro' })
+    .click();
+  await expect(cobroListo(page)).toContainText('Folio R-000001');
 
   await expect
     .poll(async () => (await leerServidor(request))('ventas').find((v) => v.folio === 'R-000001')?.lineas, {

@@ -20,11 +20,14 @@ export const TAMANO_TROZO = 20;
 /** Sin pausa entre trozos, el búfer de la impresora se llena y el ticket sale cortado. */
 export const PAUSA_TROZO_MS = 20;
 const ESPERA_RECONEXION_MS = 10_000;
+/** Una escritura que no termina (enlace colgado) se da por perdida: si no, la cola de impresión se atora. */
+export const LIMITE_ESCRITURA_MS = 5_000;
 
 interface Entorno {
   bluetooth: () => Bluetooth | undefined;
   esperar: (ms: number) => Promise<void>;
   bytes: (doc: TicketDocumento, config: ConfigImpresora) => Promise<Uint8Array>;
+  limiteEscrituraMs?: number;
 }
 
 const entornoNavegador: Entorno = {
@@ -146,7 +149,10 @@ export function crearDriverBluetooth(entorno: Entorno = entornoNavegador): Drive
       const bytes = await entorno.bytes(doc, config);
       try {
         for (let i = 0; i < bytes.length; i += TAMANO_TROZO) {
-          await escribir(caracteristica, bytes.slice(i, i + TAMANO_TROZO));
+          await conLimite(
+            escribir(caracteristica, bytes.slice(i, i + TAMANO_TROZO)),
+            entorno.limiteEscrituraMs ?? LIMITE_ESCRITURA_MS,
+          );
           await entorno.esperar(PAUSA_TROZO_MS);
         }
       } catch {

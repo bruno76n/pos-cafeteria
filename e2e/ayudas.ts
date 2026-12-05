@@ -69,6 +69,15 @@ export async function irAVentaConCajaAbierta(page: Page, fondo = '500') {
 
 export const panelVenta = (page: Page) => page.getByRole('complementary', { name: 'Venta actual' });
 
+/** Pantalla completa "Cobro listo" que aparece al confirmar un cobro. */
+export const cobroListo = (page: Page) => page.getByRole('dialog', { name: 'Cobro listo' });
+
+/** "Nueva venta" en Cobro listo: de regreso a la venta con el carrito vacío. */
+export async function nuevaVenta(page: Page) {
+  await cobroListo(page).getByRole('button', { name: 'Nueva venta' }).click();
+  await expect(cobroListo(page)).toBeHidden();
+}
+
 /** Lee un valor de `meta` directamente de IndexedDB (para esperar a que una escritura quede confirmada). */
 export function leerMetaLocal(page: Page, clave: string) {
   return page.evaluate(

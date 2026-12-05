@@ -160,7 +160,7 @@ export function ConfigImpresora() {
     if (!configNegocio) return;
     setPruebaEnviada(false);
     setAviso(null);
-    setPruebaEnviada(await imprimir(ticketDePrueba(configNegocio, columnasDeImpresora(config!))));
+    setPruebaEnviada((await imprimir(ticketDePrueba(configNegocio, columnasDeImpresora(config!)))) === null);
   }
 
   return (

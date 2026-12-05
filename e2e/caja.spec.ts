@@ -1,5 +1,12 @@
 import { expect, test } from '@playwright/test';
-import { entrarCon, irAVentaConCajaAbierta, leerServidor, PIN, prepararDispositivo } from './ayudas';
+import {
+  entrarCon,
+  irAVentaConCajaAbierta,
+  leerServidor,
+  PIN,
+  prepararDispositivo,
+  nuevaVenta,
+} from './ayudas';
 
 test('sin caja abierta no se vende; al abrirla el turno llega a la base', async ({ page, request }) => {
   await prepararDispositivo(page, 'C');
@@ -82,8 +89,15 @@ test('abrir, vender, registrar gasto y cerrar con faltante; el corte muestra la 
     .getByRole('complementary', { name: 'Venta actual' })
     .getByRole('button', { name: /^Cobrar/ })
     .click();
-  await page.getByRole('dialog', { name: 'Cobro' }).getByRole('button', { name: 'Exacto' }).click();
-  await page.getByRole('dialog', { name: 'Cobro' }).getByRole('button', { name: 'Confirmar cobro' }).click();
+  await page
+    .getByRole('dialog', { name: 'Cobro', exact: true })
+    .getByRole('button', { name: 'Exacto' })
+    .click();
+  await page
+    .getByRole('dialog', { name: 'Cobro', exact: true })
+    .getByRole('button', { name: 'Confirmar cobro' })
+    .click();
+  await nuevaVenta(page);
 
   await page.getByRole('navigation', { name: 'Secciones' }).getByRole('link', { name: 'Caja' }).click();
   await page.getByRole('button', { name: 'Registrar gasto' }).click();
