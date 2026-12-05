@@ -189,7 +189,12 @@ export const router = createBrowserRouter([
                 element: (
                   <ConPestanas
                     pestanas={[
-                      { a: '/ventas', texto: 'Historial', exacta: true },
+                      // Historial sigue elegido con una venta abierta (/ventas/:id).
+                      {
+                        a: '/ventas',
+                        texto: 'Historial',
+                        activa: (ruta) => ruta.startsWith('/ventas') && !ruta.startsWith('/ventas/devoluciones'),
+                      },
                       { a: '/ventas/devoluciones', texto: 'Devoluciones' },
                     ]}
                   />
@@ -197,9 +202,9 @@ export const router = createBrowserRouter([
                 children: [
                   { index: true, element: <Historial /> },
                   { path: 'devoluciones', element: <Devoluciones /> },
+                  { path: ':id', element: <DetalleVenta /> },
                 ],
               },
-              { path: ':id', element: <DetalleVenta /> },
             ],
           },
           {

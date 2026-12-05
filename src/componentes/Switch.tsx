@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { NavLink } from 'react-router';
+import { Link, NavLink, useLocation } from 'react-router';
 
 export interface OpcionSwitch<T extends string> {
   valor: T;
@@ -68,6 +68,8 @@ export interface EnlaceSwitch {
   texto: string;
   /** Solo elegido con la ruta exacta. */
   exacta?: boolean;
+  /** Cuándo está elegido, si no basta la ruta (p. ej. Historial también en `/ventas/:id`). */
+  activa?: (ruta: string) => boolean;
 }
 
 /** El mismo switch para subsecciones con ruta (Ventas › Devoluciones, Menú › Grupos…). */
@@ -80,18 +82,34 @@ export function SwitchRutas({
   enlaces: readonly EnlaceSwitch[];
   className?: string;
 }) {
+  const { pathname } = useLocation();
   return (
     <nav aria-label={etiqueta} className={`${PISTA} ${className}`}>
-      {enlaces.map((e) => (
-        <NavLink
-          key={e.a}
-          to={e.a}
-          end={e.exacta}
-          className={({ isActive }) => `${OPCION} ${isActive ? ELEGIDA : OTRA}`}
-        >
-          {e.texto}
-        </NavLink>
-      ))}
+      {enlaces.map((e) => {
+        if (e.activa) {
+          const activa = e.activa(pathname);
+          return (
+            <Link
+              key={e.a}
+              to={e.a}
+              aria-current={activa ? 'page' : undefined}
+              className={`${OPCION} ${activa ? ELEGIDA : OTRA}`}
+            >
+              {e.texto}
+            </Link>
+          );
+        }
+        return (
+          <NavLink
+            key={e.a}
+            to={e.a}
+            end={e.exacta}
+            className={({ isActive }) => `${OPCION} ${isActive ? ELEGIDA : OTRA}`}
+          >
+            {e.texto}
+          </NavLink>
+        );
+      })}
     </nav>
   );
 }

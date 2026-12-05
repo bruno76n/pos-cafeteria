@@ -212,7 +212,7 @@ Interfaz nueva con la dirección B de `docs/diseno/direccion-b.html` (solo la B)
 - [x] 21.2.1 Integrar 1 (Orden y Opciones de producto). → Todo en verde.
 - [x] 21.2.2 Integrar 2 (Cobro y Cambio y ticket). → Todo en verde.
 - [x] 21.2.3 Integrar 3 (Cuentas abiertas). → Todo en verde.
-- [ ] 21.2.4 Integrar 4 (Ventas, detalle y devoluciones). → Todo en verde.
+- [x] 21.2.4 Integrar 4 (Ventas, detalle y devoluciones). → Todo en verde.
 - [ ] 21.2.5 Integrar 5 (Caja, movimientos, cierre y cortes). → Todo en verde.
 - [ ] 21.2.6 Integrar 6 (Menú). → Todo en verde.
 - [ ] 21.2.7 Integrar 7 (Resumen y Reportes). → Todo en verde.

@@ -3,6 +3,7 @@ import { MemoryRouter } from 'react-router';
 import { describe, expect, test } from 'vitest';
 import { dibujar } from '@/pruebas/dibujar';
 import { EncabezadoPantalla, Shell } from './Shell';
+import { SwitchRutas } from './Switch';
 
 const enlaces = [
   { a: '/venta', nombre: 'Orden', icono: Coffee, principal: true },
@@ -50,5 +51,30 @@ describe('Shell', () => {
   test('fuera del Shell el encabezado se dibuja en su lugar', () => {
     const { contenedor } = dibujar(<EncabezadoPantalla titulo="Componentes" />);
     expect(contenedor.querySelector('h1')?.textContent).toBe('Componentes');
+  });
+});
+
+describe('SwitchRutas', () => {
+  const enlacesVentas = [
+    {
+      a: '/ventas',
+      texto: 'Historial',
+      activa: (ruta: string) => ruta.startsWith('/ventas') && !ruta.startsWith('/ventas/devoluciones'),
+    },
+    { a: '/ventas/devoluciones', texto: 'Devoluciones' },
+  ];
+  const elegida = (ruta: string) => {
+    const { contenedor } = dibujar(
+      <MemoryRouter initialEntries={[ruta]}>
+        <SwitchRutas etiqueta="Subsecciones" enlaces={enlacesVentas} />
+      </MemoryRouter>,
+    );
+    return [...contenedor.querySelectorAll('a[aria-current="page"]')].map((a) => a.textContent);
+  };
+
+  test('`activa` decide la opción elegida aunque la ruta no sea la del enlace', () => {
+    expect(elegida('/ventas')).toEqual(['Historial']);
+    expect(elegida('/ventas/v-123')).toEqual(['Historial']);
+    expect(elegida('/ventas/devoluciones')).toEqual(['Devoluciones']);
   });
 });
