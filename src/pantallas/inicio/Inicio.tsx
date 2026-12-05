@@ -1,175 +1,263 @@
+import { ChevronRight, Plus } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { clasesBoton } from '@/componentes/Boton';
-import { Pantalla } from '@/componentes/Pantalla';
-import { TablaCifras } from '@/componentes/TablaCifras';
+import { Fila } from '@/componentes/Fila';
+import { Insignia } from '@/componentes/Insignia';
+import { Panel } from '@/componentes/Panel';
+import { EncabezadoPantalla } from '@/componentes/Shell';
+import { Tabla } from '@/componentes/Tabla';
 import {
-  useCuentasAbiertas,
+  useConfig,
+  useCuentasAbiertasConLineas,
   useDatosDelRango,
   useDatosDelTurno,
   useDispositivoActual,
   useTurnoAbierto,
 } from '@/datos/consultas';
 import { avisoCajaAbierta, resumirTurno } from '@/dominio/caja';
-import { formatearDinero } from '@/dominio/dinero';
-import { diaLocal, formatearFecha, formatearHora } from '@/dominio/fechas';
-import { calcularReporte } from '@/dominio/reportes';
-import type { Turno } from '@/dominio/tipos';
+import { calcularTotales } from '@/dominio/carrito';
+import { NOMBRE_METODO } from '@/dominio/cobro';
+import { formatearDinero, type Centavos } from '@/dominio/dinero';
+import { diaLocal, formatearFecha, formatearHora, horaLocal } from '@/dominio/fechas';
+import { calcularReporte, type Reporte } from '@/dominio/reportes';
+import type { MetodoPago, Turno } from '@/dominio/tipos';
 import { useUsuarioActivo } from '@/estado/sesion';
+import { Barras } from '@/pantallas/reportes/componentes/Barras';
+import { contar, enumerar, etiquetaHora, fechaLarga } from '@/pantallas/reportes/componentes/textos';
 
-function Renglon({ etiqueta, valor, grande }: { etiqueta: string; valor: string; grande?: boolean }) {
+const METODOS: MetodoPago[] = ['efectivo', 'tarjeta', 'transferencia'];
+const NEGRITA = 'font-bold text-tinta';
+
+interface Cuentas {
+  cantidad: number;
+  porCobrar: Centavos;
+}
+
+/** "Hay 2 cuentas abiertas con $245.00 por cobrar." */
+function frasesCuentas(cuentas: Cuentas | null): ReactNode {
+  if (!cuentas || cuentas.cantidad === 0) return null;
   return (
-    <div className="flex items-baseline justify-between gap-4 border-b border-borde py-3 last:border-b-0">
-      <span className={grande ? 'text-seccion' : 'text-producto text-secundario'}>{etiqueta}</span>
-      <span className={`cifras ${grande ? 'text-pantalla font-bold' : 'text-seccion font-semibold'}`}>
-        {valor}
-      </span>
-    </div>
+    <>
+      {' '}
+      Hay <b className={NEGRITA}>{contar(cuentas.cantidad, 'cuenta abierta', 'cuentas abiertas')}</b> con{' '}
+      <b className={NEGRITA}>{formatearDinero(cuentas.porCobrar)}</b> por cobrar.
+    </>
   );
 }
 
-function EstadoCaja({ turno, conMontos }: { turno: Turno | null; conMontos: boolean }) {
-  const datos = useDatosDelTurno(turno?.id);
-  if (!turno) return <p className="text-producto">La caja de este dispositivo está cerrada.</p>;
-  if (!datos) return null;
-  const resumen = resumirTurno({ turno, ...datos });
+/** Cifras del día en una lectura: total, ventas, ticket promedio, ajustes, gastos y cuentas. */
+function LecturaDelDia({ r, cuentas }: { r: Reporte; cuentas: Cuentas | null }) {
+  const ajustes = [
+    r.cancelaciones.cantidad > 0 &&
+      `${contar(r.cancelaciones.cantidad, 'cancelación', 'cancelaciones')} por ${formatearDinero(r.cancelaciones.importe)}`,
+    r.devoluciones.cantidad > 0 &&
+      `${contar(r.devoluciones.cantidad, 'devolución', 'devoluciones')} por ${formatearDinero(r.devoluciones.importe)}`,
+  ].filter((t): t is string => Boolean(t));
   return (
-    <div className="flex flex-col gap-1">
-      <p className="text-producto">
-        Abierta por <strong>{turno.abiertoPor.nombre}</strong> desde las {formatearHora(turno.abiertoEn)}
-        {turno.dia !== diaLocal() && ` del ${formatearFecha(turno.abiertoEn)}`}
-      </p>
-      <p className="text-secundario">
-        {resumen.ventas} {resumen.ventas === 1 ? 'venta' : 'ventas'} en este turno
-      </p>
-      {conMontos && (
-        <p className="text-producto">
-          Efectivo esperado: <strong className="cifras">{formatearDinero(resumen.efectivoEsperado)}</strong>
-        </p>
+    <p className="mt-3 max-w-[64ch] text-producto leading-[1.6] text-secundario">
+      {r.numeroVentas > 0 ? (
+        <>
+          Llevas <b className={NEGRITA}>{formatearDinero(r.totalVendido)}</b> en{' '}
+          <b className={NEGRITA}>{contar(r.numeroVentas, 'venta', 'ventas')}</b>, con un ticket promedio de{' '}
+          <b className={NEGRITA}>{formatearDinero(r.ticketPromedio)}</b>.
+        </>
+      ) : (
+        'Todavía no hay ventas hoy.'
       )}
-    </div>
+      {ajustes.length > 0 && ` Hubo ${enumerar(ajustes)}.`}
+      {r.gastos.total > 0 && ` Los gastos suman ${formatearDinero(r.gastos.total)}.`}
+      {frasesCuentas(cuentas)}
+    </p>
   );
 }
 
-/** "3 cuentas abiertas", con enlace a la lista (solo en cajas que venden y si hay alguna). */
-function CuentasAbiertas() {
-  const cuentas = useCuentasAbiertas();
-  if (!cuentas?.length) return null;
+/** Estado de la caja de este dispositivo; el efectivo esperado solo con permiso de ver reportes. */
+function PanelCaja({
+  turno,
+  hoy,
+  conMontos,
+  cuentas,
+}: {
+  turno: Turno | null;
+  hoy: string;
+  conMontos: boolean;
+  /** Cuentas abiertas con enlace a la lista (solo si el usuario vende en esta caja). */
+  cuentas: Cuentas | null;
+}) {
+  const datos = useDatosDelTurno(turno?.id);
+  const resumen = turno && datos ? resumirTurno({ turno, ...datos }) : null;
   return (
-    <Link to="/cuentas" className="text-producto font-semibold underline">
-      {cuentas.length === 1 ? '1 cuenta abierta' : `${cuentas.length} cuentas abiertas`}
-    </Link>
+    <Panel titulo="Caja">
+      {turno ? (
+        <>
+          <Fila
+            etiqueta={`Abierta por ${turno.abiertoPor.nombre} a las ${etiquetaHora(formatearHora(turno.abiertoEn))}${
+              turno.dia !== hoy ? ` del ${formatearFecha(turno.abiertoEn)}` : ''
+            }`}
+          >
+            <Insignia tono="exito">Abierta</Insignia>
+          </Fila>
+          {resumen && <Fila etiqueta="Ventas del turno">{resumen.ventas}</Fila>}
+          {resumen && conMontos && (
+            <Fila etiqueta="Efectivo esperado">
+              <b className="text-producto font-extrabold">{formatearDinero(resumen.efectivoEsperado)}</b>
+            </Fila>
+          )}
+        </>
+      ) : (
+        <Fila etiqueta="La caja de este dispositivo está cerrada.">
+          <Insignia>Cerrada</Insignia>
+        </Fila>
+      )}
+      {cuentas && cuentas.cantidad > 0 && (
+        <Link
+          to="/cuentas"
+          className="-mx-2 flex min-h-[52px] items-center justify-between gap-4 rounded-boton px-2 active:bg-fondo"
+        >
+          <span className="font-semibold underline decoration-borde underline-offset-4">
+            {contar(cuentas.cantidad, 'cuenta abierta', 'cuentas abiertas')}
+          </span>
+          <span className="cifras flex items-center gap-1 text-secundario">
+            {formatearDinero(cuentas.porCobrar)} por cobrar
+            <ChevronRight aria-hidden size={18} />
+          </span>
+        </Link>
+      )}
+    </Panel>
   );
 }
 
-/** Inicio: cifras de hoy con verReportes; sin él, solo el estado de la caja y "Nueva venta". */
+function FormasDePago({ r }: { r: Reporte }) {
+  const total = METODOS.reduce((s, m) => s + r.porMetodo[m], 0);
+  return (
+    <Panel titulo="Formas de pago" sinRelleno>
+      <Tabla
+        etiqueta="Formas de pago"
+        filas={METODOS}
+        clave={(m) => m}
+        columnas={[
+          { titulo: 'Forma de pago', celda: (m) => NOMBRE_METODO[m] },
+          {
+            titulo: 'Del total',
+            alinear: 'derecha',
+            celda: (m) => (
+              <span className="text-tenue">
+                {total > 0 ? `${Math.round((r.porMetodo[m] * 100) / total)}%` : '—'}
+              </span>
+            ),
+          },
+          {
+            titulo: 'Importe',
+            alinear: 'derecha',
+            celda: (m) => <b>{formatearDinero(r.porMetodo[m])}</b>,
+          },
+        ]}
+      />
+    </Panel>
+  );
+}
+
+function MasVendidos({ r }: { r: Reporte }) {
+  return (
+    <Panel titulo="Más vendidos" sinRelleno>
+      <Tabla
+        etiqueta="Más vendidos hoy"
+        filas={r.productos.slice(0, 5)}
+        clave={(p) => p.productoId}
+        vacio="Todavía no hay ventas hoy."
+        columnas={[
+          { titulo: 'Producto', celda: (p) => <b>{p.nombre}</b> },
+          { titulo: 'Cantidad', alinear: 'derecha', celda: (p) => p.cantidad },
+          { titulo: 'Importe', alinear: 'derecha', celda: (p) => formatearDinero(p.importe) },
+        ]}
+      />
+    </Panel>
+  );
+}
+
+/**
+ * Resumen del día como lectura: fecha grande, un párrafo con las cifras, ventas por hora, la caja,
+ * formas de pago y más vendidos. Sin `verReportes` solo se ven la caja y las cuentas abiertas.
+ */
 export function Inicio() {
   const hoy = diaLocal();
   const dispositivo = useDispositivoActual();
   const turno = useTurnoAbierto(dispositivo?.id);
   const datos = useDatosDelRango({ desde: hoy, hasta: hoy });
+  const config = useConfig();
+  const abiertas = useCuentasAbiertasConLineas();
   const { puede, usuario } = useUsuarioActivo();
-  if (turno === undefined || !datos || !usuario) return null;
+  if (turno === undefined || !datos || !usuario || !config || !abiertas) return null;
 
+  const verCifras = puede('verReportes');
+  const vende = dispositivo?.tipo === 'caja' && puede('vender');
+  const cuentas: Cuentas | null =
+    vende || verCifras
+      ? {
+          cantidad: abiertas.length,
+          porCobrar: abiertas.reduce((s, c) => s + calcularTotales(c.lineas, null, config.ventas).total, 0),
+        }
+      : null;
   const aviso = turno ? avisoCajaAbierta(turno.dia, hoy) : null;
-  const esCaja = dispositivo?.tipo === 'caja';
-  const accionPrincipal = esCaja && (
-    <Link to="/venta" className={`${clasesBoton('primario', 'enorme')} w-full`}>
-      {turno ? 'Nueva venta' : 'Abrir caja'}
-    </Link>
-  );
-  const cuentasAbiertas = esCaja && puede('vender') && <CuentasAbiertas />;
-  const avisoCaja = aviso && (
-    <p className="rounded-boton bg-aviso-fondo p-3 text-aviso" role="alert">
-      {aviso}
-    </p>
-  );
+  const r = verCifras ? calcularReporte(datos, { desde: hoy, hasta: hoy }) : null;
+  const horaActual = horaLocal(new Date());
+  const barras =
+    r?.barras.map((b) => ({
+      clave: b.etiqueta,
+      etiqueta: etiquetaHora(b.etiqueta),
+      importe: b.importe,
+      ventas: b.ventas,
+      resaltada: Number(b.etiqueta.slice(0, 2)) === horaActual,
+    })) ?? [];
 
-  if (!puede('verReportes')) {
-    return (
-      <Pantalla titulo={`Hola, ${usuario.nombre}`}>
-        {avisoCaja}
-        <div className="flex max-w-xl flex-col gap-4 rounded-panel border border-borde bg-superficie p-6">
-          <h2 className="text-seccion font-semibold">Caja</h2>
-          <EstadoCaja turno={turno} conMontos={false} />
-          {cuentasAbiertas}
-          {accionPrincipal}
-        </div>
-      </Pantalla>
-    );
-  }
-
-  const r = calcularReporte(datos, { desde: hoy, hasta: hoy });
   return (
-    <Pantalla titulo="Hoy">
-      {avisoCaja}
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <section
-          className="rounded-panel border border-borde bg-superficie px-6 py-3"
-          aria-label="Ventas de hoy"
-        >
-          <Renglon etiqueta="Total vendido" valor={formatearDinero(r.totalVendido)} grande />
-          <Renglon etiqueta="Ventas" valor={String(r.numeroVentas)} />
-          <Renglon etiqueta="Ticket promedio" valor={formatearDinero(r.ticketPromedio)} />
-          <Renglon etiqueta="Efectivo" valor={formatearDinero(r.porMetodo.efectivo)} />
-          <Renglon etiqueta="Tarjeta" valor={formatearDinero(r.porMetodo.tarjeta)} />
-          <Renglon etiqueta="Transferencia" valor={formatearDinero(r.porMetodo.transferencia)} />
-        </section>
-        <div className="flex flex-col gap-4">
-          <section
-            className="flex flex-col gap-3 rounded-panel border border-borde bg-superficie p-5"
-            aria-label="Caja actual"
-          >
-            <h2 className="text-seccion font-semibold">Caja actual</h2>
-            <EstadoCaja turno={turno} conMontos />
-            {cuentasAbiertas}
-            {accionPrincipal}
-          </section>
-          <section
-            className="rounded-panel border border-borde bg-superficie p-5"
-            aria-label="Más vendidos hoy"
-          >
-            <h2 className="mb-2 text-seccion font-semibold">Más vendidos hoy</h2>
-            {r.productos.length === 0 ? (
-              <p className="text-secundario">Todavía no hay ventas hoy.</p>
+    <section className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4 [&>*]:shrink-0">
+      <EncabezadoPantalla
+        acciones={
+          vende && (
+            <Link to="/venta" className={clasesBoton('primario', 'grande')}>
+              {turno ? (
+                <>
+                  <Plus aria-hidden size={20} /> Nueva orden
+                </>
+              ) : (
+                'Abrir caja'
+              )}
+            </Link>
+          )
+        }
+      />
+      {aviso && (
+        <p className="rounded-panel bg-aviso-fondo px-5 py-4 font-semibold text-aviso" role="alert">
+          {aviso}
+        </p>
+      )}
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="flex min-w-0 flex-col gap-4">
+          <Panel etiqueta="Hoy">
+            <h1 className="text-total leading-tight font-extrabold tracking-tight">{fechaLarga(hoy)}</h1>
+            {r ? (
+              <LecturaDelDia r={r} cuentas={cuentas} />
             ) : (
-              <ol className="flex flex-col">
-                {r.productos.slice(0, 5).map((p, i) => (
-                  <li
-                    key={p.productoId}
-                    className="flex justify-between gap-3 border-b border-borde py-2 last:border-b-0"
-                  >
-                    <span>
-                      <span className="cifras mr-2 text-secundario">{i + 1}.</span>
-                      {p.nombre}
-                    </span>
-                    <span className="cifras text-secundario">
-                      {p.cantidad} · {formatearDinero(p.importe)}
-                    </span>
-                  </li>
-                ))}
-              </ol>
+              <p className="mt-3 max-w-[64ch] text-producto leading-[1.6] text-secundario">
+                Hola, {usuario.nombre}.{frasesCuentas(cuentas)}
+              </p>
             )}
-          </section>
-          <section
-            className="rounded-panel border border-borde bg-superficie px-5 py-2"
-            aria-label="Resumen del día"
-          >
-            <TablaCifras
-              filas={[
-                {
-                  etiqueta: `Cancelaciones (${r.cancelaciones.cantidad})`,
-                  valor: formatearDinero(r.cancelaciones.importe),
-                },
-                {
-                  etiqueta: `Devoluciones (${r.devoluciones.cantidad})`,
-                  valor: formatearDinero(r.devoluciones.importe),
-                },
-                { etiqueta: 'Gastos', valor: formatearDinero(r.gastos.total) },
-              ]}
-            />
-          </section>
+            {barras.length > 0 && (
+              <>
+                <h2 className="mt-6 mb-3 text-etiqueta font-bold text-secundario">Ventas por hora</h2>
+                <Barras etiqueta="Ventas por hora" barras={barras} />
+              </>
+            )}
+          </Panel>
+          {r && <MasVendidos r={r} />}
+        </div>
+        <div className="flex min-w-0 flex-col gap-4">
+          <PanelCaja turno={turno} hoy={hoy} conMontos={verCifras} cuentas={vende ? cuentas : null} />
+          {r && <FormasDePago r={r} />}
         </div>
       </div>
-    </Pantalla>
+    </section>
   );
 }
