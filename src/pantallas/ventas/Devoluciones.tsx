@@ -1,68 +1,118 @@
-import { useState } from 'react';
-import { Link } from 'react-router';
-import { Pantalla } from '@/componentes/Pantalla';
-import { rangoInicial, SelectorRango, type EleccionRango } from '@/componentes/SelectorRango';
+import { Link, useNavigate } from 'react-router';
+import { Panel } from '@/componentes/Panel';
+import { EncabezadoPantalla } from '@/componentes/Shell';
+import { Tabla, type ColumnaTabla } from '@/componentes/Tabla';
 import { useDatosDelRango } from '@/datos/consultas';
 import { NOMBRE_METODO } from '@/dominio/cobro';
 import { formatearDinero } from '@/dominio/dinero';
-import { formatearFechaHora } from '@/dominio/fechas';
+import { formatearFechaHora, formatearHora } from '@/dominio/fechas';
+import type { Devolucion } from '@/dominio/tipos';
+import { rangoAlDia, SwitchRango } from './componentes/SwitchRango';
+import { TextoCortado } from './componentes/TextoCortado';
+import { Vacio } from './componentes/Vacio';
+import { useFiltrosVentas } from './filtros';
 
-/** Devoluciones por fecha, con enlace a la venta original. */
+const plural = (n: number, una: string, varias: string) => `${n} ${n === 1 ? una : varias}`;
+
+/** Devoluciones por fecha; cada una lleva a su venta original. */
 export function Devoluciones() {
-  const [rango, setRango] = useState<EleccionRango>(rangoInicial);
+  const navegar = useNavigate();
+  const { rangoDevoluciones, cambiarRangoDevoluciones } = useFiltrosVentas();
+  const rango = rangoAlDia(rangoDevoluciones);
   const datos = useDatosDelRango(rango.rango);
-  if (!datos) return null;
-  const devoluciones = [...datos.devoluciones].sort((a, b) => b.fecha.localeCompare(a.fecha));
+  const devoluciones = [...(datos?.devoluciones ?? [])].sort((a, b) => b.fecha.localeCompare(a.fecha));
   const total = devoluciones.reduce((s, d) => s + d.monto, 0);
+  const variosDias = rango.rango.desde !== rango.rango.hasta;
+
+  const columnas: ColumnaTabla<Devolucion>[] = [
+    {
+      titulo: variosDias ? 'Fecha' : 'Hora',
+      celda: (d) => (
+        <span className="cifras whitespace-nowrap text-secundario">
+          {variosDias ? formatearFechaHora(d.fecha) : formatearHora(d.fecha)}
+        </span>
+      ),
+    },
+    {
+      titulo: 'Venta',
+      celda: (d) => (
+        <Link
+          to={`/ventas/${d.ventaId}`}
+          className="cifras font-bold whitespace-nowrap"
+          onClick={(e) => e.stopPropagation()}
+        >
+          {d.folioVenta}
+        </Link>
+      ),
+    },
+    {
+      titulo: 'Motivo',
+      ancho: 'w-full',
+      celda: (d) => <TextoCortado texto={d.motivo} />,
+    },
+    {
+      titulo: 'Reembolso en',
+      celda: (d) => <span className="whitespace-nowrap">{NOMBRE_METODO[d.metodo]}</span>,
+    },
+    {
+      titulo: 'Usuario',
+      celda: (d) => (
+        <span className="flex flex-col whitespace-nowrap">
+          <span className="text-secundario">{d.usuario.nombre}</span>
+          {d.autorizadoPor && (
+            <span className="text-etiqueta text-tenue">Autorizó {d.autorizadoPor.nombre}</span>
+          )}
+        </span>
+      ),
+    },
+    {
+      titulo: 'Monto',
+      alinear: 'derecha',
+      celda: (d) => <span className="font-bold whitespace-nowrap">{formatearDinero(d.monto)}</span>,
+    },
+  ];
 
   return (
-    <Pantalla titulo="Devoluciones">
-      <SelectorRango valor={rango} alCambiar={setRango} maximoDias={35} />
-      {devoluciones.length === 0 ? (
-        <p className="p-8 text-center text-secundario">No hay devoluciones en estas fechas.</p>
-      ) : (
-        <div className="overflow-x-auto rounded-panel border border-borde bg-superficie">
-          <table className="w-full min-w-[760px]">
-            <thead>
-              <tr className="border-b border-borde text-left text-etiqueta text-secundario">
-                <th className="px-4 py-3 font-normal">Fecha</th>
-                <th className="px-4 py-3 font-normal">Venta</th>
-                <th className="px-4 py-3 font-normal">Motivo</th>
-                <th className="px-4 py-3 font-normal">Reembolso en</th>
-                <th className="px-4 py-3 font-normal">Usuario</th>
-                <th className="px-4 py-3 text-right font-normal">Monto</th>
-              </tr>
-            </thead>
-            <tbody>
-              {devoluciones.map((d) => (
-                <tr key={d.id} className="h-14 border-b border-borde">
-                  <td className="cifras px-4 text-secundario">{formatearFechaHora(d.fecha)}</td>
-                  <td className="px-4">
-                    <Link
-                      to={`/ventas/${d.ventaId}`}
-                      className="cifras font-semibold underline underline-offset-4"
-                    >
-                      {d.folioVenta}
-                    </Link>
-                  </td>
-                  <td className="max-w-64 truncate px-4">{d.motivo}</td>
-                  <td className="px-4">{NOMBRE_METODO[d.metodo]}</td>
-                  <td className="px-4 text-secundario">{d.usuario.nombre}</td>
-                  <td className="cifras px-4 text-right font-semibold">{formatearDinero(d.monto)}</td>
-                </tr>
+    <section className="flex min-h-0 flex-1 flex-col p-4">
+      <EncabezadoPantalla
+        titulo="Devoluciones"
+        detalle={
+          datos && (
+            <span className="max-sm:hidden">
+              {plural(devoluciones.length, 'devolución', 'devoluciones')} · {formatearDinero(total)}
+            </span>
+          )
+        }
+      />
+      <Panel etiqueta="Lista de devoluciones" sinRelleno className="min-h-0 flex-1">
+        <div className="flex h-full flex-col">
+          <div className="flex flex-wrap items-center gap-2 border-b border-borde p-3">
+            <SwitchRango valor={rango} alCambiar={cambiarRangoDevoluciones} maximoDias={35} />
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto">
+            {datos &&
+              (devoluciones.length === 0 ? (
+                <Vacio titulo="No hay devoluciones en estas fechas.">
+                  Las devoluciones se hacen desde el detalle de la venta, en Historial.
+                </Vacio>
+              ) : (
+                <>
+                  <Tabla
+                    etiqueta="Devoluciones"
+                    columnas={columnas}
+                    filas={devoluciones}
+                    clave={(d) => d.id}
+                    alElegir={(d) => navegar(`/ventas/${d.ventaId}`)}
+                  />
+                  <p className="flex min-h-[52px] items-center justify-between border-t border-borde px-4 font-bold">
+                    <span>Total ({devoluciones.length})</span>
+                    <span className="cifras">{formatearDinero(total)}</span>
+                  </p>
+                </>
               ))}
-            </tbody>
-            <tfoot>
-              <tr>
-                <td colSpan={5} className="px-4 py-3 font-semibold">
-                  Total ({devoluciones.length})
-                </td>
-                <td className="cifras px-4 py-3 text-right font-bold">{formatearDinero(total)}</td>
-              </tr>
-            </tfoot>
-          </table>
+          </div>
         </div>
-      )}
-    </Pantalla>
+      </Panel>
+    </section>
   );
 }
