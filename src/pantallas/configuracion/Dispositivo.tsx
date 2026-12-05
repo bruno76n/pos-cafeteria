@@ -46,7 +46,9 @@ function OtrosDispositivos({ miId }: { miId: string }) {
             key={d.id}
             etiqueta={<span className={d.activo ? '' : 'text-secundario'}>{d.nombre}</span>}
             descripcion={
-              d.tipo === 'caja' ? `Folios ${d.prefijo}-…, último ${d.ultimoFolio}` : 'Solo consulta'
+              d.tipo !== 'caja'
+                ? 'Solo consulta'
+                : `Folios ${d.prefijo}-…, ${d.ultimoFolio ? `último ${d.ultimoFolio}` : 'sin ventas todavía'}`
             }
           >
             {!d.activo && <Insignia tono="aviso">Desactivada</Insignia>}
