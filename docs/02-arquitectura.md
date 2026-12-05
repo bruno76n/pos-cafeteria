@@ -324,7 +324,19 @@ Si el rango pedido cabe en los 35 días locales, Reportes calcula con los datos 
 
 ### Indicador de sincronización
 
-`estadoSync` combina `navigator.onLine`, el resultado del último push/pull y `GET /api/salud`. Muestra "En línea" o "Sin conexión: N ventas por subir" (N = operaciones de ventas en la outbox). Las ventas con operación pendiente llevan la insignia "Por subir" en el historial.
+`estadoSync` guarda `sinRed` y un error por dirección (`errores.push` y `errores.pull`), y de ahí sale el estado:
+
+| Estado | Cuándo | Lo quita |
+|---|---|---|
+| "Sin conexión" | Una petición no tuvo respuesta (sin red o timeout: `ErrorApi` tipo `red`) o el navegador avisó `offline` | Cualquier respuesta exitosa: push, pull o `GET /api/salud` |
+| "Error de sincronización" | El servidor respondió 5xx, 408 o 429 (tipo `servidor`), una respuesta incompleta, un error al guardar el pull en Dexie o `errores` en el pull | El siguiente éxito de esa misma dirección (un push exitoso no esconde un pull que sigue fallando) |
+| "En línea" | Ninguno de los dos | – |
+
+Push y pull llevan **esperas crecientes separadas**: un pull que falla no retrasa la subida de las ventas. `sincronizar` baja aunque el push esté en espera o el servidor lo rechace; solo se salta el pull si el push no tuvo respuesta. Con "Sin conexión", antes de reintentar se pregunta a `GET /api/salud` (5 s, sin sesión): si responde, se sincroniza de inmediato. El evento `online` dispara una sincronización forzada, pero no pone "En línea" por sí solo. Tras un 5xx en un lote de varias operaciones se manda una por una (como tras un 400) para que lo anterior a la operación que falla sí suba.
+
+El pull tolera una tabla que el servidor no puede leer: las demás bajan y la respuesta trae `errores: [{ tabla, mensaje }]`. Las filas de esa tabla no se brincan: la página se corta antes de su primera fila pendiente para que el cursor no la pase. Una tabla que no existe no tiene filas y no corta nada. Si el error de Postgres es de tabla o columna inexistente (42P01, 42703), el mensaje es "Falta aplicar las migraciones en el servidor (npm run db:migrar)." (también en el 500 de cualquier ruta). Todas las respuestas de `/api` llevan `Cache-Control: no-store` y el cliente pide con `cache: 'no-store'`.
+
+En el indicador, N = ventas con operaciones en la outbox. Las ventas con operación pendiente llevan la insignia "Por subir" en el historial.
 
 ## 7. Cuenta, dispositivo y PIN
 

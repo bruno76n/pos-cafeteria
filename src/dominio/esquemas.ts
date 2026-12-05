@@ -489,6 +489,8 @@ export const esquemaRespuestaPull = z.object({
   filas: z.array(esquemaFilaPull),
   rev: z.number().int(),
   hayMas: z.boolean(),
+  /** Tablas que el servidor no pudo leer: las demás bajan igual (p. ej. una migración sin aplicar). */
+  errores: z.array(z.object({ tabla: z.string(), mensaje: z.string() })).optional(),
 });
 
 export const esquemaPeticionAcceso = z.object({

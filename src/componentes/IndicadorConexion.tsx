@@ -1,40 +1,48 @@
-import { Cloud, CloudOff } from 'lucide-react';
-import { useEstadoSync, useVentasPorSubir } from '@/datos/estadoSync';
+import { Cloud, CloudAlert, CloudOff } from 'lucide-react';
+import { useConexion, useVentasPorSubir } from '@/datos/estadoSync';
 
-/** "En línea" o "Sin conexión: 3 ventas por subir" (en celular, versión corta). */
+/**
+ * "En línea", "Sin conexión: 3 ventas por subir" o "Error de sincronización" (en celular, versión
+ * corta). Sin conexión es que no hay red; error es que el servidor respondió con un error.
+ */
 export function IndicadorConexion() {
-  const enLinea = useEstadoSync((s) => s.enLinea);
+  const conexion = useConexion();
   const porSubir = useVentasPorSubir();
   const ventas = `${porSubir} ${porSubir === 1 ? 'venta' : 'ventas'} por subir`;
-  const largo = enLinea
-    ? porSubir > 0
-      ? `En línea · ${ventas}`
-      : 'En línea'
-    : porSubir > 0
-      ? `Sin conexión: ${ventas}`
-      : 'Sin conexión';
-  const corto = enLinea
-    ? porSubir > 0
-      ? `${porSubir}`
-      : ''
-    : porSubir > 0
-      ? `Sin red · ${porSubir}`
-      : 'Sin red';
+  const textos = {
+    'en-linea': {
+      largo: porSubir > 0 ? `En línea · ${ventas}` : 'En línea',
+      corto: porSubir > 0 ? `${porSubir}` : '',
+    },
+    'sin-conexion': {
+      largo: porSubir > 0 ? `Sin conexión: ${ventas}` : 'Sin conexión',
+      corto: porSubir > 0 ? `Sin red · ${porSubir}` : 'Sin red',
+    },
+    error: {
+      largo: porSubir > 0 ? `Error de sincronización: ${ventas}` : 'Error de sincronización',
+      corto: porSubir > 0 ? `Error · ${porSubir}` : 'Error',
+    },
+  }[conexion];
+  const Icono = conexion === 'en-linea' ? Cloud : conexion === 'sin-conexion' ? CloudOff : CloudAlert;
   return (
     <span
       role="status"
-      aria-label={largo}
+      aria-label={textos.largo}
       className={`flex shrink-0 items-center gap-2 text-etiqueta ${
-        enLinea ? 'text-white/70' : 'rounded-boton bg-ambar-fondo px-3 py-1 font-semibold text-ambar'
+        conexion === 'en-linea'
+          ? 'text-white/70'
+          : conexion === 'sin-conexion'
+            ? 'rounded-boton bg-ambar-fondo px-3 py-1 font-semibold text-ambar'
+            : 'rounded-boton bg-papel px-3 py-1 font-semibold text-faltante'
       }`}
     >
-      {enLinea ? <Cloud aria-hidden size={18} /> : <CloudOff aria-hidden size={18} />}
+      <Icono aria-hidden size={18} />
       <span aria-hidden className="max-sm:hidden">
-        {largo}
+        {textos.largo}
       </span>
-      {corto && (
+      {textos.corto && (
         <span aria-hidden className="sm:hidden">
-          {corto}
+          {textos.corto}
         </span>
       )}
     </span>

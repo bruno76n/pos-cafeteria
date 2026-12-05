@@ -21,7 +21,7 @@ export async function iniciarSesion(
     return { ok: true };
   } catch (error) {
     if (!(error instanceof ErrorApi)) throw error;
-    if (error.tipo === 'red' && !error.status) {
+    if (error.tipo === 'red') {
       return {
         ok: false,
         error: anterior

@@ -14,10 +14,15 @@ import type {
 
 const BASE = import.meta.env.VITE_API_URL || '/api';
 
-/** red: sin conexión, timeout o 5xx (se reintenta). sesion: 401. peticion: otro 4xx. */
+/**
+ * red: no hubo respuesta (sin conexión o timeout). servidor: el servidor respondió con 5xx, 408 o
+ * 429 (se reintenta, pero la red sí funciona). sesion: 401. peticion: otro 4xx.
+ */
+export type TipoErrorApi = 'red' | 'servidor' | 'sesion' | 'peticion';
+
 export class ErrorApi extends Error {
   constructor(
-    readonly tipo: 'red' | 'sesion' | 'peticion',
+    readonly tipo: TipoErrorApi,
     mensaje: string,
     readonly status?: number,
   ) {
@@ -36,6 +41,7 @@ export interface TicketPublico {
 export interface ClienteApi {
   push(token: string, operaciones: Operacion[]): Promise<RespuestaPush>;
   pull(token: string, desde: number): Promise<RespuestaPull>;
+  salud(): Promise<{ ok: boolean }>;
 }
 
 async function pedir<T>(
@@ -47,6 +53,8 @@ async function pedir<T>(
   try {
     res = await fetch(`${BASE}${ruta}`, {
       ...init,
+      // Nunca de una caché: el resultado dice si hay conexión y qué cambió en el servidor.
+      cache: 'no-store',
       headers: {
         ...(init.body ? { 'Content-Type': 'application/json' } : {}),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
@@ -61,7 +69,7 @@ async function pedir<T>(
   const mensaje = cuerpo?.error ?? `Error ${res.status}`;
   if (res.status === 401) throw new ErrorApi('sesion', mensaje, 401);
   if (res.status >= 500 || res.status === 429 || res.status === 408)
-    throw new ErrorApi('red', mensaje, res.status);
+    throw new ErrorApi('servidor', mensaje, res.status);
   throw new ErrorApi('peticion', mensaje, res.status);
 }
 

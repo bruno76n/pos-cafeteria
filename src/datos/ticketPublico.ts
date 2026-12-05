@@ -21,7 +21,9 @@ export function useTicketPublico(ventaId: string | undefined): Estado {
             mensaje:
               e instanceof ErrorApi && e.tipo === 'red'
                 ? 'Sin conexión. Vuelve a intentar en un momento.'
-                : 'No encontramos este ticket.',
+                : e instanceof ErrorApi && e.tipo === 'servidor'
+                  ? 'No se pudo cargar el ticket. Vuelve a intentar en un momento.'
+                  : 'No encontramos este ticket.',
           },
         }),
     );

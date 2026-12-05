@@ -5,19 +5,28 @@ import type { FilaPull, TablaSync } from '@/dominio/tipos';
 import { api, ErrorApi, type ClienteApi } from './api';
 import { bd, guardarMeta, leerMeta, type Meta, type OperacionOutbox } from './bd';
 import { alEscribir } from './escrituras';
-import { marcarEstado } from './estadoSync';
+import {
+  marcarErrorServidor,
+  marcarExito,
+  marcarMensaje,
+  marcarSinRed,
+  useEstadoSync,
+  type DireccionSync,
+} from './estadoSync';
 
 // Motor de sincronización (docs/02-arquitectura.md §6). Único lugar, junto con el login,
 // que toca la red. Push de la outbox en lotes y pull paginado por rev.
 
-/** Esperas crecientes tras errores de red o 5xx. */
+/** Esperas crecientes tras errores de red o del servidor (cada dirección lleva la suya). */
 export const ESPERAS_MS = [5_000, 15_000, 30_000, 60_000];
 const INTERVALO_MS = 15_000;
 const RETARDO_TRAS_ESCRITURA_MS = 1_000;
 
 export const MENSAJE_SESION_EXPIRADA = 'La sesión de este dispositivo expiró. Vuelve a iniciar sesión.';
 
-export type ResultadoSync = 'ok' | 'sin-sesion' | 'sesion-expirada' | 'error-red' | 'en-espera';
+/** error-red: sin respuesta (sin red o timeout). error-servidor: el servidor respondió con error. */
+export type ResultadoSync =
+  'ok' | 'sin-sesion' | 'sesion-expirada' | 'error-red' | 'error-servidor' | 'en-espera';
 
 const clave = (tabla: TablaSync, id: string) => `${tabla}:${id}`;
 
@@ -48,22 +57,57 @@ export function armarLote(pendientes: OperacionOutbox[], unaPorUna = false): Ope
   return lote;
 }
 
+/** Espera creciente tras fallos seguidos de una dirección (push o pull). */
+class Espera {
+  private fallos = 0;
+  private hasta = 0;
+
+  constructor(private readonly ahora: () => number) {}
+
+  get ms(): number {
+    return this.fallos === 0 ? 0 : ESPERAS_MS[Math.min(this.fallos, ESPERAS_MS.length) - 1]!;
+  }
+
+  get activa(): boolean {
+    return this.ahora() < this.hasta;
+  }
+
+  fallo() {
+    this.fallos += 1;
+    this.hasta = this.ahora() + this.ms;
+  }
+
+  exito() {
+    this.fallos = 0;
+    this.hasta = 0;
+  }
+}
+
 export class MotorSync {
   private pushEnCurso: Promise<ResultadoSync> | null = null;
   private pullEnCurso: Promise<ResultadoSync> | null = null;
-  private fallosSeguidos = 0;
-  private reintentarDesde = 0;
+  /** Separadas: un pull que falla no debe retrasar la subida de las ventas (ni al revés). */
+  private readonly esperaPush: Espera;
+  private readonly esperaPull: Espera;
   private temporizadores: ReturnType<typeof setTimeout>[] = [];
   private limpiezas: (() => void)[] = [];
 
   constructor(
     private readonly cliente: ClienteApi = api,
-    private readonly ahora: () => number = Date.now,
-  ) {}
+    ahora: () => number = Date.now,
+  ) {
+    this.esperaPush = new Espera(ahora);
+    this.esperaPull = new Espera(ahora);
+  }
 
-  /** Espera antes del siguiente intento según los fallos seguidos (0 si no hay fallos). */
+  /** Espera antes del siguiente push según sus fallos seguidos (0 si no hay fallos). */
   get esperaMs(): number {
-    return this.fallosSeguidos === 0 ? 0 : ESPERAS_MS[Math.min(this.fallosSeguidos, ESPERAS_MS.length) - 1]!;
+    return this.esperaPush.ms;
+  }
+
+  /** Espera antes del siguiente pull según sus fallos seguidos. */
+  get esperaPullMs(): number {
+    return this.esperaPull.ms;
   }
 
   private async token(): Promise<string | null> {
@@ -73,19 +117,42 @@ export class MotorSync {
 
   private async expirarSesion(sesion: Meta['sesion'] | undefined) {
     if (sesion) await guardarMeta('sesion', { ...sesion, expirada: true });
-    marcarEstado({ ultimoError: MENSAJE_SESION_EXPIRADA });
+    marcarMensaje(MENSAJE_SESION_EXPIRADA);
   }
 
-  private registrarFallo(error: ErrorApi) {
-    this.fallosSeguidos += 1;
-    this.reintentarDesde = this.ahora() + this.esperaMs;
-    marcarEstado({ enLinea: false, ultimoError: error.message });
+  private espera(direccion: DireccionSync): Espera {
+    return direccion === 'push' ? this.esperaPush : this.esperaPull;
   }
 
-  private registrarExito() {
-    this.fallosSeguidos = 0;
-    this.reintentarDesde = 0;
-    marcarEstado({ enLinea: true, ultimoError: null });
+  /** Sin respuesta → "Sin conexión"; el servidor respondió con error → "Error de sincronización". */
+  private registrarFallo(direccion: DireccionSync, error: ErrorApi): ResultadoSync {
+    this.espera(direccion).fallo();
+    if (error.tipo === 'red') {
+      marcarSinRed(error.message);
+      return 'error-red';
+    }
+    marcarErrorServidor(direccion, error.status ? `${error.message} (${error.status})` : error.message);
+    return 'error-servidor';
+  }
+
+  private registrarExito(direccion: DireccionSync) {
+    this.espera(direccion).exito();
+    marcarExito(direccion);
+  }
+
+  /** GET /api/salud: barato y sin sesión. Si responde, la red volvió. */
+  private async comprobarConexion(): Promise<boolean> {
+    try {
+      await this.cliente.salud();
+      marcarExito();
+      return true;
+    } catch (error) {
+      if (!(error instanceof ErrorApi)) throw error;
+      if (error.tipo === 'red') return false;
+      // El servidor contestó (con error): la red funciona; el push y el pull dirán qué falla.
+      marcarExito();
+      return true;
+    }
   }
 
   /** Sube la outbox en orden, en lotes de hasta 100. Solo un push a la vez. */
@@ -97,8 +164,9 @@ export class MotorSync {
   }
 
   private async hacerPush(forzar: boolean): Promise<ResultadoSync> {
-    if (!forzar && this.ahora() < this.reintentarDesde) return 'en-espera';
-    // Tras un 400/413 se manda una por una para aislar la operación que el servidor no acepta.
+    if (!forzar && this.esperaPush.activa) return 'en-espera';
+    // Tras un 400/413 o un 5xx se manda una por una para aislar la operación que falla: las
+    // anteriores suben y la cola no se queda reintentando el lote completo.
     let unaPorUna = false;
     for (;;) {
       const sesion = await leerMeta('sesion');
@@ -114,8 +182,8 @@ export class MotorSync {
         const operaciones = lote.map(({ orden: _o, intentos: _i, ultimoError: _u, ...op }) => op);
         const { resultados } = await this.cliente.push(token, operaciones);
         const sinRespuesta = await this.aplicarResultados(lote, resultados);
-        if (sinRespuesta > 0) throw new ErrorApi('red', 'Respuesta incompleta del servidor.');
-        this.registrarExito();
+        if (sinRespuesta > 0) throw new ErrorApi('servidor', 'Respuesta incompleta del servidor.');
+        this.registrarExito('push');
       } catch (error) {
         if (!(error instanceof ErrorApi)) throw error;
         if (error.tipo === 'sesion') {
@@ -133,14 +201,17 @@ export class MotorSync {
           }
           continue;
         }
+        if (error.tipo === 'servidor' && lote.length > 1) {
+          unaPorUna = true;
+          continue;
+        }
         await bd.outbox.bulkUpdate(
           lote.map((o) => ({
             key: o.orden!,
             changes: { intentos: o.intentos + 1, ultimoError: error.message },
           })),
         );
-        this.registrarFallo(error);
-        return 'error-red';
+        return this.registrarFallo('push', error);
       }
     }
   }
@@ -177,36 +248,53 @@ export class MotorSync {
   }
 
   /** Baja los cambios del servidor desde el cursor, página por página. */
-  pull(): Promise<ResultadoSync> {
-    this.pullEnCurso ??= this.hacerPull().finally(() => {
+  pull(opciones: { forzar?: boolean } = {}): Promise<ResultadoSync> {
+    this.pullEnCurso ??= this.hacerPull(opciones.forzar ?? false).finally(() => {
       this.pullEnCurso = null;
     });
     return this.pullEnCurso;
   }
 
-  private async hacerPull(): Promise<ResultadoSync> {
+  private async hacerPull(forzar: boolean): Promise<ResultadoSync> {
     const sesion = await leerMeta('sesion');
     const token = await this.token();
     if (!token) return sesion ? 'sesion-expirada' : 'sin-sesion';
+    if (!forzar && this.esperaPull.activa) return 'en-espera';
+    /** Tablas que el servidor no pudo leer: lo demás sí baja. */
+    const tablasConError = new Map<string, string>();
     try {
       for (;;) {
         const desde = (await leerMeta('cursorPull')) ?? 0;
         const pagina = await this.cliente.pull(token, desde);
         await this.aplicarPagina(pagina.filas, pagina.rev);
+        for (const e of pagina.errores ?? []) tablasConError.set(e.tabla, e.mensaje);
         if (!pagina.hayMas) break;
       }
-      await guardarMeta('primerPullCompleto', true);
-      this.registrarExito();
-      return 'ok';
     } catch (error) {
-      if (!(error instanceof ErrorApi)) throw error;
-      if (error.tipo === 'sesion') {
+      if (error instanceof ErrorApi && error.tipo === 'sesion') {
         await this.expirarSesion(sesion);
         return 'sesion-expirada';
       }
-      this.registrarFallo(error);
-      return 'error-red';
+      // Un error al guardar en la tablet también es de sincronización (y no de red).
+      const e =
+        error instanceof ErrorApi
+          ? error
+          : new ErrorApi('servidor', `No se pudieron guardar los cambios en esta tablet: ${String(error)}`);
+      return this.registrarFallo('pull', e);
     }
+    await guardarMeta('primerPullCompleto', true);
+    if (tablasConError.size > 0) {
+      // Sin espera creciente: las demás tablas siguen bajando con normalidad.
+      this.esperaPull.exito();
+      const mensajes = [...new Set(tablasConError.values())].join(' ');
+      marcarErrorServidor(
+        'pull',
+        `No se pudieron bajar ${[...tablasConError.keys()].join(', ')}. ${mensajes}`,
+      );
+      return 'error-servidor';
+    }
+    this.registrarExito('pull');
+    return 'ok';
   }
 
   /** Aplica una página del pull sin pisar registros con operaciones pendientes (lo local gana). */
@@ -238,13 +326,22 @@ export class MotorSync {
     });
   }
 
-  /** Push y luego pull. */
+  /**
+   * Push y luego pull. El pull corre aunque el push esté en espera o el servidor lo rechace (cada
+   * uno lleva su espera); solo se salta si el push no tuvo respuesta. Sin conexión, antes de
+   * reintentar se pregunta a /api/salud: si responde, se sincroniza de inmediato.
+   */
   async sincronizar(opciones: { forzar?: boolean } = {}): Promise<ResultadoSync> {
-    const r = await this.push(opciones);
-    if (r === 'sesion-expirada' || r === 'sin-sesion') return r;
-    if (r === 'error-red' || r === 'en-espera') return r;
+    let forzar = opciones.forzar ?? false;
+    if (!forzar && useEstadoSync.getState().sinRed && (await leerMeta('sesion'))) {
+      if (!(await this.comprobarConexion())) return 'error-red';
+      forzar = true;
+    }
+    const r = await this.push({ forzar });
+    if (r === 'sesion-expirada' || r === 'sin-sesion' || r === 'error-red') return r;
     await this.limpiarAntiguos();
-    return this.pull();
+    const p = await this.pull({ forzar });
+    return p === 'ok' ? r : p;
   }
 
   /**
@@ -303,11 +400,9 @@ export class MotorSync {
     };
     const tras = () => programar(() => void this.sincronizar(), RETARDO_TRAS_ESCRITURA_MS);
     const intervalo = setInterval(() => void this.sincronizar(), INTERVALO_MS);
-    const enLinea = () => {
-      marcarEstado({ enLinea: true });
-      void this.sincronizar({ forzar: true });
-    };
-    const sinLinea = () => marcarEstado({ enLinea: false });
+    // El evento `online` no basta para decir "En línea": lo dice la respuesta del servidor.
+    const enLinea = () => void this.sincronizar({ forzar: true });
+    const sinLinea = () => marcarSinRed();
     const alEnfocar = () => {
       if (document.visibilityState === 'visible') void this.sincronizar();
     };

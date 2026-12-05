@@ -63,7 +63,7 @@ Inventario y recetas, alertas de agotados, facturación electrónica (CFDI), pla
 
 **4.4 Bloqueo con PIN.** Pantalla con teclado numérico propio. Cada PIN es único (4 a 6 dígitos), así que el PIN identifica al usuario. Tras 5 intentos fallidos, espera de 30 segundos. Desde la barra superior: "Cambiar usuario" y "Bloquear". Bloqueo automático por inactividad configurable por dispositivo (por defecto, desactivado). Una recarga de la app vuelve a pedir PIN, pero conserva el carrito.
 
-**4.5 Conexión y sincronización.** Indicador siempre visible en la barra superior: "En línea", o "Sin conexión: 3 ventas por subir". Las ventas pendientes de subir muestran la insignia "Por subir" en el historial. Si una escritura es rechazada al sincronizar, aparece un aviso persistente para el Administrador con el folio y la opción de reintentar.
+**4.5 Conexión y sincronización.** Indicador siempre visible en la barra superior con tres estados: "En línea"; "Sin conexión: 3 ventas por subir" (no hay red: ninguna petición tiene respuesta); y "Error de sincronización" (la red funciona pero el servidor respondió con un error al subir o al bajar; el Administrador ve el detalle y "Reintentar"). Cualquier respuesta exitosa (subir, bajar o `/api/salud`) quita "Sin conexión"; el error de sincronización se quita cuando lo que fallaba vuelve a funcionar. Las ventas pendientes de subir muestran la insignia "Por subir" en el historial. Si una escritura es rechazada al sincronizar, aparece un aviso persistente para el Administrador con el folio y la opción de reintentar.
 
 ## 5. Módulos
 

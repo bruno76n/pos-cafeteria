@@ -57,7 +57,7 @@ Los tokens van como variables CSS en `src/estilos/global.css` (bloque `@theme` d
 
 Tablet horizontal (1280×800 y 1180×820 como referencia; mínimo 1024×768).
 
-- **Barra superior (56 px):** a la izquierda, nombre del negocio y del dispositivo; a la derecha, indicador de conexión y el usuario activo (al tocarlo: "Cambiar usuario" y "Bloquear").
+- **Barra superior (56 px):** a la izquierda, nombre del negocio y del dispositivo; a la derecha, indicador de conexión ("En línea" en blanco tenue; "Sin conexión" en ámbar; "Error de sincronización" en rojo sobre papel) y el usuario activo (al tocarlo: "Cambiar usuario" y "Bloquear").
 - **Riel lateral (80 px):** íconos con etiqueta debajo: Inicio, Venta, Cuentas (con la cantidad de cuentas abiertas en una insignia), Ventas, Menú, Caja, Reportes, Usuarios, Configuración. Solo se muestran las secciones permitidas al usuario activo.
 - **Subsecciones como pestañas** arriba del contenido (por ejemplo, en Menú: Productos, Categorías, Ingredientes y Modificadores). Así respetamos el menú final sin menús anidados:
 
@@ -238,6 +238,7 @@ Sentence case, verbos concretos, sin relleno. Una acción conserva su nombre en 
 |---|---|---|
 | Sin caja abierta | "Abre la caja para empezar a vender." | "Abrir caja" |
 | Sin conexión | "Sin conexión. Las ventas se guardan en esta tablet y se suben solas." | – |
+| Error de sincronización | "Error de sincronización. Las ventas se guardan en esta tablet y se vuelve a intentar sola." Al Administrador, debajo: "Al subir: …" / "Al bajar: …" | "Reintentar" (Administrador) |
 | Ventas pendientes | "3 ventas por subir" | – |
 | Error de subida | "La venta A-000123 no se pudo subir." | "Reintentar" |
 | Sin permiso | "Tu usuario no puede cancelar ventas." | "Pedir autorización" |

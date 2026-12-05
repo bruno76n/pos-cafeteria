@@ -1,25 +1,58 @@
-import { CircleAlert, CloudOff } from 'lucide-react';
+import { CircleAlert, CloudAlert, CloudOff } from 'lucide-react';
 import { useState } from 'react';
 import { useErroresSync } from '@/datos/consultas';
 import { describirError, reintentarErrorSync } from '@/datos/erroresSync';
-import { useEstadoSync } from '@/datos/estadoSync';
+import { detalleError, useConexion, useEstadoSync } from '@/datos/estadoSync';
+import { motorSync } from '@/datos/sync';
 import { useUsuarioActivo } from '@/estado/sesion';
 import { Boton } from './Boton';
 
-/** Aviso de "sin conexión" y, para el Administrador, las escrituras rechazadas con "Reintentar". */
+/**
+ * Franja de "Sin conexión" o de "Error de sincronización" (al Administrador, con el detalle y
+ * "Reintentar") y, para el Administrador, las escrituras rechazadas con "Reintentar".
+ */
 export function AvisosSync() {
-  const enLinea = useEstadoSync((s) => s.enLinea);
+  const conexion = useConexion();
+  const detalle = useEstadoSync(detalleError);
   const errores = useErroresSync() ?? [];
   const { esAdmin } = useUsuarioActivo();
   const [reintentando, setReintentando] = useState<string | null>(null);
 
+  async function reintentar(id: string, accion: () => Promise<unknown>) {
+    setReintentando(id);
+    try {
+      await accion();
+    } finally {
+      setReintentando(null);
+    }
+  }
+
   return (
     <div aria-live="polite">
-      {!enLinea && (
+      {conexion === 'sin-conexion' && (
         <p className="flex items-center gap-2 border-b border-linea bg-ambar-fondo px-4 py-2 text-etiqueta text-ambar">
           <CloudOff aria-hidden size={18} />
           Sin conexión. Las ventas se guardan en esta tablet y se suben solas.
         </p>
+      )}
+      {conexion === 'error' && (
+        <div className="flex flex-wrap items-center gap-3 border-b border-linea bg-papel px-4 py-2 text-etiqueta text-faltante">
+          <CloudAlert aria-hidden size={18} />
+          <p className="flex-1">
+            <span className="font-semibold">Error de sincronización.</span> Las ventas se guardan en esta
+            tablet y se vuelve a intentar sola.
+            {esAdmin && detalle && <span className="block text-grafito-suave">{detalle}</span>}
+          </p>
+          {esAdmin && (
+            <Boton
+              variante="claro"
+              disabled={reintentando === 'sync'}
+              onClick={() => reintentar('sync', () => motorSync.sincronizar({ forzar: true }))}
+            >
+              Reintentar
+            </Boton>
+          )}
+        </div>
       )}
       {esAdmin &&
         errores.map((e) => (
@@ -36,11 +69,7 @@ export function AvisosSync() {
             <Boton
               variante="claro"
               disabled={reintentando === e.id}
-              onClick={async () => {
-                setReintentando(e.id);
-                await reintentarErrorSync(e.id);
-                setReintentando(null);
-              }}
+              onClick={() => reintentar(e.id, () => reintentarErrorSync(e.id))}
             >
               Reintentar
             </Boton>

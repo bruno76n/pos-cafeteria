@@ -25,7 +25,7 @@ type Estado =
 export function useDatosReporte(rango: RangoDias): Estado {
   const local = rangoEsLocal(rango);
   const datosLocales = useDatosDelRango(local ? rango : { desde: '', hasta: '' });
-  const enLinea = useEstadoSync((s) => s.enLinea);
+  const sinRed = useEstadoSync((s) => s.sinRed);
   const [remoto, setRemoto] = useState<{ clave: string; estado: Estado } | null>(null);
   const clave = `${rango.desde}_${rango.hasta}`;
 
@@ -42,7 +42,11 @@ export function useDatosReporte(rango: RangoDias): Estado {
         if (vigente) setRemoto({ clave, estado: { tipo: 'listo', datos, aviso: null } });
       } catch (e) {
         const mensaje =
-          e instanceof ErrorApi && e.tipo === 'red' ? MENSAJE_FUERA_DE_RANGO_SIN_RED : (e as Error).message;
+          e instanceof ErrorApi && e.tipo === 'red'
+            ? MENSAJE_FUERA_DE_RANGO_SIN_RED
+            : e instanceof ErrorApi && e.tipo === 'servidor'
+              ? 'No se pudo consultar el servidor. Vuelve a intentar en un momento.'
+              : (e as Error).message;
         if (vigente) setRemoto({ clave, estado: { tipo: 'error', mensaje } });
       }
     })();
@@ -53,7 +57,7 @@ export function useDatosReporte(rango: RangoDias): Estado {
 
   if (local) {
     if (!datosLocales) return { tipo: 'cargando' };
-    return { tipo: 'listo', datos: datosLocales, aviso: enLinea ? null : MENSAJE_LOCAL_SIN_RED };
+    return { tipo: 'listo', datos: datosLocales, aviso: sinRed ? MENSAJE_LOCAL_SIN_RED : null };
   }
   return remoto?.clave === clave ? remoto.estado : { tipo: 'cargando' };
 }
