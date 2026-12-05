@@ -1,4 +1,4 @@
-import { ChefHat, Printer } from 'lucide-react';
+import { ArrowRight, Check, ChefHat, CircleAlert, LoaderCircle, Printer } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Boton } from '@/componentes/Boton';
@@ -45,9 +45,47 @@ function metodosDePago(pagos: Pago[]): string {
 }
 
 /**
- * Pantalla completa tras cobrar: el cambio en grande y, a la derecha, el estado de la impresión,
- * "Imprimir ticket", "Compartir", "Reimprimir comandas" y "Nueva venta". Si la tablet imprime
- * sola al cobrar, `alEntrar` trae lo que se imprime al aparecer (una sola vez); el botón reimprime.
+ * Estado de la última impresión (región viva): imprimiendo, enviado o el error con su ayuda. Vacío
+ * mientras no se imprime nada.
+ */
+function EstadoImpresion({ impresion }: { impresion: Impresion | null }) {
+  const error = impresion?.estado === 'error';
+  return (
+    <div
+      role="status"
+      className={`flex min-h-16 items-center gap-3 text-producto ${error ? 'rounded-boton bg-error/10 px-4 py-3' : ''}`}
+    >
+      {error ? (
+        <>
+          <CircleAlert aria-hidden size={24} className="shrink-0 text-error" />
+          <div className="flex flex-col gap-1">
+            <p className="font-bold text-error">{impresion.fallo?.mensaje}</p>
+            {impresion.fallo?.ayuda && (
+              <p className="text-etiqueta text-secundario">{impresion.fallo.ayuda}</p>
+            )}
+          </div>
+        </>
+      ) : impresion?.estado === 'imprimiendo' ? (
+        <>
+          <LoaderCircle aria-hidden size={24} className="shrink-0 animate-spin text-secundario" />
+          <p className="font-bold">{TEXTO_ESTADO[impresion.que].imprimiendo}</p>
+        </>
+      ) : impresion?.estado === 'listo' ? (
+        <>
+          <Check aria-hidden size={24} strokeWidth={3} className="shrink-0 text-exito" />
+          <p className="font-bold text-exito">{TEXTO_ESTADO[impresion.que].listo}</p>
+        </>
+      ) : null}
+    </div>
+  );
+}
+
+/**
+ * Pantalla completa tras cobrar (dirección B): barra blanca con "Cobro listo" y el folio; a la
+ * izquierda, en un panel, el cambio enorme con Total, Recibido, Pago y Cuenta; a la derecha, el estado
+ * de la impresión, "Imprimir ticket", "Compartir", "Reimprimir comandas" y "Nueva venta" (ningún
+ * botón baja de 64 px). Si la tablet imprime sola al cobrar, `alEntrar` trae lo que se imprime al
+ * aparecer (una sola vez); el botón reimprime.
  */
 export function CobroListo({
   ultima,
@@ -103,25 +141,25 @@ export function CobroListo({
       role="dialog"
       aria-modal="true"
       aria-label="Cobro listo"
-      className="fixed inset-0 z-30 flex flex-col overflow-y-auto bg-superficie"
+      className="fixed inset-0 z-30 flex flex-col overflow-y-auto bg-fondo"
     >
-      <header className="flex flex-wrap items-baseline gap-x-6 gap-y-1 bg-black px-6 py-4 text-white">
-        <h1 className="text-pantalla font-bold">Cobro listo</h1>
-        <span className="cifras text-seccion">Folio {ultima.folio}</span>
-        {venta?.cuentaNumero && (
-          <span className="text-seccion text-white/80">
-            Cuenta {venta.cuentaNumero}
-            {venta.cliente ? ` · ${venta.cliente}` : ''}
-          </span>
-        )}
+      <header className="flex min-h-16 shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-b border-borde bg-superficie px-5 py-2">
+        <span aria-hidden className="grid size-10 place-items-center rounded-full bg-exito/10 text-exito">
+          <Check size={22} strokeWidth={3} />
+        </span>
+        <h1 className="text-pantalla font-extrabold">Cobro listo</h1>
+        <span className="cifras text-producto font-semibold text-secundario">Folio {ultima.folio}</span>
       </header>
 
-      <div className="grid flex-1 gap-6 p-6 landscape:grid-cols-[minmax(0,1fr)_440px] max-sm:p-4">
-        <section aria-label="Cambio" className="flex min-w-0 flex-col justify-center gap-6">
+      <div className="grid flex-1 gap-3 p-4 landscape:grid-cols-[minmax(0,1fr)_440px] max-sm:p-2">
+        <section
+          aria-label="Cambio"
+          className="flex min-w-0 flex-col justify-center gap-8 rounded-panel bg-superficie px-10 py-8 shadow-anillo max-sm:px-5"
+        >
           <div>
-            <p className="text-seccion text-secundario">Cambio</p>
+            <p className="text-seccion font-bold text-secundario">Cambio</p>
             <p
-              className="cifras leading-none font-extrabold"
+              className="cifras leading-none font-extrabold tracking-tight"
               // 132 px en tablet; más chico si no cabe (vertical o celular).
               style={{ fontSize: 'clamp(64px, 11vw, 132px)' }}
             >
@@ -129,28 +167,28 @@ export function CobroListo({
             </p>
           </div>
           <TablaCifras
-            className="max-w-md text-producto"
+            className="max-w-lg text-producto"
             filas={[
               { etiqueta: 'Total', valor: formatearDinero(venta?.total ?? ultima.total), fuerte: true },
               { etiqueta: 'Recibido', valor: formatearDinero(recibido) },
               { etiqueta: 'Pago', valor: venta ? metodosDePago(venta.pagos) : '' },
+              ...(venta?.cuentaNumero
+                ? [
+                    {
+                      etiqueta: 'Cuenta',
+                      valor: `${venta.cuentaNumero}${venta.cliente ? ` · ${venta.cliente}` : ''}`,
+                    },
+                  ]
+                : []),
             ]}
           />
         </section>
 
-        <aside aria-label="Ticket" className="flex flex-col gap-3">
-          <div role="status" className="flex min-h-16 flex-col justify-center text-producto">
-            {impresion?.estado === 'error' ? (
-              <>
-                <p className="font-semibold text-error">{impresion.fallo?.mensaje}</p>
-                {impresion.fallo?.ayuda && (
-                  <p className="text-etiqueta text-secundario">{impresion.fallo.ayuda}</p>
-                )}
-              </>
-            ) : (
-              impresion && <p className="font-semibold">{TEXTO_ESTADO[impresion.que][impresion.estado]}</p>
-            )}
-          </div>
+        <aside
+          aria-label="Ticket"
+          className="flex flex-col gap-3 rounded-panel bg-superficie p-5 shadow-anillo"
+        >
+          <EstadoImpresion impresion={impresion} />
           <Boton
             variante="primario"
             className="min-h-[84px]! text-seccion"
@@ -183,7 +221,7 @@ export function CobroListo({
             className="mt-auto min-h-[76px]! border-2 border-tinta! text-seccion"
             onClick={alTerminar}
           >
-            Nueva venta
+            Nueva venta <ArrowRight aria-hidden />
           </Boton>
         </aside>
       </div>
